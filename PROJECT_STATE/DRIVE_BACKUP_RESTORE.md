@@ -1,8 +1,8 @@
-# DRIVE BACKUP, RESTORE, EXPORT & IMPORT — FINAPP
+# DRIVE BACKUP, RESTORE, EXPORT & IMPORT — FinPilot
 
 **Document ID:** P00-BACKUP-RESTORE  
 **Phase:** P00 — Foundation  
-**Task:** P00-DOC-001  
+**Task:** P00-DOC-002 (Reconciled from P00-DOC-001)  
 **Status:** APPROVED BASELINE (Pending P00-008 Audit)  
 **Last Updated:** 2026-12-13  
 
@@ -10,7 +10,7 @@
 
 ## 1. Purpose & Threat Model
 
-Because Google Drive `AppDataFolder` is hidden from users and can be permanently deleted if a user disconnects FINAPP or clears hidden app data in Google Drive settings, FINAPP requires a **two-tier resilience model**:
+Because Google Drive `AppDataFolder` is hidden from users and can be permanently deleted if a user disconnects FinPilot or clears hidden app data in Google Drive settings, FinPilot requires a **two-tier resilience model**:
 1. **In-Drive Backups (`AppDataFolder`):** Fast recovery from accidental edits, schema migrations, or sync conflicts.
 2. **Independent External Export / Import (Outside `AppDataFolder`):** Complete protection against `AppDataFolder` deletion, Google account loss, or device-level recovery.
 
@@ -22,7 +22,7 @@ Because Google Drive `AppDataFolder` is hidden from users and can be permanently
 - Per-Space backup: `backup_<spaceId>_<yyyyMMddTHHmmssZ>_rev<revision>.json`
 - Full snapshot backup (optional multi-Space bundle): `backup_full_<yyyyMMddTHHmmssZ>.json`
 - Each backup file wraps:
-  - `schemaVersion`, `format` (`finapp.backup.v1`)
+  - `schemaVersion`, `format` (`finpilot.backup.v1`)
   - `createdAtUtc`, `trigger` (`MANUAL` | `PRE_RESTORE` | `PRE_MIGRATION` | `CONFLICT_SAFETY`)
   - `spaceId` (or `spaces` array for full snapshot)
   - `payload` (exact validated Space ledger snapshot)
@@ -39,7 +39,7 @@ Because Google Drive `AppDataFolder` is hidden from users and can be permanently
 ### 3.1 Export Requirements
 - User can export either a **single active Space** or **all owned Spaces** to a user-chosen local location (Android Storage Access Framework `ACTION_CREATE_DOCUMENT` / shareable `.json` bundle — zero broad storage permissions required).
 - Exported bundle includes:
-  - `format`: `"finapp.export.v1"`
+  - `format`: `"finpilot.export.v1"`
   - `schemaVersion`
   - `exportedAtUtc`
   - `sourceSpaceCount`

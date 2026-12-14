@@ -1,8 +1,8 @@
-# DATA STORAGE CONTRACT — FINAPP
+# DATA STORAGE CONTRACT — FinPilot
 
 **Document ID:** P00-STORAGE  
 **Phase:** P00 — Foundation  
-**Task:** P00-DOC-001  
+**Task:** P00-DOC-002 (Reconciled from P00-DOC-001)  
 **Status:** APPROVED BASELINE (Pending P00-008 Audit)  
 **Last Updated:** 2026-12-13  
 
@@ -10,15 +10,15 @@
 
 ## 1. Storage Architecture Overview
 
-FINAPP operates a **zero-backend, user-owned file storage architecture** using the owner's Google Drive `AppDataFolder`.
+FinPilot operates a **zero-backend, user-owned file storage architecture** using the owner's Google Drive `AppDataFolder`.
 
 - **API:** Google Drive API (v3).
 - **OAuth Scope:** `https://www.googleapis.com/auth/drive.appdata` (strictly least-privilege; no broad `drive` or `drive.file` access required for primary storage).
 - **Primary Location:** `AppDataFolder` (`spaces="appDataFolder"`).
-- **Optional Local Cache:** Non-authoritative local cache only (specified as optional `IndexedDB` cache in cross-platform docs; on Android Kotlin, an equivalent disposable local cache adapter inside Infrastructure). **Drive `AppDataFolder` is the sole cloud source of truth.**
+- **Optional Local Cache:** Optional **Android non-authoritative local cache** only inside Infrastructure (`Room` or `DataStore` are technical candidates to evaluate in `P01`, not automatically approved). **Drive `AppDataFolder` is the sole cloud source of truth.**
 
 ### Strictly Excluded Storage & Backend Technologies
-The following are **prohibited** in FINAPP MVP:
+The following are **prohibited** in FinPilot MVP:
 - Cloud SQL
 - Cloud Firestore
 - Firebase Authentication
@@ -39,7 +39,7 @@ Google Drive is **object/file storage, NOT a relational database**. All specific
 
 ## 3. AppDataFolder File Layout
 
-FINAPP uses **one primary data file per Space**, indexed by a central **manifest**, plus **backup files**:
+FinPilot uses **one primary data file per Space**, indexed by a central **manifest**, plus **backup files**:
 
 ```
 appDataFolder/
@@ -61,15 +61,15 @@ Every persisted JSON file MUST include top-level schema metadata:
 ```json
 {
   "schemaVersion": 1,
-  "format": "finapp.space.v1",
+  "format": "finpilot.space.v1",
   "revision": 42,
   "updatedAtUtc": "2026-12-13T21:43:00Z"
 }
 ```
 
-### 4.1 `manifest.json` Contract (`finapp.manifest.v1`)
+### 4.1 `manifest.json` Contract (`finpilot.manifest.v1`)
 - `schemaVersion`: Integer (`1` for initial baseline).
-- `format`: `"finapp.manifest.v1"`.
+- `format`: `"finpilot.manifest.v1"`.
 - `ownerAccountId`: Verified Google account subject/identifier (`sub` or normalized account key — never trust unverified display name alone).
 - `manifestRevision`: Monotonic integer incremented on manifest write.
 - `updatedAtUtc`: ISO-8601 UTC timestamp.
@@ -85,9 +85,9 @@ Every persisted JSON file MUST include top-level schema metadata:
   - `archived` (boolean)
   - `createdAtUtc`, `updatedAtUtc`
 
-### 4.2 `space_<spaceId>.json` Contract (`finapp.space.v1`)
+### 4.2 `space_<spaceId>.json` Contract (`finpilot.space.v1`)
 - `schemaVersion`: Integer (`1`).
-- `format`: `"finapp.space.v1"`.
+- `format`: `"finpilot.space.v1"`.
 - `spaceId`: Must match filename and internal records (`Space Isolation`).
 - `space`: `{ spaceId, name, type, currency, archived, createdAtUtc, updatedAtUtc }`.
 - `revision`: Monotonic integer incremented on every committed Space write.
@@ -106,8 +106,8 @@ Every persisted JSON file MUST include top-level schema metadata:
 
 ---
 
-## 5. Optional Local Cache Rules
+## 5. Optional Android Local Cache Rules
 
-- Local cache (`IndexedDB` in web terminology / local encrypted or app-private DB/file cache on Android) is **strictly optional** and **non-authoritative**.
+- **Android non-authoritative local cache** inside Infrastructure is **strictly optional** and **non-authoritative** (`Room` or `DataStore` remain technical options to evaluate in `P01`, not pre-approved).
 - Cache entries MUST store `(spaceId, cachedRevision, driveModifiedTime, driveMd5Checksum, payload)`.
 - On any account switch, sign-out, or integrity mismatch, local cache MUST be invalidated and purged.

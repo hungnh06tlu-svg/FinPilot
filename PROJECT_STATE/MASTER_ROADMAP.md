@@ -1,8 +1,8 @@
-# MASTER ROADMAP — FINAPP
+# MASTER ROADMAP — FinPilot
 
 **Document ID:** P00-ROADMAP  
 **Phase:** P00 — Foundation  
-**Task:** P00-DOC-001  
+**Task:** P00-DOC-002 (Reconciled from P00-DOC-001)  
 **Status:** APPROVED BASELINE (Pending P00-008 Audit)  
 **Last Updated:** 2026-12-13  
 
@@ -10,7 +10,7 @@
 
 ## Phase Overview (P00 – P07)
 
-FINAPP is structured into eight sequential phases separating **Governance (`P00`)**, **Core & Storage (`P01`–`P03`)**, **UI via Application API (`P04`–`P05`)**, **Resilience & Backup (`P06`)**, and **Verification & Release (`P07`)**.
+FinPilot is structured into eight sequential phases separating **Governance (`P00`)**, **Core & Storage (`P01`–`P03`)**, **UI via Application API (`P04`–`P05`)**, **Resilience & Backup (`P06`)**, and **Verification & Release (`P07`)**.
 
 | Phase | Name | Primary Workstream | Entry Gate | Exit Gate | Current Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |

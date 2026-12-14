@@ -1,8 +1,8 @@
-# DRIVE SYNC RULES — FINAPP
+# DRIVE SYNC RULES — FinPilot
 
 **Document ID:** P00-DRIVE-SYNC  
 **Phase:** P00 — Foundation  
-**Task:** P00-DOC-001  
+**Task:** P00-DOC-002 (Reconciled from P00-DOC-001)  
 **Status:** APPROVED BASELINE (Pending P00-008 Audit)  
 **Last Updated:** 2026-12-13  
 
@@ -23,13 +23,13 @@
 
 1. **Hidden from User UI:** `AppDataFolder` is invisible in the standard Google Drive file browser ("My Drive"); users only see total app storage usage under Google Drive *Settings -> Manage Apps*.
 2. **Permanent Deletion Risk:** If the user selects *"Disconnect from Drive"* or *"Delete hidden app data"* in Google Drive settings, Google permanently purges the entire `AppDataFolder` (including `manifest.json`, all `space_*.json` files, and internal backups) without sending files to Drive Trash.
-3. **Mandatory Mitigation:** FINAPP MUST provide user-initiated **Export/Import independent of `AppDataFolder`** (see `DRIVE_BACKUP_RESTORE.md`) and clearly educate users that external exports are required for disaster recovery against Drive app-data clearing.
+3. **Mandatory Mitigation:** FinPilot MUST provide user-initiated **Export/Import independent of `AppDataFolder`** (see `DRIVE_BACKUP_RESTORE.md`) and clearly educate users that external exports are required for disaster recovery against Drive app-data clearing.
 
 ---
 
 ## 3. Drive Quota & Rate Limits
 
-1. **Storage Quota:** `AppDataFolder` counts against the user's personal Google Drive storage quota. JSON files for FINAPP are compact, but unbounded backup retention can waste quota; enforce backup retention/pruning rules (see `DRIVE_BACKUP_RESTORE.md`).
+1. **Storage Quota:** `AppDataFolder` counts against the user's personal Google Drive storage quota. JSON files for FinPilot are compact, but unbounded backup retention can waste quota; enforce backup retention/pruning rules (see `DRIVE_BACKUP_RESTORE.md`).
 2. **API Rate Limits & Quotas:** Google Drive API enforces per-project and per-user QPS limits (`403 userRateLimitExceeded`, `403 rateLimitExceeded`, `429 Too Many Requests`).
 3. **Mitigations:**
    - Batch all changes within a Space operation into a single `space_<spaceId>.json` upload rather than per-record API calls.

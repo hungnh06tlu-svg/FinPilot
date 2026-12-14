@@ -1,8 +1,8 @@
-# DETAILED PLAN — FINAPP
+# DETAILED PLAN — FinPilot
 
 **Document ID:** P00-PLAN  
 **Phase:** P00 — Foundation  
-**Task:** P00-DOC-001  
+**Task:** P00-DOC-002 (Reconciled from P00-DOC-001)  
 **Status:** APPROVED BASELINE (Pending P00-008 Audit)  
 **Last Updated:** 2026-12-13  
 
@@ -18,7 +18,9 @@ Every phase separates tasks into:
 ---
 
 ## Phase P00 — Foundation
-- **P00-DOC-001 (Governance):** Foundation Documentation Consolidation — inspect existing workspace/Git state, reconcile conflicts, create/update the 17 `/PROJECT_STATE/` documents, and prepare `P00-008`. *(Active delivery)*
+- **P00-DOC-001 (Governance):** Foundation Documentation Consolidation — initial creation of the 17 `/PROJECT_STATE/` governance documents.
+- **GOV-REPO-002 (Governance):** Canonical Repository Reconciliation — read-only audit against `https://github.com/hungnh06tlu-svg/FinPilot` (`main`).
+- **P00-DOC-002 (Governance):** Canonical Identity & Platform Reconciliation — standardize `FinPilot`, `finpilot.*.v1`, Android Kotlin + Jetpack Compose (`ADR-018`), Android non-authoritative cache, and `GitHub/main` evidence. *(Active delivery)*
 - **P00-008 (Governance):** Foundation Audit & Approval — independent audit across all 13 governance domains before unlocking `P01`. *(NOT STARTED)*
 
 ---
@@ -27,12 +29,12 @@ Every phase separates tasks into:
 Prerequisite: `P00-008` COMPLETE.
 
 1. **P01-001 — Repository & Module Foundation (Core + Config):**
-   - Reconcile Android Gradle project (`FINAPP` naming, unique `applicationId`, remove excluded Firebase/AI dependencies and `.env.example` `GEMINI_API_KEY` noise).
-   - Establish strict 4-layer package/module structure (`domain`, `application`, `infrastructure`, `presentation`) enforcing dependency rules (`ADR-013`–`ADR-017`).
+   - Reconcile Android Gradle project (`FinPilot` naming, unique `applicationId`, and owner-approved cleanup of excluded Firebase/AI dependencies and `.env.example` `GEMINI_API_KEY` noise).
+   - Establish strict 4-layer package/module structure (`domain`, `application`, `infrastructure`, `presentation`) enforcing dependency rules (`ADR-013`–`ADR-018`).
 2. **P01-002 — Domain & Application Contracts (Core):**
    - Define initial Domain base types (`SpaceId`, `AccountId`, `CategoryId`, `TransactionId`, `CurrencyCode` default `VND`), Application API / UI Contract interfaces, Input/Output DTOs, and Result/Error sealed models.
 3. **P01-003 — Repository Interfaces & Space Isolation Guard (Core):**
-   - Define `SpaceRepository`, `ManifestRepository`, `BackupRepository`, `LocalCachePort` (optional non-authoritative cache), and `AuthGateway` interfaces with mandatory `spaceId` scoping.
+   - Define `SpaceRepository`, `ManifestRepository`, `BackupRepository`, `LocalCachePort` (optional Android non-authoritative local cache; `Room` or `DataStore` evaluated in `P01`, not pre-approved), and `AuthGateway` interfaces with mandatory `spaceId` scoping.
 4. **P01-004 — Google Identity Services & Drive OAuth Separation (Infra):**
    - Implement Google Sign-In via Google Identity Services and separate Drive OAuth request (`https://www.googleapis.com/auth/drive.appdata`).
    - Implement mandatory signed-in account vs Drive-authorized account verification guard.
@@ -42,7 +44,7 @@ Prerequisite: `P00-008` COMPLETE.
 6. **P01-006 — Serialized Write Queue, Conflict Detection & Idempotent Retry (Infra/App):**
    - Implement per-resource FIFO serialized write queue.
    - Implement optimistic conflict detection (`version`/`headRevisionId`/`md5Checksum`/`modifiedTime`), `clientOperationId` deduplication, and transient-only backoff retry.
-   - Implement backup/restore repository contract design and optional non-authoritative cache interface.
+   - Implement backup/restore repository contract design and optional Android non-authoritative local cache interface (`Room` or `DataStore` technical evaluation only, not pre-approved).
 7. **P01-007 — P01 Core Verification Suite (Core QA):**
    - Unit and contract tests for package dependency isolation, schema serialization/versioning, Space isolation, account-match rejection, write-queue serialization, and conflict detection.
 
@@ -110,7 +112,7 @@ Prerequisite: `P05` COMPLETE.
 1. **P06-001 — In-Drive AppDataFolder Backup & Restore (Core + Infra):**
    - Manual & automatic (`PRE_RESTORE`, `PRE_MIGRATION`, `CONFLICT_SAFETY`) backup creation, bounded retention, and validated restore flow.
 2. **P06-002 — External Export & Import Independent of AppDataFolder (Core + Infra):**
-   - Portable JSON export (`finapp.export.v1`) via Android SAF (`ACTION_CREATE_DOCUMENT` / `ACTION_OPEN_DOCUMENT`), checksum & Domain invariant validation, Restore Existing vs Import as New Space.
+   - Portable JSON export (`finpilot.export.v1`) via Android SAF (`ACTION_CREATE_DOCUMENT` / `ACTION_OPEN_DOCUMENT`), checksum & Domain invariant validation, Restore Existing vs Import as New Space.
 3. **P06-003 — Backup, Export, Import & Conflict Resolution UI (Presentation):**
    - Backup manager screen, external export/import flows, AppDataFolder deletion risk notice, and SyncConflict resolution UX via Application API.
 4. **P06-004 — Resilience & Corruption Recovery Tests (Core + Infra QA):**

@@ -1,4 +1,4 @@
-# CHANGELOG — FINAPP
+# CHANGELOG — FinPilot
 
 **Document ID:** P00-CHANGELOG  
 **Phase:** P00 — Foundation  
@@ -6,21 +6,28 @@
 
 ---
 
+## [2026-12-13] — P00-DOC-002: Canonical Identity & Platform Reconciliation
+
+### Changed & Added
+- Reconciled all 17 `/PROJECT_STATE/*.md` documents to canonical product identity **FinPilot** and canonical GitHub repository `https://github.com/hungnh06tlu-svg/FinPilot` (`main`, base commit `1f47da5ae437115b35c22d79b2bf19d4c67cfcbd`).
+- Standardized schema identifiers to `finpilot.manifest.v1`, `finpilot.space.v1`, `finpilot.backup.v1`, and `finpilot.export.v1` in storage and backup specifications.
+- Added **`ADR-018`** to `ARCHITECTURE_DECISION_LOG.md` recording Google AI Studio development environment, Android (`Kotlin + Jetpack Compose`) output platform, UI independence continuity, and replacement of Web `IndexedDB` terminology with **Android non-authoritative local cache** (`Room`/`DataStore` noted as unapproved evaluation options for `P01`). Historical text of `ADR-001`–`ADR-017` preserved intact.
+- Reconciled `MASTER_STATE.md`, `CURRENT_TASK.md`, `TASK_REGISTRY.md`, `EVIDENCE_INDEX.md`, and `MASTER_ROADMAP.md` with `GOV-REPO-002` evidence (public GitHub readable & 57/57 blobs matched at `1f47da5`; AI Studio workspace lacks `.git`/remote/push credentials).
+- Generated `/PROJECT_STATE/P00-DOC-002.patch`, `/PROJECT_STATE/P00-DOC-002-MANIFEST.md`, and `/PROJECT_STATE/P00-DOC-002-REPORT.md`.
+
+### Unchanged
+- Financial Rules and Space Isolation invariants remain completely unchanged.
+- No Android source code, Gradle files, dependencies, `.env.example`, `metadata.json`, keystores, or secrets were modified.
+- `P00-008` and `P01` remain `NOT STARTED`.
+
+---
+
+## [2026-12-13] — GOV-REPO-002: Canonical Repository Reconciliation (Read-Only Audit)
+- Audited `https://github.com/hungnh06tlu-svg/FinPilot` (`main`, `1f47da5ae437115b35c22d79b2bf19d4c67cfcbd`) vs AI Studio workspace; confirmed 57/57 blob match and flagged `FINAPP` vs `FinPilot` naming conflict (`BLOCKED — REPOSITORY RECONCILIATION`).
+
+---
+
 ## [2026-12-13] — P00-DOC-001: Foundation Documentation Consolidation
 
 ### Added
-- Created `/PROJECT_STATE/` governance directory with all 17 foundation documents:
-  - `PROJECT_CHARTER.md`, `PRODUCT_BLUEPRINT.md`, `ARCHITECTURE.md`, `ARCHITECTURE_DECISION_LOG.md` (`ADR-001`–`ADR-017`, including mandatory UI independence `ADR-013`–`ADR-017`)
-  - `FINANCIAL_RULES.md`, `DATA_STORAGE_CONTRACT.md`, `DRIVE_SYNC_RULES.md`, `DRIVE_BACKUP_RESTORE.md`
-  - `CODING_STANDARDS.md`, `AI_GOVERNANCE.md`, `MASTER_ROADMAP.md`, `DETAILED_PLAN.md`
-  - `TASK_REGISTRY.md`, `CURRENT_TASK.md`, `MASTER_STATE.md`, `EVIDENCE_INDEX.md`, `CHANGELOG.md`
-
-### Reconciled & Recorded
-- Consolidated FINAPP MVP baseline: single-owner multi-Space (`PERSONAL`, `FAMILY`, `BUSINESS`, `OTHER`), integer money (`VND` default), `DRAFT`/`CONFIRMED`/`VOIDED` lifecycle, void/reversal immutability, same-Space transfers, Google Identity Services + Google Drive `AppDataFolder` (`drive.appdata`), and independent external Export/Import.
-- Recorded exclusion of Cloud SQL, Firestore, Firebase Auth, Firebase RTDB, permanent backend server, multi-user sharing, bank sync, investments/debt, auto FX, and AI financial advisory.
-- Logged workspace conflicts (`CONF-001` through `CONF-005`) between the starter Android template / prompt metadata and the approved FINAPP baseline for resolution in `P01-001`.
-- Prepared `P00-008 — FOUNDATION AUDIT & APPROVAL` in `CURRENT_TASK.md` (`NOT STARTED`).
-
-### Unchanged
-- No application source files, Gradle configurations, dependencies, or deployment states were modified.
-- `P00-008` and `P00` remain incomplete pending dedicated audit execution.
+- Created `/PROJECT_STATE/` governance directory with initial 17 foundation documents (`PROJECT_CHARTER.md` through `CHANGELOG.md`), establishing MVP scope, 4-layer architecture, `ADR-001`–`ADR-017`, financial rules, Drive storage/sync/backup contracts, coding standards, AI governance, roadmap (`P00`–`P07`), and `P00-008` preparation.

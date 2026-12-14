@@ -1,8 +1,8 @@
-# TASK REGISTRY — FINAPP
+# TASK REGISTRY — FinPilot
 
 **Document ID:** P00-TASKS  
 **Phase:** P00 — Foundation  
-**Task:** P00-DOC-001  
+**Task:** P00-DOC-002 (Reconciled from P00-DOC-001)  
 **Last Updated:** 2026-12-13  
 
 ---
@@ -20,8 +20,10 @@
 
 | Task ID | Title | Workstream | Dependencies | Status | Evidence Ref |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `P00-DOC-001` | Foundation Documentation Consolidation | Governance | Workspace inspection | `COMPLETE` *(on delivery)* | `EVID-P00-DOC-001` |
-| `P00-008` | Foundation Audit & Approval | Governance | `P00-DOC-001` | `NOT STARTED` | Pending execution |
+| `P00-DOC-001` | Foundation Documentation Consolidation | Governance | Workspace inspection | `COMPLETE` | `EVID-P00-DOC-001` |
+| `GOV-REPO-002` | Canonical Repository Reconciliation (Read-Only Audit) | Governance | `P00-DOC-001` | `COMPLETE` | `EVID-GOV-REPO-002` |
+| `P00-DOC-002` | Canonical Identity & Platform Reconciliation | Governance | `GOV-REPO-002` | `COMPLETE` *(on delivery)* | `EVID-P00-DOC-002` |
+| `P00-008` | Foundation Audit & Approval | Governance | `P00-DOC-002` + GitHub sync | `NOT STARTED` | Pending execution |
 
 ---
 

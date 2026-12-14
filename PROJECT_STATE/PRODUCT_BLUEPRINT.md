@@ -1,8 +1,8 @@
-# PRODUCT BLUEPRINT — FINAPP
+# PRODUCT BLUEPRINT — FinPilot
 
 **Document ID:** P00-PRODUCT  
 **Phase:** P00 — Foundation  
-**Task:** P00-DOC-001  
+**Task:** P00-DOC-002 (Reconciled from P00-DOC-001)  
 **Status:** APPROVED BASELINE (Pending P00-008 Audit)  
 **Last Updated:** 2026-12-13  
 
@@ -10,7 +10,7 @@
 
 ## 1. Product Overview
 
-FINAPP enables a single owner to manage personal, household, and small-business finances cleanly in separate, non-overlapping **Spaces**, using their own Google account for authentication and their own Google Drive `AppDataFolder` for primary data persistence.
+**FinPilot** is an Android application (Kotlin + Jetpack Compose, developed in Google AI Studio) that enables a single owner to manage personal, household, and small-business finances cleanly in separate, non-overlapping **Spaces**, using their own Google account for authentication and their own Google Drive `AppDataFolder` for primary data persistence.
 
 ---
 
@@ -85,7 +85,8 @@ The following features are **strictly excluded** from MVP and must not be design
 
 ---
 
-## 5. Reconciled Product Conflicts
+## 5. Reconciled Product & Platform Decisions
 
-- Initial prompt metadata contained AI feature attachments (`Add Gemini intelligence`, `Add a Gemini chatbot`, `Analyze images`, `Enable high thinking`, `Transcribe audio`) and the title `FinPilot`.
-- Per `P00-DOC-001` governance authorization, **FINAPP** is the authoritative product baseline and **AI financial advisory is explicitly excluded from MVP**. No AI features or Gemini SDK calls are permitted in FINAPP MVP.
+- **Canonical Product Identity (`P00-DOC-002`):** **FinPilot** is the single owner-approved product name (`https://github.com/hungnh06tlu-svg/FinPilot`, branch `main`). Legacy naming references have been retired.
+- **Output Platform:** Android application built with **Kotlin + Jetpack Compose** in **Google AI Studio** (`ADR-018`).
+- **AI Exclusion:** Initial AI Studio prompt/template AI attachments (`Gemini` / `firebase-ai`) remain **explicitly excluded from FinPilot MVP**; no AI financial advisory or Gemini SDK calls are permitted in MVP.

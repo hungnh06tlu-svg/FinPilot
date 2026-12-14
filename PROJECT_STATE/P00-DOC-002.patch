@@ -1,0 +1,935 @@
+diff --git a/PROJECT_STATE/AI_GOVERNANCE.md b/PROJECT_STATE/AI_GOVERNANCE.md
+index e805d35..55b34bc 100644
+--- a/PROJECT_STATE/AI_GOVERNANCE.md
++++ b/PROJECT_STATE/AI_GOVERNANCE.md
+@@ -1,8 +1,8 @@
+-# AI GOVERNANCE — FINAPP
++# AI GOVERNANCE — FinPilot
+ 
+ **Document ID:** P00-AI-GOV  
+ **Phase:** P00 — Foundation  
+-**Task:** P00-DOC-001  
++**Task:** P00-DOC-002 (Reconciled from P00-DOC-001)  
+ **Status:** APPROVED BASELINE (Pending P00-008 Audit)  
+ **Last Updated:** 2026-12-13  
+ 
+@@ -10,12 +10,12 @@
+ 
+ ## 1. Mandatory Protocol — Before Each Task
+ 
+-Before starting ANY task in FINAPP, the executing AI agent MUST perform all 6 steps in order:
++Before starting ANY task in FinPilot, the executing AI agent MUST perform all 6 steps in order:
+ 
+ 1. **Read `MASTER_STATE.md`** to verify current phase, completed milestones, and active blockers.
+ 2. **Read `CURRENT_TASK.md`** to confirm the assigned task ID and boundaries.
+ 3. **Read relevant architecture and financial rules** (`ARCHITECTURE.md`, `ARCHITECTURE_DECISION_LOG.md`, `FINANCIAL_RULES.md`, `DATA_STORAGE_CONTRACT.md`, `DRIVE_SYNC_RULES.md`).
+-4. **Inspect repository and `GitHub/main` when accessible** (check workspace files, build configs, and `git status` / remote state — never assume repository state).
++4. **Inspect repository and canonical `GitHub/main` (`hungnh06tlu-svg/FinPilot`) when accessible** (check workspace files, build configs, and `git status` / remote state — never assume repository state).
+ 5. **Compare documentation, implementation, and executable evidence** (verify whether prior claims match actual files and test outputs).
+ 6. **Confirm task scope and acceptance criteria** from `TASK_REGISTRY.md` and `DETAILED_PLAN.md`.
+ 
+diff --git a/PROJECT_STATE/ARCHITECTURE.md b/PROJECT_STATE/ARCHITECTURE.md
+index c1f0031..f397428 100644
+--- a/PROJECT_STATE/ARCHITECTURE.md
++++ b/PROJECT_STATE/ARCHITECTURE.md
+@@ -1,22 +1,24 @@
+-# SYSTEM ARCHITECTURE — FINAPP
++# SYSTEM ARCHITECTURE — FinPilot
+ 
+ **Document ID:** P00-ARCH  
+ **Phase:** P00 — Foundation  
+-**Task:** P00-DOC-001  
++**Task:** P00-DOC-002 (Reconciled from P00-DOC-001)  
+ **Status:** APPROVED BASELINE (Pending P00-008 Audit)  
+ **Last Updated:** 2026-12-13  
+ 
+ ---
+ 
+-## 1. Architectural Style & Layering
++## 1. Platform & Architectural Style
+ 
+-FINAPP follows a strict **4-Layer Clean / Hexagonal Architecture** designed to guarantee **UI Independence**, **Financial Truth Integrity**, and **Zero-Backend Drive Storage**:
++- **Development Environment:** Google AI Studio.
++- **Output Platform & UI Technology:** **Android application** using **Kotlin + Jetpack Compose** (`ADR-018`).
++- **Architectural Pattern:** Strict **4-Layer Clean / Hexagonal Architecture** guaranteeing **UI Independence**, **Financial Truth Integrity**, and **Zero-Backend Drive Storage**:
+ 
+ ```
+ ┌─────────────────────────────────────────────────────────────────────────┐
+ │                          PRESENTATION LAYER                             │
+-│   UI Screens, Layouts, Navigation, Themes, Forms, Charts, UI State      │
+-│   (Replaceable independently without touching Core or Data Schema)      │
++│   Android Jetpack Compose UI, Layouts, Navigation, Themes, Forms,       │
++│   Charts, UI State (Replaceable without touching Core or Data Schema)   │
+ └───────────────────────────────┬─────────────────────────────────────────┘
+                                 │ calls stable DTOs / Contracts only
+                                 ▼
+@@ -32,8 +34,8 @@ FINAPP follows a strict **4-Layer Clean / Hexagonal Architecture** designed to g
+ │  Money Model, Transaction    │◄───────│  Google Identity Services,      │
+ │  Model, Account/Space Rules, │impl.   │  Google Drive API (appdata),    │
+ │  Balance Calculation,        │ports   │  Drive Repository, Backup/      │
+-│  Financial Invariants        │        │  Restore, Optional Local Cache  │
+-│  (ZERO framework/IO deps)    │        │  (IndexedDB / Android cache)    │
++│  Financial Invariants        │        │  Restore, Optional Android      │
++│  (ZERO Android/UI/IO deps)   │        │  Non-Authoritative Local Cache  │
+ └──────────────────────────────┘        └─────────────────────────────────┘
+ ```
+ 
+@@ -41,13 +43,13 @@ FINAPP follows a strict **4-Layer Clean / Hexagonal Architecture** designed to g
+ 
+ ## 2. Layer Responsibilities
+ 
+-### 2.1 PRESENTATION
+-- **Contains:** UI views/composables, pages, layouts, navigation, themes, input forms, charts, and ephemeral view/UI state.
++### 2.1 PRESENTATION (Android Jetpack Compose)
++- **Contains:** Jetpack Compose UI screens, layouts, navigation, Material 3 themes, input forms, charts, and ephemeral UI state.
+ - **Constraints:**
+-  - Communicates **exclusively** with the Application Layer via the Application API / UI Contract (`Input DTOs` -> `Use Cases` -> `Output DTOs`).
+-  - **NEVER** directly calls Google Drive API or Google Identity Services low-level storage.
+-  - **NEVER** independently computes authoritative account balances, cash flow totals, or financial truth.
+-  - Must be replaceable (e.g., Jetpack Compose redesign or alternative client shell) without rewriting Domain Core, Financial Rules, or persisted JSON schema.
++  - Communicates **exclusively** with the Application Layer via the Application API / UI Contract (`Input DTOs` -> `Use Cases` -> `Output DTOs`) (`ADR-014`).
++  - **NEVER** directly calls Google Drive API or Google Identity Services low-level storage (`ADR-015`).
++  - **NEVER** independently computes authoritative account balances, cash flow totals, or financial truth (`ADR-013`).
++  - Must be replaceable (Compose redesign or alternative UI shell) without rewriting Domain Core, Financial Rules, or persisted JSON schema (`ADR-016`).
+ 
+ ### 2.2 APPLICATION
+ - **Contains:** Use Cases, Application Services, Input/Output DTOs, Application API / UI Contract, input validation, Space-scope orchestration, write-queue coordination, and mapping between Domain entities and UI DTOs.
+@@ -64,16 +66,16 @@ FINAPP follows a strict **4-Layer Clean / Hexagonal Architecture** designed to g
+   - Financial invariants (status transitions `DRAFT` -> `CONFIRMED` -> `VOIDED`, same-Space validation, transfer neutrality, no physical delete of confirmed history).
+   - Repository & storage port interfaces (if defined at Domain/Application boundary).
+ - **Constraints:**
+-  - **ZERO dependencies** on UI frameworks (Android UI, Jetpack Compose, DOM/React), Google APIs, HTTP clients, or storage providers (Drive, SQLite, Room, IndexedDB).
+-  - Must be executable in fast, pure unit tests with zero Android/network/browser dependencies.
++  - **ZERO dependencies** on UI frameworks (Android UI, Jetpack Compose), **Android framework (`android.*`)**, Google APIs, HTTP clients, or storage providers (Drive, SQLite, Room, DataStore) (`ADR-017`).
++  - Must be executable in fast, pure JVM unit tests with zero Android/network dependencies.
+ 
+ ### 2.4 INFRASTRUCTURE
+ - **Contains:**
+   - Google Identity Services adapter (sign-in & account identity verification).
+   - Google Drive API adapter (`https://www.googleapis.com/auth/drive.appdata`, `AppDataFolder` file I/O).
+   - Drive Repository implementation (manifest + per-Space JSON serialization, schema versioning, serialized write queue, conflict detection).
+-  - Backup / Restore & external Export / Import adapters.
+-  - Optional local cache (noted as optional `IndexedDB` cache in the cross-platform governance baseline; on an Android Kotlin target, an equivalent disposable local file/SQLite cache may act as the Infrastructure cache adapter—strictly non-authoritative, never source of truth).
++  - Backup / Restore & external Export / Import adapters (Android Storage Access Framework).
++  - Optional **Android non-authoritative local cache** (strictly disposable cache adapter inside Infrastructure; **never** the source of truth). Note: technical candidates such as `Room` or `DataStore` require explicit evaluation in `P01` and are **not automatically approved**.
+ - **Constraints:**
+   - Implements Application/Domain interfaces only.
+   - Must NOT embed financial business rules (e.g., balance formulas or status transition rules belong in Domain Core).
+@@ -84,7 +86,7 @@ FINAPP follows a strict **4-Layer Clean / Hexagonal Architecture** designed to g
+ 
+ 1. `Presentation` -> `Application` (ONLY through stable Application API / DTO contracts).
+ 2. `Application` -> `Domain Core` + `Port Interfaces`.
+-3. `Domain Core` -> **NO external framework, UI, Google SDK, or storage dependencies**.
++3. `Domain Core` -> **NO UI framework, Android framework, Google SDK, or storage provider dependencies**.
+ 4. `Infrastructure` -> `Application` / `Domain Core` (implements port interfaces; dependency inversion).
+ 5. **Prohibited Dependencies:**
+    - `Presentation` -> `Domain Core` (direct bypass of Application API is forbidden; see `ADR-013`, `ADR-014`).
+@@ -95,7 +97,7 @@ FINAPP follows a strict **4-Layer Clean / Hexagonal Architecture** designed to g
+ 
+ ## 4. Excluded Infrastructure (Zero-Backend Mandate)
+ 
+-The following technologies are **strictly excluded** from FINAPP MVP architecture:
++The following technologies are **strictly excluded** from FinPilot MVP architecture:
+ - Cloud SQL
+ - Cloud Firestore
+ - Firebase Authentication
+@@ -105,8 +107,8 @@ The following technologies are **strictly excluded** from FINAPP MVP architectur
+ 
+ ---
+ 
+-## 5. Workspace Alignment Note (Template Conflict)
++## 5. Workspace Alignment Note (Deferred to `P01`)
+ 
+-The current workspace contains a starter Android Gradle project (`/app/build.gradle.kts`) with pre-populated Firebase dependencies (`firebase-bom`, `firebase-ai`, `firebase-appcheck-*`, commented `firebase-firestore`, `firebase-auth`) and Room/Retrofit/Moshi libraries, while the cross-platform governance specification also mentions `IndexedDB` as an optional cache.
++The current AI Studio Android starter template (`/app/build.gradle.kts`, `/metadata.json`, `/.env.example`) still contains pre-populated Firebase dependencies (`firebase-bom`, `firebase-ai`, `firebase-appcheck-*`, commented `firebase-firestore`, `firebase-auth`) and template placeholders (`My Application`, `com.example`).
+ 
+-- **Governance Resolution:** Firebase, Firestore, and Cloud SQL remain **strictly excluded**. In `P01`, the Infrastructure layer will implement Google Identity Services + Google Drive REST/SDK (`drive.appdata`), and unused Firebase plugins/dependencies in the Android template will be removed/excluded (subject to `P01` repository setup). Any optional local cache on Android is strictly a non-authoritative cache adapter behind the Infrastructure cache interface, functionally equivalent to the optional IndexedDB cache concept.
++- **Governance Boundary:** Under `P00-DOC-002`, no Gradle files, dependencies, or source files are modified yet. Firebase, Firestore, Cloud SQL, and AI advisory remain **strictly excluded** from FinPilot MVP, and their removal/realignment is queued for `P01-001` subject to owner approval.
+diff --git a/PROJECT_STATE/ARCHITECTURE_DECISION_LOG.md b/PROJECT_STATE/ARCHITECTURE_DECISION_LOG.md
+index eb7d61d..8956cc6 100644
+--- a/PROJECT_STATE/ARCHITECTURE_DECISION_LOG.md
++++ b/PROJECT_STATE/ARCHITECTURE_DECISION_LOG.md
+@@ -1,11 +1,11 @@
+-# ARCHITECTURE DECISION LOG — FINAPP
++# ARCHITECTURE DECISION LOG — FinPilot
+ 
+ **Document ID:** P00-ADR-LOG  
+ **Phase:** P00 — Foundation  
+-**Task:** P00-DOC-001  
++**Task:** P00-DOC-002 (Reconciled from P00-DOC-001)  
+ **Last Updated:** 2026-12-13  
+ 
+-> **Verification Note:** All decisions below are consolidated into `/PROJECT_STATE/ARCHITECTURE_DECISION_LOG.md` during `P00-DOC-001` in the local workspace. Because no `.git` repository or `GitHub/main` remote is accessible in this workspace, **none of these ADRs are claimed as committed to GitHub**.
++> **Verification Note:** `ADR-001` through `ADR-017` were consolidated in `P00-DOC-001` and exist on canonical `GitHub/main` (`https://github.com/hungnh06tlu-svg/FinPilot`, commit `1f47da5ae437115b35c22d79b2bf19d4c67cfcbd`, verified by `GOV-REPO-002`). Per governance rules, historical content of approved ADRs `ADR-001`–`ADR-017` is preserved below; `ADR-018` records the owner-approved `P00-DOC-002` canonical identity (`FinPilot`), Android Kotlin + Jetpack Compose platform, and non-authoritative cache reconciliation. Because the AI Studio workspace has no `.git`/push credentials, `P00-DOC-002` updates (`ADR-018`) await external patch/PR sync to `GitHub/main`.
+ 
+ ---
+ 
+@@ -13,27 +13,28 @@
+ 
+ | ID | Title | Status |
+ | :--- | :--- | :--- |
+-| ADR-001 | Single-Owner Multi-Space Ledger Model | Accepted (Baseline — Local) |
+-| ADR-002 | Safe Integer Money Arithmetic & Default VND | Accepted (Baseline — Local) |
+-| ADR-003 | Immutable Financial History (Void/Reversal) | Accepted (Baseline — Local) |
+-| ADR-004 | Google Identity Services Auth & Separate Drive Scope | Accepted (Baseline — Local) |
+-| ADR-005 | Google Drive AppDataFolder as Primary Storage | Accepted (Baseline — Local) |
+-| ADR-006 | Strict Exclusion of Firebase, Cloud SQL & Backend Servers | Accepted (Baseline — Local) |
+-| ADR-007 | Manifest + Per-Space File Partitioning & Schema Versioning | Accepted (Baseline — Local) |
+-| ADR-008 | Serialized Writes, Optimistic Conflict Detection & Idempotency | Accepted (Baseline — Local) |
+-| ADR-009 | Optional Non-Authoritative Local Cache Only | Accepted (Baseline — Local) |
+-| ADR-010 | Independent Export/Import Outside AppDataFolder | Accepted (Baseline — Local) |
+-| ADR-011 | Same-Space Transfer Neutrality | Accepted (Baseline — Local) |
+-| ADR-012 | MVP Exclusion of AI Advisory, FX, Bank Sync & Multi-User | Accepted (Baseline — Local) |
+-| **ADR-013** | **Presentation Layer is independent of Domain Core** | **Accepted (Mandatory — Local)** |
+-| **ADR-014** | **UI communicates through Application API / UI Contract** | **Accepted (Mandatory — Local)** |
+-| **ADR-015** | **UI cannot directly access Google Drive API** | **Accepted (Mandatory — Local)** |
+-| **ADR-016** | **UI can be replaced without changing Financial Rules or Data Schema** | **Accepted (Mandatory — Local)** |
+-| **ADR-017** | **Domain cannot depend on UI frameworks or storage providers** | **Accepted (Mandatory — Local)** |
++| ADR-001 | Single-Owner Multi-Space Ledger Model | Accepted (Baseline — Preserved) |
++| ADR-002 | Safe Integer Money Arithmetic & Default VND | Accepted (Baseline — Preserved) |
++| ADR-003 | Immutable Financial History (Void/Reversal) | Accepted (Baseline — Preserved) |
++| ADR-004 | Google Identity Services Auth & Separate Drive Scope | Accepted (Baseline — Preserved) |
++| ADR-005 | Google Drive AppDataFolder as Primary Storage | Accepted (Baseline — Preserved) |
++| ADR-006 | Strict Exclusion of Firebase, Cloud SQL & Backend Servers | Accepted (Baseline — Preserved) |
++| ADR-007 | Manifest + Per-Space File Partitioning & Schema Versioning | Accepted (Baseline — Preserved) |
++| ADR-008 | Serialized Writes, Optimistic Conflict Detection & Idempotency | Accepted (Baseline — Preserved) |
++| ADR-009 | Optional Non-Authoritative Local Cache Only *(Cache tech reconciled in ADR-018)* | Accepted (Baseline — Preserved) |
++| ADR-010 | Independent Export/Import Outside AppDataFolder | Accepted (Baseline — Preserved) |
++| ADR-011 | Same-Space Transfer Neutrality | Accepted (Baseline — Preserved) |
++| ADR-012 | MVP Exclusion of AI Advisory, FX, Bank Sync & Multi-User | Accepted (Baseline — Preserved) |
++| **ADR-013** | **Presentation Layer is independent of Domain Core** | **Accepted (Mandatory — Preserved)** |
++| **ADR-014** | **UI communicates through Application API / UI Contract** | **Accepted (Mandatory — Preserved)** |
++| **ADR-015** | **UI cannot directly access Google Drive API** | **Accepted (Mandatory — Preserved)** |
++| **ADR-016** | **UI can be replaced without changing Financial Rules or Data Schema** | **Accepted (Mandatory — Preserved)** |
++| **ADR-017** | **Domain cannot depend on UI frameworks or storage providers** | **Accepted (Mandatory — Preserved)** |
++| **ADR-018** | **Canonical FinPilot Identity, Android Kotlin + Jetpack Compose Platform & Android Non-Authoritative Cache** | **Accepted (Owner-Approved — Pending GitHub Sync)** |
+ 
+ ---
+ 
+-## Foundational Product, Storage & Financial Decisions (ADR-001 to ADR-012)
++## Foundational Product, Storage & Financial Decisions (ADR-001 to ADR-012 — Historical Record Preserved)
+ 
+ ### ADR-001: Single-Owner Multi-Space Ledger Model
+ - **Context:** Users need to separate personal, family, business, and special-purpose finances without maintaining separate accounts or risking cross-contamination.
+@@ -121,7 +122,7 @@
+ 
+ ---
+ 
+-## Mandatory UI Independence Decisions (ADR-013 to ADR-017)
++## Mandatory UI Independence Decisions (ADR-013 to ADR-017 — Historical Record Preserved)
+ 
+ ### ADR-013: Presentation Layer is independent of Domain Core
+ - **Context:** UI frameworks, layouts, and state containers evolve frequently (e.g., Compose redesigns, navigation refactors, multi-platform UI shells). Tightly coupling UI components to Domain entities (`Money`, `Transaction`, `Account` internals) causes UI changes to ripple into financial logic and risks accidental rule bypasses.
+@@ -157,3 +158,18 @@
+ - **Rationale:** Guarantees portable, deterministic, millisecond-fast unit testing of all financial invariants (`P02`, `P03`) and strict adherence to Clean Architecture dependency inversion.
+ - **Consequences:** Domain Core defines pure models and pure functions/services (plus abstract port interfaces if needed); all serialization annotations, Drive DTOs, and platform hooks live strictly in Infrastructure.
+ - **Status:** Accepted (Mandatory — Local; not verified on GitHub/main).
++
++---
++
++## Platform & Canonical Identity Decisions (ADR-018)
++
++### ADR-018: Canonical FinPilot Identity, Android Kotlin + Jetpack Compose Platform & Android Non-Authoritative Cache
++- **Context:** Following `GOV-REPO-002` reconciliation against `https://github.com/hungnh06tlu-svg/FinPilot` (`main`, commit `1f47da5ae437115b35c22d79b2bf19d4c67cfcbd`), two inconsistencies existed in `P00-DOC-001`: (1) foundation documents used legacy product/schema naming (`FINAPP` / `finapp.*.v1`), and (2) cache guidance referenced Web `IndexedDB` while the approved runtime is Android in Google AI Studio.
++- **Decision:**
++  1. **Canonical Identity & Repository:** The sole official product name is **FinPilot**; the sole canonical GitHub repository is `hungnh06tlu-svg/FinPilot` (`main`). Legacy `FINAPP` naming is retired across all active documentation and superseded by `FinPilot` (and schema prefixes `finpilot.manifest.v1`, `finpilot.space.v1`, `finpilot.backup.v1`, `finpilot.export.v1`), while preserving historical text of `ADR-001`–`ADR-017`.
++  2. **Development & Output Platform:** **Google AI Studio** is the development environment; the output product is an **Android application** implemented in **Kotlin + Jetpack Compose**.
++  3. **Architectural & UI Independence Continuity:** Presentation (Jetpack Compose) communicates strictly through Application API / UI Contract (`ADR-014`), never directly accesses Google Drive API (`ADR-015`), and never independently computes authoritative financial balances (`ADR-013`). Domain Core remains pure Kotlin with zero dependencies on UI frameworks, Android framework (`android.*`), Google APIs, or storage providers (`ADR-017`).
++  4. **Storage & Cache Alignment:** Google Drive `AppDataFolder` remains the sole cloud source of truth. Web `IndexedDB` is removed as an Android cache technology and replaced with **Android non-authoritative local cache** inside Infrastructure. `Room` or `DataStore` are designated only as technical options for evaluation in `P01`, not automatically approved.
++- **Rationale:** Aligns governance, schema identifiers, platform architecture, and Android implementation planning with explicit owner decisions without weakening UI independence, Space Isolation, or Financial Truth.
++- **Consequences:** All `P00` foundation documents standardize on `FinPilot` and `finpilot.*.v1`; `P01-001` template alignment and cache evaluation remain gated behind `P00-008` and explicit owner approval; `P00-DOC-002` outputs require patch/PR sync to `GitHub/main` because the AI Studio container has no `.git` or push credentials.
++- **Status:** Accepted (Owner-Approved via `P00-DOC-002`; workspace updated, pending sync to `GitHub/main` beyond base commit `1f47da5ae437115b35c22d79b2bf19d4c67cfcbd`).
+diff --git a/PROJECT_STATE/CHANGELOG.md b/PROJECT_STATE/CHANGELOG.md
+index d34ae95..fb80103 100644
+--- a/PROJECT_STATE/CHANGELOG.md
++++ b/PROJECT_STATE/CHANGELOG.md
+@@ -1,4 +1,4 @@
+-# CHANGELOG — FINAPP
++# CHANGELOG — FinPilot
+ 
+ **Document ID:** P00-CHANGELOG  
+ **Phase:** P00 — Foundation  
+@@ -6,21 +6,28 @@
+ 
+ ---
+ 
+-## [2026-12-13] — P00-DOC-001: Foundation Documentation Consolidation
++## [2026-12-13] — P00-DOC-002: Canonical Identity & Platform Reconciliation
+ 
+-### Added
+-- Created `/PROJECT_STATE/` governance directory with all 17 foundation documents:
+-  - `PROJECT_CHARTER.md`, `PRODUCT_BLUEPRINT.md`, `ARCHITECTURE.md`, `ARCHITECTURE_DECISION_LOG.md` (`ADR-001`–`ADR-017`, including mandatory UI independence `ADR-013`–`ADR-017`)
+-  - `FINANCIAL_RULES.md`, `DATA_STORAGE_CONTRACT.md`, `DRIVE_SYNC_RULES.md`, `DRIVE_BACKUP_RESTORE.md`
+-  - `CODING_STANDARDS.md`, `AI_GOVERNANCE.md`, `MASTER_ROADMAP.md`, `DETAILED_PLAN.md`
+-  - `TASK_REGISTRY.md`, `CURRENT_TASK.md`, `MASTER_STATE.md`, `EVIDENCE_INDEX.md`, `CHANGELOG.md`
+-
+-### Reconciled & Recorded
+-- Consolidated FINAPP MVP baseline: single-owner multi-Space (`PERSONAL`, `FAMILY`, `BUSINESS`, `OTHER`), integer money (`VND` default), `DRAFT`/`CONFIRMED`/`VOIDED` lifecycle, void/reversal immutability, same-Space transfers, Google Identity Services + Google Drive `AppDataFolder` (`drive.appdata`), and independent external Export/Import.
+-- Recorded exclusion of Cloud SQL, Firestore, Firebase Auth, Firebase RTDB, permanent backend server, multi-user sharing, bank sync, investments/debt, auto FX, and AI financial advisory.
+-- Logged workspace conflicts (`CONF-001` through `CONF-005`) between the starter Android template / prompt metadata and the approved FINAPP baseline for resolution in `P01-001`.
+-- Prepared `P00-008 — FOUNDATION AUDIT & APPROVAL` in `CURRENT_TASK.md` (`NOT STARTED`).
++### Changed & Added
++- Reconciled all 17 `/PROJECT_STATE/*.md` documents to canonical product identity **FinPilot** and canonical GitHub repository `https://github.com/hungnh06tlu-svg/FinPilot` (`main`, base commit `1f47da5ae437115b35c22d79b2bf19d4c67cfcbd`).
++- Standardized schema identifiers to `finpilot.manifest.v1`, `finpilot.space.v1`, `finpilot.backup.v1`, and `finpilot.export.v1` in storage and backup specifications.
++- Added **`ADR-018`** to `ARCHITECTURE_DECISION_LOG.md` recording Google AI Studio development environment, Android (`Kotlin + Jetpack Compose`) output platform, UI independence continuity, and replacement of Web `IndexedDB` terminology with **Android non-authoritative local cache** (`Room`/`DataStore` noted as unapproved evaluation options for `P01`). Historical text of `ADR-001`–`ADR-017` preserved intact.
++- Reconciled `MASTER_STATE.md`, `CURRENT_TASK.md`, `TASK_REGISTRY.md`, `EVIDENCE_INDEX.md`, and `MASTER_ROADMAP.md` with `GOV-REPO-002` evidence (public GitHub readable & 57/57 blobs matched at `1f47da5`; AI Studio workspace lacks `.git`/remote/push credentials).
++- Generated `/PROJECT_STATE/P00-DOC-002.patch`, `/PROJECT_STATE/P00-DOC-002-MANIFEST.md`, and `/PROJECT_STATE/P00-DOC-002-REPORT.md`.
+ 
+ ### Unchanged
+-- No application source files, Gradle configurations, dependencies, or deployment states were modified.
+-- `P00-008` and `P00` remain incomplete pending dedicated audit execution.
++- Financial Rules and Space Isolation invariants remain completely unchanged.
++- No Android source code, Gradle files, dependencies, `.env.example`, `metadata.json`, keystores, or secrets were modified.
++- `P00-008` and `P01` remain `NOT STARTED`.
++
++---
++
++## [2026-12-13] — GOV-REPO-002: Canonical Repository Reconciliation (Read-Only Audit)
++- Audited `https://github.com/hungnh06tlu-svg/FinPilot` (`main`, `1f47da5ae437115b35c22d79b2bf19d4c67cfcbd`) vs AI Studio workspace; confirmed 57/57 blob match and flagged `FINAPP` vs `FinPilot` naming conflict (`BLOCKED — REPOSITORY RECONCILIATION`).
++
++---
++
++## [2026-12-13] — P00-DOC-001: Foundation Documentation Consolidation
++
++### Added
++- Created `/PROJECT_STATE/` governance directory with initial 17 foundation documents (`PROJECT_CHARTER.md` through `CHANGELOG.md`), establishing MVP scope, 4-layer architecture, `ADR-001`–`ADR-017`, financial rules, Drive storage/sync/backup contracts, coding standards, AI governance, roadmap (`P00`–`P07`), and `P00-008` preparation.
+diff --git a/PROJECT_STATE/CODING_STANDARDS.md b/PROJECT_STATE/CODING_STANDARDS.md
+index 4949d2e..e118ddc 100644
+--- a/PROJECT_STATE/CODING_STANDARDS.md
++++ b/PROJECT_STATE/CODING_STANDARDS.md
+@@ -1,8 +1,8 @@
+-# CODING STANDARDS — FINAPP
++# CODING STANDARDS — FinPilot
+ 
+ **Document ID:** P00-CODING  
+ **Phase:** P00 — Foundation  
+-**Task:** P00-DOC-001  
++**Task:** P00-DOC-002 (Reconciled from P00-DOC-001)  
+ **Status:** APPROVED BASELINE (Pending P00-008 Audit)  
+ **Last Updated:** 2026-12-13  
+ 
+@@ -20,7 +20,7 @@ The codebase MUST mirror the 4-layer architecture (`ARCHITECTURE.md` and `ADR-01
+    - Defines Input DTOs, Output DTOs, Use Cases, Application Services, Application API / UI Contract, and write-queue orchestration.
+    - NO UI framework imports (`androidx.compose.*`, `android.view.*`) and NO Google Drive SDK imports.
+ 3. **`infrastructure` (Infrastructure Layer):**
+-   - Implements Application/Domain ports: Google Identity Services, Google Drive REST/API (`drive.appdata`), JSON serialization + schema migration, serialized write queue, conflict detector, backup/export adapters, and optional disposable local cache.
++   - Implements Application/Domain ports: Google Identity Services, Google Drive REST/API (`drive.appdata`), JSON serialization + schema migration, serialized write queue, conflict detector, backup/export adapters, and optional **Android non-authoritative local cache** (`Room` or `DataStore` are technical options to evaluate in `P01`, not pre-approved).
+    - Must NOT contain business rules or balance formulas.
+ 4. **`presentation` (Presentation Layer):**
+    - Jetpack Compose UI, ViewModels, Navigation, Material 3 Theme, charts, input formatting.
+@@ -69,4 +69,4 @@ The codebase MUST mirror the 4-layer architecture (`ARCHITECTURE.md` and `ADR-01
+ 
+ ## 5. Clean-Up Alignment Note (For `P01`)
+ 
+-The pre-existing workspace template (`/app/build.gradle.kts`, `/app/src/main/java/com/example/MainActivity.kt`, `.env.example`, `metadata.json`) contains placeholder names and excluded Firebase/AI dependencies. `P01` must clean up excluded dependencies and establish the 4-layer package/module structure without violating any `P00` decision.
++The pre-existing AI Studio Android template (`/app/build.gradle.kts`, `/app/src/main/java/com/example/MainActivity.kt`, `.env.example`, `metadata.json`) contains placeholder names (`My Application`) and excluded Firebase/AI dependencies. Only after `P00-008` approval, `P01` will align naming to `FinPilot`, evaluate cleanups for excluded dependencies, and establish the 4-layer package/module structure without violating any `P00` decision.
+diff --git a/PROJECT_STATE/CURRENT_TASK.md b/PROJECT_STATE/CURRENT_TASK.md
+index a4d2f4d..d1d1360 100644
+--- a/PROJECT_STATE/CURRENT_TASK.md
++++ b/PROJECT_STATE/CURRENT_TASK.md
+@@ -1,67 +1,69 @@
+-# CURRENT TASK — FINAPP
++# CURRENT TASK — FinPilot
+ 
+ **Active Next Task ID:** `P00-008`  
+ **Title:** `P00-008 — FOUNDATION AUDIT & APPROVAL`  
+ **Phase:** `P00 — Foundation`  
+-**Status:** `NOT STARTED` *(Prepared by `P00-DOC-001`; DO NOT mark COMPLETE until dedicated audit execution passes)*  
++**Status:** `NOT STARTED` *(Updated by `P00-DOC-002`; DO NOT execute or mark COMPLETE without owner approval & dedicated audit)*  
+ **Last Updated:** 2026-12-13  
+ 
+ ---
+ 
+ ## 1. Handoff Context
+ 
+-- `P00-DOC-001` (Foundation Documentation Consolidation) consolidated all 17 governance documents inside `/PROJECT_STATE/`.
+-- **Phase `P00` is NOT yet complete** and **`P01` is NOT authorized to start** until `P00-008` is executed, audited, and explicitly approved with verifiable evidence.
++- `P00-DOC-001` created the initial 17 governance documents in `/PROJECT_STATE/`.
++- `GOV-REPO-002` audited `https://github.com/hungnh06tlu-svg/FinPilot` (`main`, `1f47da5ae437115b35c22d79b2bf19d4c67cfcbd`) and flagged identity/platform/GitHub-status reconciliation blockers (`BLOCKED — REPOSITORY RECONCILIATION`).
++- `P00-DOC-002` reconciled the 17 documents to canonical **FinPilot** identity, `finpilot.*.v1` schema prefixes, **Android (Kotlin + Jetpack Compose)** via Google AI Studio (`ADR-018`), Android non-authoritative local cache, and verified `GitHub/main` evidence, producing `P00-DOC-002.patch` and `P00-DOC-002-MANIFEST.md`.
++- **Phase `P00` is NOT yet complete** and **`P01` is NOT authorized to start** until `P00-DOC-002` is reviewed/synced to `GitHub/main` and `P00-008` is executed, audited, and explicitly approved.
+ 
+ ---
+ 
+ ## 2. P00-008 — FOUNDATION AUDIT & APPROVAL Specification
+ 
+ ### 2.1 Dependencies (Prerequisites)
+-- `P00-DOC-001` completed with all 17 `/PROJECT_STATE/` documents present and internally consistent.
+-- Access to workspace root files (`/app/build.gradle.kts`, `/.env.example`, `/metadata.json`, `/app/src/main/res/values/strings.xml`, `/settings.gradle.kts`) and Git/GitHub inspection (when available).
++- `P00-DOC-002` reviewed by project owner and reconciled with canonical `https://github.com/hungnh06tlu-svg/FinPilot` (`main`).
++- Access to workspace root files (`/app/build.gradle.kts`, `/.env.example`, `/metadata.json`, `/app/src/main/res/values/strings.xml`, `/settings.gradle.kts`) and canonical `GitHub/main` (`hungnh06tlu-svg/FinPilot`).
+ 
+ ### 2.2 Required Audit Scope (13 Mandatory Domains)
+ 
+ `P00-008` MUST independently audit and record evidence for every domain below:
+ 
+ 1. **Product Consistency:**
+-   - `PROJECT_CHARTER.md` and `PRODUCT_BLUEPRINT.md` align on single-owner multi-Space (`PERSONAL`, `FAMILY`, `BUSINESS`, `OTHER`), 9 MVP features, and 5 excluded capabilities (no multi-user sharing, bank sync, investments/debt, auto FX, AI advisory).
+-   - Product name/title reconciliation (`FINAPP` vs workspace template `My Application` / prompt `FinPilot`) documented with action item for `P01-001`.
+-2. **Layered Architecture:**
+-   - `ARCHITECTURE.md` defines Presentation, Application, Domain Core, and Infrastructure with exact responsibilities and prohibited dependency arrows.
++   - `PROJECT_CHARTER.md` and `PRODUCT_BLUEPRINT.md` align on **FinPilot**, single-owner multi-Space (`PERSONAL`, `FAMILY`, `BUSINESS`, `OTHER`), 9 MVP features, and 5 excluded capabilities (no multi-user sharing, bank sync, investments/debt, auto FX, AI advisory).
++   - Template reconciliation (`My Application` / `com.example` vs `FinPilot`) tracked for `P01-001` (subject to owner approval).
++2. **Layered Architecture & Platform Alignment:**
++   - `ARCHITECTURE.md` defines Presentation (Android Jetpack Compose), Application, Domain Core (pure Kotlin), and Infrastructure with exact responsibilities and prohibited dependency arrows.
+ 3. **UI / Core Independence:**
+-   - `ADR-013`, `ADR-014`, `ADR-015`, `ADR-016`, `ADR-017` present in `ARCHITECTURE_DECISION_LOG.md`, each containing Context, Decision, Rationale, Consequences, and Status, with no false GitHub commit claims.
++   - `ADR-013`, `ADR-014`, `ADR-015`, `ADR-016`, `ADR-017`, and `ADR-018` present in `ARCHITECTURE_DECISION_LOG.md`, each containing Context, Decision, Rationale, Consequences, and Status, with historical ADR content preserved and no false GitHub sync claims.
+ 4. **Financial Rules:**
+    - `FINANCIAL_RULES.md` enforces safe integer arithmetic, `VND` default, 1 currency per Space, `INCOME`/`EXPENSE`/`TRANSFER`, `DRAFT`/`CONFIRMED`/`VOIDED`, only `CONFIRMED` affects balances, Opening Balance != Income, exact Balance formula, same-Space transfer neutrality, void/reversal over physical delete, and Space-scoped reports.
+ 5. **Drive Storage Contract:**
+-   - `DATA_STORAGE_CONTRACT.md` & `DRIVE_SYNC_RULES.md` enforce `drive.appdata`, `AppDataFolder`, `manifest.json` + `space_<spaceId>.json` + backups, `schemaVersion`, serialized write queue, conflict detection, safe retry/idempotency, AppDataFolder visibility/deletion risks, quota/rate limits, optional non-authoritative cache only (IndexedDB/local cache concept reconciled), and explicitly reject SQL transactions / strong CAS / atomic multi-file updates.
++   - `DATA_STORAGE_CONTRACT.md` & `DRIVE_SYNC_RULES.md` enforce `drive.appdata`, `AppDataFolder`, `manifest.json` (`finpilot.manifest.v1`) + `space_<spaceId>.json` (`finpilot.space.v1`) + backups, `schemaVersion`, serialized write queue, conflict detection, safe retry/idempotency, AppDataFolder visibility/deletion risks, quota/rate limits, optional Android non-authoritative local cache only (`Room`/`DataStore` as unapproved evaluation candidates), and explicitly reject SQL transactions / strong CAS / atomic multi-file updates.
+ 6. **Authentication & Authorization:**
+    - Google Identity Services Sign-In and Drive `drive.appdata` authorization separated; mandatory signed-in account == Drive-authorized account verification documented.
+ 7. **Space Isolation:**
+    - Single-Space ownership enforced across data schemas, Domain rules, Application contracts, Balance/Transfer logic, Reports, and Backup/Import.
+ 8. **Cost Governance:**
+-   - Zero-backend MVP confirmed; Cloud SQL, Firestore, Firebase Auth, Firebase RTDB, permanent backend servers, and unapproved paid infrastructure strictly excluded; existing template Firebase/AI deps flagged for `P01-001` removal.
++   - Zero-backend MVP confirmed; Cloud SQL, Firestore, Firebase Auth, Firebase RTDB, permanent backend servers, and unapproved paid infrastructure strictly excluded; existing template Firebase/AI deps tracked without premature modification.
+ 9. **Backup & Restore:**
+-   - `DRIVE_BACKUP_RESTORE.md` covers AppDataFolder backups, pre-restore safety snapshots, independent external Export/Import outside `AppDataFolder`, checksums, and validation before restore.
++   - `DRIVE_BACKUP_RESTORE.md` covers AppDataFolder backups (`finpilot.backup.v1`), pre-restore safety snapshots, independent external Export/Import (`finpilot.export.v1`) outside `AppDataFolder`, checksums, and validation before restore.
+ 10. **AI Governance:**
+     - `AI_GOVERNANCE.md` defines pre-task (6 steps), during-task (6 rules), post-task (10 report sections), and strict evidence-before-COMPLETE gate.
+ 11. **Roadmap & Detailed Tasks:**
+     - `MASTER_ROADMAP.md`, `DETAILED_PLAN.md`, and `TASK_REGISTRY.md` cover `P00`–`P07`, separate Core vs UI workstreams, include all 11 required P01 topics, keep P02/P03 Core-first/UI-independent, and route P04/P05 strictly through Application API.
+ 12. **Repository Documentation:**
+-    - All 17 files in `/PROJECT_STATE/` exist, contain no placeholder stubs, no contradictions, and match actual workspace reality (zero app code modified during P00).
+-13. **GitHub/main Reconciliation (Where Accessible):**
+-    - Verify whether `.git` / `GitHub/main` is accessible at `P00-008` execution time; if inaccessible, record `UNVERIFIED / NOT ACCESSIBLE` honestly and block claiming remote sync.
++    - All 17 files in `/PROJECT_STATE/` exist, standardize on `FinPilot` (no active legacy `FINAPP` product naming), contain no contradictions, and match actual workspace reality (zero app code modified during P00).
++13. **GitHub/main Reconciliation (`hungnh06tlu-svg/FinPilot`):**
++    - Verify canonical `GitHub/main` HEAD SHA (`hungnh06tlu-svg/FinPilot`) and compare against workspace `/PROJECT_STATE/` files; confirm whether `P00-DOC-002.patch` has been applied to `GitHub/main` or remains pending external sync.
+ 
+ ---
+ 
+ ### 2.3 P00-008 Audit Checklist
+ 
+-- [ ] Verify all 17 `/PROJECT_STATE/*.md` files exist and are non-empty.
+-- [ ] Cross-check terminology & invariants across Charter, Blueprint, Architecture, ADRs, Financial Rules, Storage, Sync, Backup/Restore, Coding Standards, Plan, and Registry.
++- [ ] Verify all 17 `/PROJECT_STATE/*.md` files exist, use canonical `FinPilot` naming, and are internally consistent.
++- [ ] Cross-check terminology & invariants across Charter, Blueprint, Architecture, ADRs (`ADR-001`–`ADR-018`), Financial Rules, Storage, Sync, Backup/Restore, Coding Standards, Plan, and Registry.
+ - [ ] Verify zero unauthorized changes to `/app/`, `/build.gradle.kts`, `/settings.gradle.kts`, `/gradle/`, `/.env.example`, `/metadata.json`.
+-- [ ] Verify template conflict list (Firebase deps in `app/build.gradle.kts`, `GEMINI_API_KEY` in `.env.example`, `My Application`/`FinPilot` vs `FINAPP`, IndexedDB vs Android local cache adapter) is explicitly tracked for `P01-001`.
+-- [ ] Verify `git status` / `GitHub/main` accessibility status and record actual output.
++- [ ] Verify template conflict list (Firebase deps in `app/build.gradle.kts`, `GEMINI_API_KEY` in `.env.example`, `My Application` / `com.example` vs `FinPilot`, cache candidate evaluation) is explicitly tracked for `P01-001`.
++- [ ] Verify `hungnh06tlu-svg/FinPilot` `GitHub/main` HEAD SHA and workspace sync state.
+ - [ ] Confirm exit criteria and issue explicit GO / NO-GO decision for unlocking `P01`.
+ 
+ ---
+@@ -70,5 +72,5 @@
+ 
+ `P00-008` may ONLY be marked `COMPLETE` when:
+ 1. Every item in the 13-domain audit checklist above passes with zero unresolved `CRITICAL` contradictions.
+-2. Verifiable command/inspection evidence (directory listings, cross-document grep/checks, unchanged application file verification, git check output) is logged in `EVIDENCE_INDEX.md`.
++2. Verifiable command/inspection evidence (directory listings, cross-document grep/checks, unchanged application file verification, `GitHub/main` HEAD & diff verification) is logged in `EVIDENCE_INDEX.md`.
+ 3. `MASTER_STATE.md`, `TASK_REGISTRY.md`, `CHANGELOG.md`, and `CURRENT_TASK.md` are updated to record `P00-008` `COMPLETE`, `P00` `COMPLETE`, and transition `CURRENT_TASK.md` to `P01-001`.
+diff --git a/PROJECT_STATE/DATA_STORAGE_CONTRACT.md b/PROJECT_STATE/DATA_STORAGE_CONTRACT.md
+index 15f5f8d..c394579 100644
+--- a/PROJECT_STATE/DATA_STORAGE_CONTRACT.md
++++ b/PROJECT_STATE/DATA_STORAGE_CONTRACT.md
+@@ -1,8 +1,8 @@
+-# DATA STORAGE CONTRACT — FINAPP
++# DATA STORAGE CONTRACT — FinPilot
+ 
+ **Document ID:** P00-STORAGE  
+ **Phase:** P00 — Foundation  
+-**Task:** P00-DOC-001  
++**Task:** P00-DOC-002 (Reconciled from P00-DOC-001)  
+ **Status:** APPROVED BASELINE (Pending P00-008 Audit)  
+ **Last Updated:** 2026-12-13  
+ 
+@@ -10,15 +10,15 @@
+ 
+ ## 1. Storage Architecture Overview
+ 
+-FINAPP operates a **zero-backend, user-owned file storage architecture** using the owner's Google Drive `AppDataFolder`.
++FinPilot operates a **zero-backend, user-owned file storage architecture** using the owner's Google Drive `AppDataFolder`.
+ 
+ - **API:** Google Drive API (v3).
+ - **OAuth Scope:** `https://www.googleapis.com/auth/drive.appdata` (strictly least-privilege; no broad `drive` or `drive.file` access required for primary storage).
+ - **Primary Location:** `AppDataFolder` (`spaces="appDataFolder"`).
+-- **Optional Local Cache:** Non-authoritative local cache only (specified as optional `IndexedDB` cache in cross-platform docs; on Android Kotlin, an equivalent disposable local cache adapter inside Infrastructure). **Drive `AppDataFolder` is the sole cloud source of truth.**
++- **Optional Local Cache:** Optional **Android non-authoritative local cache** only inside Infrastructure (`Room` or `DataStore` are technical candidates to evaluate in `P01`, not automatically approved). **Drive `AppDataFolder` is the sole cloud source of truth.**
+ 
+ ### Strictly Excluded Storage & Backend Technologies
+-The following are **prohibited** in FINAPP MVP:
++The following are **prohibited** in FinPilot MVP:
+ - Cloud SQL
+ - Cloud Firestore
+ - Firebase Authentication
+@@ -39,7 +39,7 @@ Google Drive is **object/file storage, NOT a relational database**. All specific
+ 
+ ## 3. AppDataFolder File Layout
+ 
+-FINAPP uses **one primary data file per Space**, indexed by a central **manifest**, plus **backup files**:
++FinPilot uses **one primary data file per Space**, indexed by a central **manifest**, plus **backup files**:
+ 
+ ```
+ appDataFolder/
+@@ -61,15 +61,15 @@ Every persisted JSON file MUST include top-level schema metadata:
+ ```json
+ {
+   "schemaVersion": 1,
+-  "format": "finapp.space.v1",
++  "format": "finpilot.space.v1",
+   "revision": 42,
+   "updatedAtUtc": "2026-12-13T21:43:00Z"
+ }
+ ```
+ 
+-### 4.1 `manifest.json` Contract (`finapp.manifest.v1`)
++### 4.1 `manifest.json` Contract (`finpilot.manifest.v1`)
+ - `schemaVersion`: Integer (`1` for initial baseline).
+-- `format`: `"finapp.manifest.v1"`.
++- `format`: `"finpilot.manifest.v1"`.
+ - `ownerAccountId`: Verified Google account subject/identifier (`sub` or normalized account key — never trust unverified display name alone).
+ - `manifestRevision`: Monotonic integer incremented on manifest write.
+ - `updatedAtUtc`: ISO-8601 UTC timestamp.
+@@ -85,9 +85,9 @@ Every persisted JSON file MUST include top-level schema metadata:
+   - `archived` (boolean)
+   - `createdAtUtc`, `updatedAtUtc`
+ 
+-### 4.2 `space_<spaceId>.json` Contract (`finapp.space.v1`)
++### 4.2 `space_<spaceId>.json` Contract (`finpilot.space.v1`)
+ - `schemaVersion`: Integer (`1`).
+-- `format`: `"finapp.space.v1"`.
++- `format`: `"finpilot.space.v1"`.
+ - `spaceId`: Must match filename and internal records (`Space Isolation`).
+ - `space`: `{ spaceId, name, type, currency, archived, createdAtUtc, updatedAtUtc }`.
+ - `revision`: Monotonic integer incremented on every committed Space write.
+@@ -106,8 +106,8 @@ Every persisted JSON file MUST include top-level schema metadata:
+ 
+ ---
+ 
+-## 5. Optional Local Cache Rules
++## 5. Optional Android Local Cache Rules
+ 
+-- Local cache (`IndexedDB` in web terminology / local encrypted or app-private DB/file cache on Android) is **strictly optional** and **non-authoritative**.
++- **Android non-authoritative local cache** inside Infrastructure is **strictly optional** and **non-authoritative** (`Room` or `DataStore` remain technical options to evaluate in `P01`, not pre-approved).
+ - Cache entries MUST store `(spaceId, cachedRevision, driveModifiedTime, driveMd5Checksum, payload)`.
+ - On any account switch, sign-out, or integrity mismatch, local cache MUST be invalidated and purged.
+diff --git a/PROJECT_STATE/DETAILED_PLAN.md b/PROJECT_STATE/DETAILED_PLAN.md
+index 52fd230..7bb004d 100644
+--- a/PROJECT_STATE/DETAILED_PLAN.md
++++ b/PROJECT_STATE/DETAILED_PLAN.md
+@@ -1,8 +1,8 @@
+-# DETAILED PLAN — FINAPP
++# DETAILED PLAN — FinPilot
+ 
+ **Document ID:** P00-PLAN  
+ **Phase:** P00 — Foundation  
+-**Task:** P00-DOC-001  
++**Task:** P00-DOC-002 (Reconciled from P00-DOC-001)  
+ **Status:** APPROVED BASELINE (Pending P00-008 Audit)  
+ **Last Updated:** 2026-12-13  
+ 
+@@ -18,7 +18,9 @@ Every phase separates tasks into:
+ ---
+ 
+ ## Phase P00 — Foundation
+-- **P00-DOC-001 (Governance):** Foundation Documentation Consolidation — inspect existing workspace/Git state, reconcile conflicts, create/update the 17 `/PROJECT_STATE/` documents, and prepare `P00-008`. *(Active delivery)*
++- **P00-DOC-001 (Governance):** Foundation Documentation Consolidation — initial creation of the 17 `/PROJECT_STATE/` governance documents.
++- **GOV-REPO-002 (Governance):** Canonical Repository Reconciliation — read-only audit against `https://github.com/hungnh06tlu-svg/FinPilot` (`main`).
++- **P00-DOC-002 (Governance):** Canonical Identity & Platform Reconciliation — standardize `FinPilot`, `finpilot.*.v1`, Android Kotlin + Jetpack Compose (`ADR-018`), Android non-authoritative cache, and `GitHub/main` evidence. *(Active delivery)*
+ - **P00-008 (Governance):** Foundation Audit & Approval — independent audit across all 13 governance domains before unlocking `P01`. *(NOT STARTED)*
+ 
+ ---
+@@ -27,12 +29,12 @@ Every phase separates tasks into:
+ Prerequisite: `P00-008` COMPLETE.
+ 
+ 1. **P01-001 — Repository & Module Foundation (Core + Config):**
+-   - Reconcile Android Gradle project (`FINAPP` naming, unique `applicationId`, remove excluded Firebase/AI dependencies and `.env.example` `GEMINI_API_KEY` noise).
+-   - Establish strict 4-layer package/module structure (`domain`, `application`, `infrastructure`, `presentation`) enforcing dependency rules (`ADR-013`–`ADR-017`).
++   - Reconcile Android Gradle project (`FinPilot` naming, unique `applicationId`, and owner-approved cleanup of excluded Firebase/AI dependencies and `.env.example` `GEMINI_API_KEY` noise).
++   - Establish strict 4-layer package/module structure (`domain`, `application`, `infrastructure`, `presentation`) enforcing dependency rules (`ADR-013`–`ADR-018`).
+ 2. **P01-002 — Domain & Application Contracts (Core):**
+    - Define initial Domain base types (`SpaceId`, `AccountId`, `CategoryId`, `TransactionId`, `CurrencyCode` default `VND`), Application API / UI Contract interfaces, Input/Output DTOs, and Result/Error sealed models.
+ 3. **P01-003 — Repository Interfaces & Space Isolation Guard (Core):**
+-   - Define `SpaceRepository`, `ManifestRepository`, `BackupRepository`, `LocalCachePort` (optional non-authoritative cache), and `AuthGateway` interfaces with mandatory `spaceId` scoping.
++   - Define `SpaceRepository`, `ManifestRepository`, `BackupRepository`, `LocalCachePort` (optional Android non-authoritative local cache; `Room` or `DataStore` evaluated in `P01`, not pre-approved), and `AuthGateway` interfaces with mandatory `spaceId` scoping.
+ 4. **P01-004 — Google Identity Services & Drive OAuth Separation (Infra):**
+    - Implement Google Sign-In via Google Identity Services and separate Drive OAuth request (`https://www.googleapis.com/auth/drive.appdata`).
+    - Implement mandatory signed-in account vs Drive-authorized account verification guard.
+@@ -42,7 +44,7 @@ Prerequisite: `P00-008` COMPLETE.
+ 6. **P01-006 — Serialized Write Queue, Conflict Detection & Idempotent Retry (Infra/App):**
+    - Implement per-resource FIFO serialized write queue.
+    - Implement optimistic conflict detection (`version`/`headRevisionId`/`md5Checksum`/`modifiedTime`), `clientOperationId` deduplication, and transient-only backoff retry.
+-   - Implement backup/restore repository contract design and optional non-authoritative cache interface.
++   - Implement backup/restore repository contract design and optional Android non-authoritative local cache interface (`Room` or `DataStore` technical evaluation only, not pre-approved).
+ 7. **P01-007 — P01 Core Verification Suite (Core QA):**
+    - Unit and contract tests for package dependency isolation, schema serialization/versioning, Space isolation, account-match rejection, write-queue serialization, and conflict detection.
+ 
+@@ -110,7 +112,7 @@ Prerequisite: `P05` COMPLETE.
+ 1. **P06-001 — In-Drive AppDataFolder Backup & Restore (Core + Infra):**
+    - Manual & automatic (`PRE_RESTORE`, `PRE_MIGRATION`, `CONFLICT_SAFETY`) backup creation, bounded retention, and validated restore flow.
+ 2. **P06-002 — External Export & Import Independent of AppDataFolder (Core + Infra):**
+-   - Portable JSON export (`finapp.export.v1`) via Android SAF (`ACTION_CREATE_DOCUMENT` / `ACTION_OPEN_DOCUMENT`), checksum & Domain invariant validation, Restore Existing vs Import as New Space.
++   - Portable JSON export (`finpilot.export.v1`) via Android SAF (`ACTION_CREATE_DOCUMENT` / `ACTION_OPEN_DOCUMENT`), checksum & Domain invariant validation, Restore Existing vs Import as New Space.
+ 3. **P06-003 — Backup, Export, Import & Conflict Resolution UI (Presentation):**
+    - Backup manager screen, external export/import flows, AppDataFolder deletion risk notice, and SyncConflict resolution UX via Application API.
+ 4. **P06-004 — Resilience & Corruption Recovery Tests (Core + Infra QA):**
+diff --git a/PROJECT_STATE/DRIVE_BACKUP_RESTORE.md b/PROJECT_STATE/DRIVE_BACKUP_RESTORE.md
+index d6c27bb..9aaf19b 100644
+--- a/PROJECT_STATE/DRIVE_BACKUP_RESTORE.md
++++ b/PROJECT_STATE/DRIVE_BACKUP_RESTORE.md
+@@ -1,8 +1,8 @@
+-# DRIVE BACKUP, RESTORE, EXPORT & IMPORT — FINAPP
++# DRIVE BACKUP, RESTORE, EXPORT & IMPORT — FinPilot
+ 
+ **Document ID:** P00-BACKUP-RESTORE  
+ **Phase:** P00 — Foundation  
+-**Task:** P00-DOC-001  
++**Task:** P00-DOC-002 (Reconciled from P00-DOC-001)  
+ **Status:** APPROVED BASELINE (Pending P00-008 Audit)  
+ **Last Updated:** 2026-12-13  
+ 
+@@ -10,7 +10,7 @@
+ 
+ ## 1. Purpose & Threat Model
+ 
+-Because Google Drive `AppDataFolder` is hidden from users and can be permanently deleted if a user disconnects FINAPP or clears hidden app data in Google Drive settings, FINAPP requires a **two-tier resilience model**:
++Because Google Drive `AppDataFolder` is hidden from users and can be permanently deleted if a user disconnects FinPilot or clears hidden app data in Google Drive settings, FinPilot requires a **two-tier resilience model**:
+ 1. **In-Drive Backups (`AppDataFolder`):** Fast recovery from accidental edits, schema migrations, or sync conflicts.
+ 2. **Independent External Export / Import (Outside `AppDataFolder`):** Complete protection against `AppDataFolder` deletion, Google account loss, or device-level recovery.
+ 
+@@ -22,7 +22,7 @@ Because Google Drive `AppDataFolder` is hidden from users and can be permanently
+ - Per-Space backup: `backup_<spaceId>_<yyyyMMddTHHmmssZ>_rev<revision>.json`
+ - Full snapshot backup (optional multi-Space bundle): `backup_full_<yyyyMMddTHHmmssZ>.json`
+ - Each backup file wraps:
+-  - `schemaVersion`, `format` (`finapp.backup.v1`)
++  - `schemaVersion`, `format` (`finpilot.backup.v1`)
+   - `createdAtUtc`, `trigger` (`MANUAL` | `PRE_RESTORE` | `PRE_MIGRATION` | `CONFLICT_SAFETY`)
+   - `spaceId` (or `spaces` array for full snapshot)
+   - `payload` (exact validated Space ledger snapshot)
+@@ -39,7 +39,7 @@ Because Google Drive `AppDataFolder` is hidden from users and can be permanently
+ ### 3.1 Export Requirements
+ - User can export either a **single active Space** or **all owned Spaces** to a user-chosen local location (Android Storage Access Framework `ACTION_CREATE_DOCUMENT` / shareable `.json` bundle — zero broad storage permissions required).
+ - Exported bundle includes:
+-  - `format`: `"finapp.export.v1"`
++  - `format`: `"finpilot.export.v1"`
+   - `schemaVersion`
+   - `exportedAtUtc`
+   - `sourceSpaceCount`
+diff --git a/PROJECT_STATE/DRIVE_SYNC_RULES.md b/PROJECT_STATE/DRIVE_SYNC_RULES.md
+index da412c6..deb6455 100644
+--- a/PROJECT_STATE/DRIVE_SYNC_RULES.md
++++ b/PROJECT_STATE/DRIVE_SYNC_RULES.md
+@@ -1,8 +1,8 @@
+-# DRIVE SYNC RULES — FINAPP
++# DRIVE SYNC RULES — FinPilot
+ 
+ **Document ID:** P00-DRIVE-SYNC  
+ **Phase:** P00 — Foundation  
+-**Task:** P00-DOC-001  
++**Task:** P00-DOC-002 (Reconciled from P00-DOC-001)  
+ **Status:** APPROVED BASELINE (Pending P00-008 Audit)  
+ **Last Updated:** 2026-12-13  
+ 
+@@ -23,13 +23,13 @@
+ 
+ 1. **Hidden from User UI:** `AppDataFolder` is invisible in the standard Google Drive file browser ("My Drive"); users only see total app storage usage under Google Drive *Settings -> Manage Apps*.
+ 2. **Permanent Deletion Risk:** If the user selects *"Disconnect from Drive"* or *"Delete hidden app data"* in Google Drive settings, Google permanently purges the entire `AppDataFolder` (including `manifest.json`, all `space_*.json` files, and internal backups) without sending files to Drive Trash.
+-3. **Mandatory Mitigation:** FINAPP MUST provide user-initiated **Export/Import independent of `AppDataFolder`** (see `DRIVE_BACKUP_RESTORE.md`) and clearly educate users that external exports are required for disaster recovery against Drive app-data clearing.
++3. **Mandatory Mitigation:** FinPilot MUST provide user-initiated **Export/Import independent of `AppDataFolder`** (see `DRIVE_BACKUP_RESTORE.md`) and clearly educate users that external exports are required for disaster recovery against Drive app-data clearing.
+ 
+ ---
+ 
+ ## 3. Drive Quota & Rate Limits
+ 
+-1. **Storage Quota:** `AppDataFolder` counts against the user's personal Google Drive storage quota. JSON files for FINAPP are compact, but unbounded backup retention can waste quota; enforce backup retention/pruning rules (see `DRIVE_BACKUP_RESTORE.md`).
++1. **Storage Quota:** `AppDataFolder` counts against the user's personal Google Drive storage quota. JSON files for FinPilot are compact, but unbounded backup retention can waste quota; enforce backup retention/pruning rules (see `DRIVE_BACKUP_RESTORE.md`).
+ 2. **API Rate Limits & Quotas:** Google Drive API enforces per-project and per-user QPS limits (`403 userRateLimitExceeded`, `403 rateLimitExceeded`, `429 Too Many Requests`).
+ 3. **Mitigations:**
+    - Batch all changes within a Space operation into a single `space_<spaceId>.json` upload rather than per-record API calls.
+diff --git a/PROJECT_STATE/EVIDENCE_INDEX.md b/PROJECT_STATE/EVIDENCE_INDEX.md
+index 6fe39f9..97372e1 100644
+--- a/PROJECT_STATE/EVIDENCE_INDEX.md
++++ b/PROJECT_STATE/EVIDENCE_INDEX.md
+@@ -1,4 +1,4 @@
+-# EVIDENCE INDEX — FINAPP
++# EVIDENCE INDEX — FinPilot
+ 
+ **Document ID:** P00-EVIDENCE  
+ **Phase:** P00 — Foundation  
+@@ -10,30 +10,30 @@
+ 
+ ### `EVID-P00-DOC-001` — Foundation Documentation Consolidation (2026-12-13)
+ - **Task:** `P00-DOC-001` (Strict Governance / Documentation Only)
+-- **Workspace Inspection Evidence:**
+-  - `list_dir(/)` observed: `.env.example`, `.gitignore`, `app/`, `build.gradle.kts`, `debug.keystore.base64`, `gradle/`, `gradle.properties`, `gradlew`, `metadata.json`, `settings.gradle.kts`. No `/PROJECT_STATE/` and no `README.md` existed prior to `P00-DOC-001`.
+-  - `run_command("git status && git branch -a && git remote -v && git log -n 5 --oneline 2>&1 || true")` output: `fatal: not a git repository (or any of the parent directories): .git`. Confirmed no local Git repository and no accessible `GitHub/main`.
+-  - `view_file` inspections of `/app/src/main/java/com/example/MainActivity.kt`, `/app/src/main/res/values/strings.xml`, `/settings.gradle.kts`, `/.gitignore`, `/gradle/libs.versions.toml`, and initial tree context for `/app/build.gradle.kts`, `/.env.example`, `/metadata.json`.
+-- **Deliverable Evidence (17 Files Created in `/PROJECT_STATE/`):**
+-  1. `/PROJECT_STATE/PROJECT_CHARTER.md`
+-  2. `/PROJECT_STATE/PRODUCT_BLUEPRINT.md`
+-  3. `/PROJECT_STATE/ARCHITECTURE.md`
+-  4. `/PROJECT_STATE/ARCHITECTURE_DECISION_LOG.md` (includes `ADR-001`–`ADR-017`, with full `ADR-013`–`ADR-017`)
+-  5. `/PROJECT_STATE/FINANCIAL_RULES.md`
+-  6. `/PROJECT_STATE/DATA_STORAGE_CONTRACT.md`
+-  7. `/PROJECT_STATE/DRIVE_SYNC_RULES.md`
+-  8. `/PROJECT_STATE/DRIVE_BACKUP_RESTORE.md`
+-  9. `/PROJECT_STATE/CODING_STANDARDS.md`
+-  10. `/PROJECT_STATE/AI_GOVERNANCE.md`
+-  11. `/PROJECT_STATE/MASTER_ROADMAP.md`
+-  12. `/PROJECT_STATE/DETAILED_PLAN.md`
+-  13. `/PROJECT_STATE/TASK_REGISTRY.md`
+-  14. `/PROJECT_STATE/CURRENT_TASK.md` (stages `P00-008` as `NOT STARTED`)
+-  15. `/PROJECT_STATE/MASTER_STATE.md`
+-  16. `/PROJECT_STATE/EVIDENCE_INDEX.md`
+-  17. `/PROJECT_STATE/CHANGELOG.md`
+-- **Non-Modification Verification:**
+-  - Zero edits to `/app/**`, `/build.gradle.kts`, `/settings.gradle.kts`, `/gradle/**`, `/.env.example`, `/.gitignore`, `/metadata.json`.
+-  - No dependencies installed; no build/deploy executed; `P00-008` and `P00` NOT marked complete.
+-- **GitHub Sync Verification:**
+-  - `NOT SYNCHRONIZED / UNVERIFIED` — no `.git` repository or `GitHub/main` remote present in workspace.
++- **Historical Record:** Created the initial 17 `/PROJECT_STATE/*.md` governance documents and recorded zero edits to `/app/**`, Gradle configs, `.env.example`, `.gitignore`, or `metadata.json`. Initial local `git status` returned `fatal: not a git repository`.
++- **Supersession Note:** Legacy naming (`FINAPP`) and the assumption that `GitHub/main` was inaccessible were audited under `GOV-REPO-002` and superseded by `EVID-P00-DOC-002`.
++
++### `EVID-GOV-REPO-002` — Canonical Repository Reconciliation Audit (2026-12-13)
++- **Task:** `GOV-REPO-002` (Strict Read-Only Audit)
++- **Canonical Remote Verified:** `https://github.com/hungnh06tlu-svg/FinPilot`, branch `main` (public HTTPS HTTP `200`).
++- **HEAD Commit Verified:** `1f47da5ae437115b35c22d79b2bf19d4c67cfcbd` (`2026-12-14T06:13:42Z` — `feat: initial Android app setup and configuration`).
++- **Tree & Content Verification:**
++  - `57/57` blobs on `GitHub/main` matched AI Studio workspace 100% by Git blob SHA-1 (`0` missing, `0` diffs; workspace had only 2 extra keystore files `debug.keystore`, `debug.keystore.base64`).
++  - `17/17` `/PROJECT_STATE/*.md` files matched 100% byte-for-byte by SHA-256.
++  - Connectivity verified: public read works (`git ls-remote`, GitHub API, raw fetch), while workspace lacks `.git`, `origin` remote, SSH keys, `gh`, and write tokens (cannot push directly).
++- **Gate Result:** `BLOCKED — REPOSITORY RECONCILIATION` (due to `FINAPP` vs `FinPilot` mismatch and outdated GitHub status in `P00-DOC-001` docs).
++
++### `EVID-P00-DOC-002` — Canonical Identity & Platform Reconciliation (2026-12-13)
++- **Task:** `P00-DOC-002` (Controlled Documentation Update)
++- **Pre-Execution Check:** Verified `GitHub/main` HEAD remained `1f47da5ae437115b35c22d79b2bf19d4c67cfcbd` and all 17 `/PROJECT_STATE/*.md` workspace files matched `GitHub/main` SHA-256 hashes 100% prior to edits.
++- **Reconciliation Applied:**
++  - Standardized canonical product name **FinPilot** and schema prefixes `finpilot.manifest.v1`, `finpilot.space.v1`, `finpilot.backup.v1`, `finpilot.export.v1` across `/PROJECT_STATE/`.
++  - Recorded `ADR-018` (Google AI Studio dev env, Android Kotlin + Jetpack Compose output, Android non-authoritative local cache replacing `IndexedDB`, preserving historical text of `ADR-001`–`ADR-017`).
++  - Updated `MASTER_STATE.md`, `CURRENT_TASK.md`, `TASK_REGISTRY.md`, `MASTER_ROADMAP.md`, `EVIDENCE_INDEX.md`, `CHANGELOG.md` with verified `GitHub/main` state.
++- **Deliverables Generated (inside `/PROJECT_STATE/`):**
++  - Reconciled 17 `/PROJECT_STATE/*.md` files.
++  - `/PROJECT_STATE/P00-DOC-002.patch` (unified diff against base commit `1f47da5ae437115b35c22d79b2bf19d4c67cfcbd`).
++  - `/PROJECT_STATE/P00-DOC-002-MANIFEST.md` (file inventory, reasons, SHA-256 hashes).
++  - `/PROJECT_STATE/P00-DOC-002-REPORT.md` (complete execution report).
++- **Non-Modification Verification:** Zero edits to `/app/**`, Gradle configs, dependencies, `applicationId`, `namespace`, `.env.example`, `metadata.json`, keystores, or secrets. `P00-008` and `P01` NOT executed.
++- **GitHub Sync Status:** `PENDING EXTERNAL SYNC` — workspace updated; `P00-DOC-002.patch` validated against `1f47da5ae437115b35c22d79b2bf19d4c67cfcbd` and ready for owner application to `hungnh06tlu-svg/FinPilot@main`.
+diff --git a/PROJECT_STATE/FINANCIAL_RULES.md b/PROJECT_STATE/FINANCIAL_RULES.md
+index f25a580..0e374e8 100644
+--- a/PROJECT_STATE/FINANCIAL_RULES.md
++++ b/PROJECT_STATE/FINANCIAL_RULES.md
+@@ -1,8 +1,8 @@
+-# FINANCIAL RULES — FINAPP
++# FINANCIAL RULES — FinPilot
+ 
+ **Document ID:** P00-FIN-RULES  
+ **Phase:** P00 — Foundation  
+-**Task:** P00-DOC-001  
++**Task:** P00-DOC-002 (Reconciled from P00-DOC-001)  
+ **Status:** APPROVED BASELINE (Pending P00-008 Audit)  
+ **Last Updated:** 2026-12-13  
+ 
+diff --git a/PROJECT_STATE/MASTER_ROADMAP.md b/PROJECT_STATE/MASTER_ROADMAP.md
+index a6b6c03..5b80695 100644
+--- a/PROJECT_STATE/MASTER_ROADMAP.md
++++ b/PROJECT_STATE/MASTER_ROADMAP.md
+@@ -1,8 +1,8 @@
+-# MASTER ROADMAP — FINAPP
++# MASTER ROADMAP — FinPilot
+ 
+ **Document ID:** P00-ROADMAP  
+ **Phase:** P00 — Foundation  
+-**Task:** P00-DOC-001  
++**Task:** P00-DOC-002 (Reconciled from P00-DOC-001)  
+ **Status:** APPROVED BASELINE (Pending P00-008 Audit)  
+ **Last Updated:** 2026-12-13  
+ 
+@@ -10,7 +10,7 @@
+ 
+ ## Phase Overview (P00 – P07)
+ 
+-FINAPP is structured into eight sequential phases separating **Governance (`P00`)**, **Core & Storage (`P01`–`P03`)**, **UI via Application API (`P04`–`P05`)**, **Resilience & Backup (`P06`)**, and **Verification & Release (`P07`)**.
++FinPilot is structured into eight sequential phases separating **Governance (`P00`)**, **Core & Storage (`P01`–`P03`)**, **UI via Application API (`P04`–`P05`)**, **Resilience & Backup (`P06`)**, and **Verification & Release (`P07`)**.
+ 
+ | Phase | Name | Primary Workstream | Entry Gate | Exit Gate | Current Status |
+ | :--- | :--- | :--- | :--- | :--- | :--- |
+diff --git a/PROJECT_STATE/MASTER_STATE.md b/PROJECT_STATE/MASTER_STATE.md
+index c4ba96e..75c09b8 100644
+--- a/PROJECT_STATE/MASTER_STATE.md
++++ b/PROJECT_STATE/MASTER_STATE.md
+@@ -1,9 +1,9 @@
+-# MASTER STATE — FINAPP
++# MASTER STATE — FinPilot
+ 
+ **Document ID:** P00-MASTER-STATE  
+ **Last Updated:** 2026-12-13  
+ **Current Phase:** `P00 — Foundation`  
+-**Phase P00 Status:** `IN PROGRESS` *(Pending `P00-008 — FOUNDATION AUDIT & APPROVAL`)*  
++**Phase P00 Status:** `IN PROGRESS` *(Pending owner review/sync of `P00-DOC-002` and execution of `P00-008 — FOUNDATION AUDIT & APPROVAL`)*  
+ 
+ ---
+ 
+@@ -11,7 +11,7 @@
+ 
+ | Phase | Name | Status | Gate Note |
+ | :--- | :--- | :--- | :--- |
+-| **P00** | Foundation | `IN PROGRESS` | `P00-DOC-001` completed; `P00-008` is `NOT STARTED` |
++| **P00** | Foundation | `IN PROGRESS` | `P00-DOC-001`, `GOV-REPO-002`, `P00-DOC-002` completed; `P00-008` is `NOT STARTED` |
+ | **P01** | Project and Storage Foundation | `NOT STARTED` | Blocked until `P00-008` PASS |
+ | **P02** | Financial Core | `NOT STARTED` | Blocked until `P01` COMPLETE |
+ | **P03** | Accounts and Transfers | `NOT STARTED` | Blocked until `P02` COMPLETE |
+@@ -24,25 +24,26 @@
+ 
+ ## 2. Active Workspace & Repository Reality
+ 
+-- **Workspace Root:** Android Kotlin + Jetpack Compose Gradle template (`app/build.gradle.kts`, `app/src/main/java/com/example/MainActivity.kt`, `settings.gradle.kts`, `metadata.json`).
+-- **Application Code Status:** Unmodified template (`My Application`, `Hello Android!` placeholder). Zero application source code or build config changes were made in `P00-DOC-001`.
+-- **Git / GitHub Status:** `git status` reports `fatal: not a git repository (or any of the parent directories): .git`. No local Git repo and no `GitHub/main` remote are accessible from this workspace.
+-- **Documentation Status:** All 17 governance documents created in `/PROJECT_STATE/` under `P00-DOC-001`.
++- **Canonical Repository:** `https://github.com/hungnh06tlu-svg/FinPilot`, branch `main` (public, readable via HTTPS).
++- **Verified Base Commit on `GitHub/main`:** `1f47da5ae437115b35c22d79b2bf19d4c67cfcbd` (`2026-12-14T06:13:42Z` — `feat: initial Android app setup and configuration`). `GOV-REPO-002` verified **57/57 blobs matched** between `GitHub/main` and the AI Studio workspace prior to `P00-DOC-002`.
++- **Development Environment & Target Platform:** Google AI Studio -> **Android application (Kotlin + Jetpack Compose)** (`ADR-018`).
++- **Workspace Git Connectivity:** The AI Studio container has **no `.git` directory, no `origin` remote, and no GitHub push credentials** (cannot push directly from workspace). After `P00-DOC-002`, workspace `/PROJECT_STATE/` docs are ahead of `1f47da5` locally and exported as `P00-DOC-002.patch` for external sync to `GitHub/main`.
++- **Application Code Status:** Unmodified starter Android template (`My Application`, `com.example`, `Hello Android!`). Zero application source code, Gradle, dependency, or metadata changes were made in `P00`.
+ 
+ ---
+ 
+-## 3. Open Reconciled Conflicts (Deferred to `P01-001` Cleanup)
++## 3. Open Conflicts & Pending Actions (Deferred to `P01-001` Unless Noted)
+ 
+-| Conflict ID | Observed Workspace Artifact | Approved FINAPP Baseline | Required Action (Target Phase) |
++| Conflict ID | Observed Workspace Artifact | Approved FinPilot Baseline | Required Action (Target Phase) |
+ | :--- | :--- | :--- | :--- |
+-| `CONF-001` | `app/build.gradle.kts` includes `firebase-bom`, `firebase-ai`, `firebase-appcheck-*`, and commented `firebase-firestore` / `firebase-auth` + `google-services` plugin | Firestore, Firebase Auth, Firebase RTDB, Cloud SQL, and AI advisory are strictly excluded | Remove excluded Firebase/AI dependencies and plugins (`P01-001`) |
+-| `CONF-002` | `.env.example` contains `GEMINI_API_KEY` instructions; prompt metadata included AI/Gemini & `FinPilot` chips | Product is `FINAPP`; AI financial advisory excluded from MVP | Clean `.env.example` & align app name to `FINAPP` (`P01-001`) |
+-| `CONF-003` | `strings.xml` & `settings.gradle.kts` say `My Application`; `metadata.json` has empty `name`/`description`; `applicationId` is `com.example` | Product identity is `FINAPP` | Update `strings.xml`, `settings.gradle.kts`, `metadata.json`, `applicationId` (`P01-001`) |
+-| `CONF-004` | Governance spec references `Optional IndexedDB cache` (web API) while workspace is Android Kotlin/Compose | Optional non-authoritative local cache inside Infrastructure | Implement Android-equivalent disposable local cache port/adapter if enabled; never source of truth (`P01`–`P06`) |
+-| `CONF-005` | No `.git` repository or `GitHub/main` remote accessible in container | AI Governance requires checking `GitHub/main` when accessible & prohibits claiming unverified sync | Explicitly report `GitHub/main` inaccessible/unverified until Git remote is connected |
++| `CONF-001` | `app/build.gradle.kts` includes `firebase-bom`, `firebase-ai`, `firebase-appcheck-*`, and commented `firebase-firestore` / `firebase-auth` + `google-services` plugin | Firestore, Firebase Auth, Firebase RTDB, Cloud SQL, and AI advisory are strictly excluded | Defer cleanup to `P01-001` with owner approval (prohibited during `P00`) |
++| `CONF-002` | `.env.example` contains `GEMINI_API_KEY` instructions; `metadata.json` contains `MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API` | AI financial advisory excluded from FinPilot MVP | Defer cleanup/evaluation to `P01-001` with owner approval |
++| `CONF-003` | `strings.xml` & `settings.gradle.kts` say `My Application`; `metadata.json` has empty `name`/`description`; `applicationId` is `com.example` | Canonical product identity is **FinPilot** | Update `strings.xml`, `settings.gradle.kts`, `metadata.json`, `applicationId` in `P01-001` |
++| `CONF-004` | Local cache technology for Android (`Room` vs `DataStore` vs none) | Optional **Android non-authoritative local cache** only (`ADR-018`); Drive `AppDataFolder` is source of truth | Evaluate `Room`/`DataStore` in `P01`; neither is pre-approved |
++| `CONF-005` | Workspace lacks `.git`, `origin` remote, and push credentials while `GitHub/main` is at `1f47da5` | `hungnh06tlu-svg/FinPilot` (`main`) is canonical source of truth | Apply `P00-DOC-002.patch` externally to `GitHub/main` before `P00-008` |
+ 
+ ---
+ 
+ ## 4. Next Authorized Step
+ 
+-Execute **`P00-008 — FOUNDATION AUDIT & APPROVAL`** per `/PROJECT_STATE/CURRENT_TASK.md`. Do NOT start `P01` until `P00-008` is `COMPLETE`.
++Await owner review of `P00-DOC-002` deliverables (`P00-DOC-002.patch`, `P00-DOC-002-MANIFEST.md`, `P00-DOC-002-REPORT.md`). Do NOT start `P00-008` or `P01` automatically.
+diff --git a/PROJECT_STATE/PRODUCT_BLUEPRINT.md b/PROJECT_STATE/PRODUCT_BLUEPRINT.md
+index 2485fa5..b733700 100644
+--- a/PROJECT_STATE/PRODUCT_BLUEPRINT.md
++++ b/PROJECT_STATE/PRODUCT_BLUEPRINT.md
+@@ -1,8 +1,8 @@
+-# PRODUCT BLUEPRINT — FINAPP
++# PRODUCT BLUEPRINT — FinPilot
+ 
+ **Document ID:** P00-PRODUCT  
+ **Phase:** P00 — Foundation  
+-**Task:** P00-DOC-001  
++**Task:** P00-DOC-002 (Reconciled from P00-DOC-001)  
+ **Status:** APPROVED BASELINE (Pending P00-008 Audit)  
+ **Last Updated:** 2026-12-13  
+ 
+@@ -10,7 +10,7 @@
+ 
+ ## 1. Product Overview
+ 
+-FINAPP enables a single owner to manage personal, household, and small-business finances cleanly in separate, non-overlapping **Spaces**, using their own Google account for authentication and their own Google Drive `AppDataFolder` for primary data persistence.
++**FinPilot** is an Android application (Kotlin + Jetpack Compose, developed in Google AI Studio) that enables a single owner to manage personal, household, and small-business finances cleanly in separate, non-overlapping **Spaces**, using their own Google account for authentication and their own Google Drive `AppDataFolder` for primary data persistence.
+ 
+ ---
+ 
+@@ -85,7 +85,8 @@ The following features are **strictly excluded** from MVP and must not be design
+ 
+ ---
+ 
+-## 5. Reconciled Product Conflicts
++## 5. Reconciled Product & Platform Decisions
+ 
+-- Initial prompt metadata contained AI feature attachments (`Add Gemini intelligence`, `Add a Gemini chatbot`, `Analyze images`, `Enable high thinking`, `Transcribe audio`) and the title `FinPilot`.
+-- Per `P00-DOC-001` governance authorization, **FINAPP** is the authoritative product baseline and **AI financial advisory is explicitly excluded from MVP**. No AI features or Gemini SDK calls are permitted in FINAPP MVP.
++- **Canonical Product Identity (`P00-DOC-002`):** **FinPilot** is the single owner-approved product name (`https://github.com/hungnh06tlu-svg/FinPilot`, branch `main`). Legacy naming references have been retired.
++- **Output Platform:** Android application built with **Kotlin + Jetpack Compose** in **Google AI Studio** (`ADR-018`).
++- **AI Exclusion:** Initial AI Studio prompt/template AI attachments (`Gemini` / `firebase-ai`) remain **explicitly excluded from FinPilot MVP**; no AI financial advisory or Gemini SDK calls are permitted in MVP.
+diff --git a/PROJECT_STATE/PROJECT_CHARTER.md b/PROJECT_STATE/PROJECT_CHARTER.md
+index c938fb8..5651665 100644
+--- a/PROJECT_STATE/PROJECT_CHARTER.md
++++ b/PROJECT_STATE/PROJECT_CHARTER.md
+@@ -1,8 +1,8 @@
+-# PROJECT CHARTER — FINAPP
++# PROJECT CHARTER — FinPilot
+ 
+ **Document ID:** P00-CHARTER  
+ **Phase:** P00 — Foundation  
+-**Task:** P00-DOC-001  
++**Task:** P00-DOC-002 (Reconciled from P00-DOC-001)  
+ **Status:** APPROVED BASELINE (Pending P00-008 Audit)  
+ **Last Updated:** 2026-12-13  
+ 
+@@ -10,7 +10,9 @@
+ 
+ ## 1. Project Identity & Purpose
+ 
+-**FINAPP** is a single-owner personal and small-entity financial management application focused on accurate tracking of **income, expenses, cash flow, accounts, transfers, and financial reports** across strictly isolated **Spaces**.
++**FinPilot** is a single-owner personal and small-entity financial management Android application (Kotlin + Jetpack Compose, developed in Google AI Studio) focused on accurate tracking of **income, expenses, cash flow, accounts, transfers, and financial reports** across strictly isolated **Spaces**.
++
++The canonical source-of-truth repository is `https://github.com/hungnh06tlu-svg/FinPilot` (branch `main`).
+ 
+ The project is governed by strict architectural separation between Financial Truth (Domain Core + Application) and Presentation (UI), ensuring the user interface can be redesigned or replaced without modifying financial invariants, data schemas, or storage mechanics.
+ 
+@@ -21,7 +23,7 @@ The project is governed by strict architectural separation between Financial Tru
+ 1. **Financial Accuracy & Integrity:** Enforce integer-only money arithmetic (default currency `VND`), immutable financial history (void/reversal instead of physical deletion of confirmed records), and deterministic balance calculation.
+ 2. **Strict Space Isolation:** Allow one owner to manage independent Spaces (`PERSONAL`, `FAMILY`, `BUSINESS`, `OTHER`) where every financial record belongs to exactly one Space and cross-Space contamination is prevented structurally.
+ 3. **Zero-Backend User-Owned Cloud Storage:** Authenticate via Google Identity Services and store Space data inside the owner's Google Drive `AppDataFolder` (`https://www.googleapis.com/auth/drive.appdata`), with no permanent backend server or paid cloud database in MVP.
+-4. **UI Independence:** Keep Domain Core and Financial Rules completely independent of UI frameworks, Google APIs, and storage implementations, communicating exclusively through a stable Application API / UI Contract.
++4. **UI Independence:** Keep Domain Core and Financial Rules completely independent of UI frameworks, Android framework, Google APIs, and storage implementations, communicating exclusively through a stable Application API / UI Contract.
+ 5. **Data Portability & Resilience:** Provide explicit backup, restore, and independent user-controlled export/import outside `AppDataFolder` to mitigate hidden-folder deletion risks.
+ 
+ ---
+@@ -51,13 +53,13 @@ The project is governed by strict architectural separation between Financial Tru
+ 
+ ---
+ 
+-## 4. Current Workspace Baseline (Observed on 2026-12-13)
++## 4. Current Workspace & Repository Baseline
+ 
+-Inspection of the current workspace during `P00-DOC-001` established:
+-- **Runtime Template Present:** An uninitialized Android (Kotlin + Jetpack Compose) Gradle template exists at workspace root (`/app/build.gradle.kts`, `/app/src/main/java/com/example/MainActivity.kt`, `/metadata.json` with empty `name`/`description`).
+-- **Git / GitHub Status:** No `.git` directory exists in the workspace (`fatal: not a git repository`). No branch or remote (`GitHub/main`) is accessible from this environment.
+-- **Prior Governance Docs:** None existed prior to `P00-DOC-001` (no `/PROJECT_STATE/`, no `README.md`).
+-- **Identified Conflicts:** The starter Android template includes Firebase BoM (`firebase-ai`, `firebase-appcheck-*`, and commented `firebase-firestore` / `firebase-auth`), a `.env.example` referencing `GEMINI_API_KEY`, and initial prompt metadata mentioning FinPilot/AI features. Per `P00-DOC-001`, these are **superseded and excluded** from FINAPP MVP; template cleanup and dependency realignment are deferred to `P01`.
++Verification under `GOV-REPO-002` and `P00-DOC-002` established:
++- **Canonical Repository:** `https://github.com/hungnh06tlu-svg/FinPilot`, branch `main`, verified readable via public HTTPS (`HEAD` at `1f47da5ae437115b35c22d79b2bf19d4c67cfcbd`, 57/57 blobs matched AI Studio workspace before `P00-DOC-002` edits).
++- **Development & Output Platform:** Developed in **Google AI Studio**; output target is an **Android application** using **Kotlin + Jetpack Compose** (`ADR-018`).
++- **Workspace Git State:** The AI Studio container has no `.git` directory, no `origin` remote, and no push credentials; therefore direct `git push` from AI Studio is not possible and documentation updates are exported via patch/manifest for canonical sync.
++- **Template Cleanup Deferred to `P01`:** The starter Android template still contains default placeholders (`My Application`, `com.example`, empty `metadata.json`) and pre-bundled Firebase/AI/`.env.example` artifacts; modification of app code, Gradle files, dependencies, and configuration remains prohibited during `P00`.
+ 
+ ---
+ 
+diff --git a/PROJECT_STATE/TASK_REGISTRY.md b/PROJECT_STATE/TASK_REGISTRY.md
+index da33fd2..abbeed2 100644
+--- a/PROJECT_STATE/TASK_REGISTRY.md
++++ b/PROJECT_STATE/TASK_REGISTRY.md
+@@ -1,8 +1,8 @@
+-# TASK REGISTRY — FINAPP
++# TASK REGISTRY — FinPilot
+ 
+ **Document ID:** P00-TASKS  
+ **Phase:** P00 — Foundation  
+-**Task:** P00-DOC-001  
++**Task:** P00-DOC-002 (Reconciled from P00-DOC-001)  
+ **Last Updated:** 2026-12-13  
+ 
+ ---
+@@ -20,8 +20,10 @@
+ 
+ | Task ID | Title | Workstream | Dependencies | Status | Evidence Ref |
+ | :--- | :--- | :--- | :--- | :--- | :--- |
+-| `P00-DOC-001` | Foundation Documentation Consolidation | Governance | Workspace inspection | `COMPLETE` *(on delivery)* | `EVID-P00-DOC-001` |
+-| `P00-008` | Foundation Audit & Approval | Governance | `P00-DOC-001` | `NOT STARTED` | Pending execution |
++| `P00-DOC-001` | Foundation Documentation Consolidation | Governance | Workspace inspection | `COMPLETE` | `EVID-P00-DOC-001` |
++| `GOV-REPO-002` | Canonical Repository Reconciliation (Read-Only Audit) | Governance | `P00-DOC-001` | `COMPLETE` | `EVID-GOV-REPO-002` |
++| `P00-DOC-002` | Canonical Identity & Platform Reconciliation | Governance | `GOV-REPO-002` | `COMPLETE` *(on delivery)* | `EVID-P00-DOC-002` |
++| `P00-008` | Foundation Audit & Approval | Governance | `P00-DOC-002` + GitHub sync | `NOT STARTED` | Pending execution |
+ 
+ ---
+ 

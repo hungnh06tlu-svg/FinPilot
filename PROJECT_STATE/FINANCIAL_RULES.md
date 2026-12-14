@@ -1,8 +1,8 @@
-# FINANCIAL RULES — FINAPP
+# FINANCIAL RULES — FinPilot
 
 **Document ID:** P00-FIN-RULES  
 **Phase:** P00 — Foundation  
-**Task:** P00-DOC-001  
+**Task:** P00-DOC-002 (Reconciled from P00-DOC-001)  
 **Status:** APPROVED BASELINE (Pending P00-008 Audit)  
 **Last Updated:** 2026-12-13  
 

@@ -1,8 +1,8 @@
-# PROJECT CHARTER — FINAPP
+# PROJECT CHARTER — FinPilot
 
 **Document ID:** P00-CHARTER  
 **Phase:** P00 — Foundation  
-**Task:** P00-DOC-001  
+**Task:** P00-DOC-002 (Reconciled from P00-DOC-001)  
 **Status:** APPROVED BASELINE (Pending P00-008 Audit)  
 **Last Updated:** 2026-12-13  
 
@@ -10,7 +10,9 @@
 
 ## 1. Project Identity & Purpose
 
-**FINAPP** is a single-owner personal and small-entity financial management application focused on accurate tracking of **income, expenses, cash flow, accounts, transfers, and financial reports** across strictly isolated **Spaces**.
+**FinPilot** is a single-owner personal and small-entity financial management Android application (Kotlin + Jetpack Compose, developed in Google AI Studio) focused on accurate tracking of **income, expenses, cash flow, accounts, transfers, and financial reports** across strictly isolated **Spaces**.
+
+The canonical source-of-truth repository is `https://github.com/hungnh06tlu-svg/FinPilot` (branch `main`).
 
 The project is governed by strict architectural separation between Financial Truth (Domain Core + Application) and Presentation (UI), ensuring the user interface can be redesigned or replaced without modifying financial invariants, data schemas, or storage mechanics.
 
@@ -21,7 +23,7 @@ The project is governed by strict architectural separation between Financial Tru
 1. **Financial Accuracy & Integrity:** Enforce integer-only money arithmetic (default currency `VND`), immutable financial history (void/reversal instead of physical deletion of confirmed records), and deterministic balance calculation.
 2. **Strict Space Isolation:** Allow one owner to manage independent Spaces (`PERSONAL`, `FAMILY`, `BUSINESS`, `OTHER`) where every financial record belongs to exactly one Space and cross-Space contamination is prevented structurally.
 3. **Zero-Backend User-Owned Cloud Storage:** Authenticate via Google Identity Services and store Space data inside the owner's Google Drive `AppDataFolder` (`https://www.googleapis.com/auth/drive.appdata`), with no permanent backend server or paid cloud database in MVP.
-4. **UI Independence:** Keep Domain Core and Financial Rules completely independent of UI frameworks, Google APIs, and storage implementations, communicating exclusively through a stable Application API / UI Contract.
+4. **UI Independence:** Keep Domain Core and Financial Rules completely independent of UI frameworks, Android framework, Google APIs, and storage implementations, communicating exclusively through a stable Application API / UI Contract.
 5. **Data Portability & Resilience:** Provide explicit backup, restore, and independent user-controlled export/import outside `AppDataFolder` to mitigate hidden-folder deletion risks.
 
 ---
@@ -51,13 +53,13 @@ The project is governed by strict architectural separation between Financial Tru
 
 ---
 
-## 4. Current Workspace Baseline (Observed on 2026-12-13)
+## 4. Current Workspace & Repository Baseline
 
-Inspection of the current workspace during `P00-DOC-001` established:
-- **Runtime Template Present:** An uninitialized Android (Kotlin + Jetpack Compose) Gradle template exists at workspace root (`/app/build.gradle.kts`, `/app/src/main/java/com/example/MainActivity.kt`, `/metadata.json` with empty `name`/`description`).
-- **Git / GitHub Status:** No `.git` directory exists in the workspace (`fatal: not a git repository`). No branch or remote (`GitHub/main`) is accessible from this environment.
-- **Prior Governance Docs:** None existed prior to `P00-DOC-001` (no `/PROJECT_STATE/`, no `README.md`).
-- **Identified Conflicts:** The starter Android template includes Firebase BoM (`firebase-ai`, `firebase-appcheck-*`, and commented `firebase-firestore` / `firebase-auth`), a `.env.example` referencing `GEMINI_API_KEY`, and initial prompt metadata mentioning FinPilot/AI features. Per `P00-DOC-001`, these are **superseded and excluded** from FINAPP MVP; template cleanup and dependency realignment are deferred to `P01`.
+Verification under `GOV-REPO-002` and `P00-DOC-002` established:
+- **Canonical Repository:** `https://github.com/hungnh06tlu-svg/FinPilot`, branch `main`, verified readable via public HTTPS (`HEAD` at `1f47da5ae437115b35c22d79b2bf19d4c67cfcbd`, 57/57 blobs matched AI Studio workspace before `P00-DOC-002` edits).
+- **Development & Output Platform:** Developed in **Google AI Studio**; output target is an **Android application** using **Kotlin + Jetpack Compose** (`ADR-018`).
+- **Workspace Git State:** The AI Studio container has no `.git` directory, no `origin` remote, and no push credentials; therefore direct `git push` from AI Studio is not possible and documentation updates are exported via patch/manifest for canonical sync.
+- **Template Cleanup Deferred to `P01`:** The starter Android template still contains default placeholders (`My Application`, `com.example`, empty `metadata.json`) and pre-bundled Firebase/AI/`.env.example` artifacts; modification of app code, Gradle files, dependencies, and configuration remains prohibited during `P00`.
 
 ---
 

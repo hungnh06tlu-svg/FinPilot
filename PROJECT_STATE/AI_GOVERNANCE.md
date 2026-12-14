@@ -1,8 +1,8 @@
-# AI GOVERNANCE — FINAPP
+# AI GOVERNANCE — FinPilot
 
 **Document ID:** P00-AI-GOV  
 **Phase:** P00 — Foundation  
-**Task:** P00-DOC-001  
+**Task:** P00-DOC-002 (Reconciled from P00-DOC-001)  
 **Status:** APPROVED BASELINE (Pending P00-008 Audit)  
 **Last Updated:** 2026-12-13  
 
@@ -10,12 +10,12 @@
 
 ## 1. Mandatory Protocol — Before Each Task
 
-Before starting ANY task in FINAPP, the executing AI agent MUST perform all 6 steps in order:
+Before starting ANY task in FinPilot, the executing AI agent MUST perform all 6 steps in order:
 
 1. **Read `MASTER_STATE.md`** to verify current phase, completed milestones, and active blockers.
 2. **Read `CURRENT_TASK.md`** to confirm the assigned task ID and boundaries.
 3. **Read relevant architecture and financial rules** (`ARCHITECTURE.md`, `ARCHITECTURE_DECISION_LOG.md`, `FINANCIAL_RULES.md`, `DATA_STORAGE_CONTRACT.md`, `DRIVE_SYNC_RULES.md`).
-4. **Inspect repository and `GitHub/main` when accessible** (check workspace files, build configs, and `git status` / remote state — never assume repository state).
+4. **Inspect repository and canonical `GitHub/main` (`hungnh06tlu-svg/FinPilot`) when accessible** (check workspace files, build configs, and `git status` / remote state — never assume repository state).
 5. **Compare documentation, implementation, and executable evidence** (verify whether prior claims match actual files and test outputs).
 6. **Confirm task scope and acceptance criteria** from `TASK_REGISTRY.md` and `DETAILED_PLAN.md`.
 

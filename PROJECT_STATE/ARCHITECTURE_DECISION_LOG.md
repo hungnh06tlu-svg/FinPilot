@@ -1,11 +1,11 @@
-# ARCHITECTURE DECISION LOG — FINAPP
+# ARCHITECTURE DECISION LOG — FinPilot
 
 **Document ID:** P00-ADR-LOG  
 **Phase:** P00 — Foundation  
-**Task:** P00-DOC-001  
+**Task:** P00-DOC-002 (Reconciled from P00-DOC-001)  
 **Last Updated:** 2026-12-13  
 
-> **Verification Note:** All decisions below are consolidated into `/PROJECT_STATE/ARCHITECTURE_DECISION_LOG.md` during `P00-DOC-001` in the local workspace. Because no `.git` repository or `GitHub/main` remote is accessible in this workspace, **none of these ADRs are claimed as committed to GitHub**.
+> **Verification Note:** `ADR-001` through `ADR-017` were consolidated in `P00-DOC-001` and exist on canonical `GitHub/main` (`https://github.com/hungnh06tlu-svg/FinPilot`, commit `1f47da5ae437115b35c22d79b2bf19d4c67cfcbd`, verified by `GOV-REPO-002`). Per governance rules, historical content of approved ADRs `ADR-001`–`ADR-017` is preserved below; `ADR-018` records the owner-approved `P00-DOC-002` canonical identity (`FinPilot`), Android Kotlin + Jetpack Compose platform, and non-authoritative cache reconciliation. Because the AI Studio workspace has no `.git`/push credentials, `P00-DOC-002` updates (`ADR-018`) await external patch/PR sync to `GitHub/main`.
 
 ---
 
@@ -13,27 +13,28 @@
 
 | ID | Title | Status |
 | :--- | :--- | :--- |
-| ADR-001 | Single-Owner Multi-Space Ledger Model | Accepted (Baseline — Local) |
-| ADR-002 | Safe Integer Money Arithmetic & Default VND | Accepted (Baseline — Local) |
-| ADR-003 | Immutable Financial History (Void/Reversal) | Accepted (Baseline — Local) |
-| ADR-004 | Google Identity Services Auth & Separate Drive Scope | Accepted (Baseline — Local) |
-| ADR-005 | Google Drive AppDataFolder as Primary Storage | Accepted (Baseline — Local) |
-| ADR-006 | Strict Exclusion of Firebase, Cloud SQL & Backend Servers | Accepted (Baseline — Local) |
-| ADR-007 | Manifest + Per-Space File Partitioning & Schema Versioning | Accepted (Baseline — Local) |
-| ADR-008 | Serialized Writes, Optimistic Conflict Detection & Idempotency | Accepted (Baseline — Local) |
-| ADR-009 | Optional Non-Authoritative Local Cache Only | Accepted (Baseline — Local) |
-| ADR-010 | Independent Export/Import Outside AppDataFolder | Accepted (Baseline — Local) |
-| ADR-011 | Same-Space Transfer Neutrality | Accepted (Baseline — Local) |
-| ADR-012 | MVP Exclusion of AI Advisory, FX, Bank Sync & Multi-User | Accepted (Baseline — Local) |
-| **ADR-013** | **Presentation Layer is independent of Domain Core** | **Accepted (Mandatory — Local)** |
-| **ADR-014** | **UI communicates through Application API / UI Contract** | **Accepted (Mandatory — Local)** |
-| **ADR-015** | **UI cannot directly access Google Drive API** | **Accepted (Mandatory — Local)** |
-| **ADR-016** | **UI can be replaced without changing Financial Rules or Data Schema** | **Accepted (Mandatory — Local)** |
-| **ADR-017** | **Domain cannot depend on UI frameworks or storage providers** | **Accepted (Mandatory — Local)** |
+| ADR-001 | Single-Owner Multi-Space Ledger Model | Accepted (Baseline — Preserved) |
+| ADR-002 | Safe Integer Money Arithmetic & Default VND | Accepted (Baseline — Preserved) |
+| ADR-003 | Immutable Financial History (Void/Reversal) | Accepted (Baseline — Preserved) |
+| ADR-004 | Google Identity Services Auth & Separate Drive Scope | Accepted (Baseline — Preserved) |
+| ADR-005 | Google Drive AppDataFolder as Primary Storage | Accepted (Baseline — Preserved) |
+| ADR-006 | Strict Exclusion of Firebase, Cloud SQL & Backend Servers | Accepted (Baseline — Preserved) |
+| ADR-007 | Manifest + Per-Space File Partitioning & Schema Versioning | Accepted (Baseline — Preserved) |
+| ADR-008 | Serialized Writes, Optimistic Conflict Detection & Idempotency | Accepted (Baseline — Preserved) |
+| ADR-009 | Optional Non-Authoritative Local Cache Only *(Cache tech reconciled in ADR-018)* | Accepted (Baseline — Preserved) |
+| ADR-010 | Independent Export/Import Outside AppDataFolder | Accepted (Baseline — Preserved) |
+| ADR-011 | Same-Space Transfer Neutrality | Accepted (Baseline — Preserved) |
+| ADR-012 | MVP Exclusion of AI Advisory, FX, Bank Sync & Multi-User | Accepted (Baseline — Preserved) |
+| **ADR-013** | **Presentation Layer is independent of Domain Core** | **Accepted (Mandatory — Preserved)** |
+| **ADR-014** | **UI communicates through Application API / UI Contract** | **Accepted (Mandatory — Preserved)** |
+| **ADR-015** | **UI cannot directly access Google Drive API** | **Accepted (Mandatory — Preserved)** |
+| **ADR-016** | **UI can be replaced without changing Financial Rules or Data Schema** | **Accepted (Mandatory — Preserved)** |
+| **ADR-017** | **Domain cannot depend on UI frameworks or storage providers** | **Accepted (Mandatory — Preserved)** |
+| **ADR-018** | **Canonical FinPilot Identity, Android Kotlin + Jetpack Compose Platform & Android Non-Authoritative Cache** | **Accepted (Owner-Approved — Pending GitHub Sync)** |
 
 ---
 
-## Foundational Product, Storage & Financial Decisions (ADR-001 to ADR-012)
+## Foundational Product, Storage & Financial Decisions (ADR-001 to ADR-012 — Historical Record Preserved)
 
 ### ADR-001: Single-Owner Multi-Space Ledger Model
 - **Context:** Users need to separate personal, family, business, and special-purpose finances without maintaining separate accounts or risking cross-contamination.
@@ -121,7 +122,7 @@
 
 ---
 
-## Mandatory UI Independence Decisions (ADR-013 to ADR-017)
+## Mandatory UI Independence Decisions (ADR-013 to ADR-017 — Historical Record Preserved)
 
 ### ADR-013: Presentation Layer is independent of Domain Core
 - **Context:** UI frameworks, layouts, and state containers evolve frequently (e.g., Compose redesigns, navigation refactors, multi-platform UI shells). Tightly coupling UI components to Domain entities (`Money`, `Transaction`, `Account` internals) causes UI changes to ripple into financial logic and risks accidental rule bypasses.
@@ -157,3 +158,18 @@
 - **Rationale:** Guarantees portable, deterministic, millisecond-fast unit testing of all financial invariants (`P02`, `P03`) and strict adherence to Clean Architecture dependency inversion.
 - **Consequences:** Domain Core defines pure models and pure functions/services (plus abstract port interfaces if needed); all serialization annotations, Drive DTOs, and platform hooks live strictly in Infrastructure.
 - **Status:** Accepted (Mandatory — Local; not verified on GitHub/main).
+
+---
+
+## Platform & Canonical Identity Decisions (ADR-018)
+
+### ADR-018: Canonical FinPilot Identity, Android Kotlin + Jetpack Compose Platform & Android Non-Authoritative Cache
+- **Context:** Following `GOV-REPO-002` reconciliation against `https://github.com/hungnh06tlu-svg/FinPilot` (`main`, commit `1f47da5ae437115b35c22d79b2bf19d4c67cfcbd`), two inconsistencies existed in `P00-DOC-001`: (1) foundation documents used legacy product/schema naming (`FINAPP` / `finapp.*.v1`), and (2) cache guidance referenced Web `IndexedDB` while the approved runtime is Android in Google AI Studio.
+- **Decision:**
+  1. **Canonical Identity & Repository:** The sole official product name is **FinPilot**; the sole canonical GitHub repository is `hungnh06tlu-svg/FinPilot` (`main`). Legacy `FINAPP` naming is retired across all active documentation and superseded by `FinPilot` (and schema prefixes `finpilot.manifest.v1`, `finpilot.space.v1`, `finpilot.backup.v1`, `finpilot.export.v1`), while preserving historical text of `ADR-001`–`ADR-017`.
+  2. **Development & Output Platform:** **Google AI Studio** is the development environment; the output product is an **Android application** implemented in **Kotlin + Jetpack Compose**.
+  3. **Architectural & UI Independence Continuity:** Presentation (Jetpack Compose) communicates strictly through Application API / UI Contract (`ADR-014`), never directly accesses Google Drive API (`ADR-015`), and never independently computes authoritative financial balances (`ADR-013`). Domain Core remains pure Kotlin with zero dependencies on UI frameworks, Android framework (`android.*`), Google APIs, or storage providers (`ADR-017`).
+  4. **Storage & Cache Alignment:** Google Drive `AppDataFolder` remains the sole cloud source of truth. Web `IndexedDB` is removed as an Android cache technology and replaced with **Android non-authoritative local cache** inside Infrastructure. `Room` or `DataStore` are designated only as technical options for evaluation in `P01`, not automatically approved.
+- **Rationale:** Aligns governance, schema identifiers, platform architecture, and Android implementation planning with explicit owner decisions without weakening UI independence, Space Isolation, or Financial Truth.
+- **Consequences:** All `P00` foundation documents standardize on `FinPilot` and `finpilot.*.v1`; `P01-001` template alignment and cache evaluation remain gated behind `P00-008` and explicit owner approval; `P00-DOC-002` outputs require patch/PR sync to `GitHub/main` because the AI Studio container has no `.git` or push credentials.
+- **Status:** Accepted (Owner-Approved via `P00-DOC-002`; workspace updated, pending sync to `GitHub/main` beyond base commit `1f47da5ae437115b35c22d79b2bf19d4c67cfcbd`).

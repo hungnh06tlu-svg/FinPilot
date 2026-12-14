@@ -1,8 +1,8 @@
-# CODING STANDARDS — FINAPP
+# CODING STANDARDS — FinPilot
 
 **Document ID:** P00-CODING  
 **Phase:** P00 — Foundation  
-**Task:** P00-DOC-001  
+**Task:** P00-DOC-002 (Reconciled from P00-DOC-001)  
 **Status:** APPROVED BASELINE (Pending P00-008 Audit)  
 **Last Updated:** 2026-12-13  
 
@@ -20,7 +20,7 @@ The codebase MUST mirror the 4-layer architecture (`ARCHITECTURE.md` and `ADR-01
    - Defines Input DTOs, Output DTOs, Use Cases, Application Services, Application API / UI Contract, and write-queue orchestration.
    - NO UI framework imports (`androidx.compose.*`, `android.view.*`) and NO Google Drive SDK imports.
 3. **`infrastructure` (Infrastructure Layer):**
-   - Implements Application/Domain ports: Google Identity Services, Google Drive REST/API (`drive.appdata`), JSON serialization + schema migration, serialized write queue, conflict detector, backup/export adapters, and optional disposable local cache.
+   - Implements Application/Domain ports: Google Identity Services, Google Drive REST/API (`drive.appdata`), JSON serialization + schema migration, serialized write queue, conflict detector, backup/export adapters, and optional **Android non-authoritative local cache** (`Room` or `DataStore` are technical options to evaluate in `P01`, not pre-approved).
    - Must NOT contain business rules or balance formulas.
 4. **`presentation` (Presentation Layer):**
    - Jetpack Compose UI, ViewModels, Navigation, Material 3 Theme, charts, input formatting.
@@ -69,4 +69,4 @@ The codebase MUST mirror the 4-layer architecture (`ARCHITECTURE.md` and `ADR-01
 
 ## 5. Clean-Up Alignment Note (For `P01`)
 
-The pre-existing workspace template (`/app/build.gradle.kts`, `/app/src/main/java/com/example/MainActivity.kt`, `.env.example`, `metadata.json`) contains placeholder names and excluded Firebase/AI dependencies. `P01` must clean up excluded dependencies and establish the 4-layer package/module structure without violating any `P00` decision.
+The pre-existing AI Studio Android template (`/app/build.gradle.kts`, `/app/src/main/java/com/example/MainActivity.kt`, `.env.example`, `metadata.json`) contains placeholder names (`My Application`) and excluded Firebase/AI dependencies. Only after `P00-008` approval, `P01` will align naming to `FinPilot`, evaluate cleanups for excluded dependencies, and establish the 4-layer package/module structure without violating any `P00` decision.
