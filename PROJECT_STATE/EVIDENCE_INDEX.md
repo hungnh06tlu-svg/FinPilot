@@ -2,7 +2,7 @@
 
 **Document ID:** P00-EVIDENCE  
 **Phase:** P00 — Foundation  
-**Last Updated:** 2026-12-13  
+**Last Updated:** 2026-12-14  
 
 ---
 
@@ -21,19 +21,37 @@
   - `57/57` blobs on `GitHub/main` matched AI Studio workspace 100% by Git blob SHA-1 (`0` missing, `0` diffs; workspace had only 2 extra keystore files `debug.keystore`, `debug.keystore.base64`).
   - `17/17` `/PROJECT_STATE/*.md` files matched 100% byte-for-byte by SHA-256.
   - Connectivity verified: public read works (`git ls-remote`, GitHub API, raw fetch), while workspace lacks `.git`, `origin` remote, SSH keys, `gh`, and write tokens (cannot push directly).
-- **Gate Result:** `BLOCKED — REPOSITORY RECONCILIATION` (due to `FINAPP` vs `FinPilot` mismatch and outdated GitHub status in `P00-DOC-001` docs).
+- **Gate Result:** `BLOCKED — REPOSITORY RECONCILIATION` (resolved by `P00-DOC-002`).
 
 ### `EVID-P00-DOC-002` — Canonical Identity & Platform Reconciliation (2026-12-13)
 - **Task:** `P00-DOC-002` (Controlled Documentation Update)
-- **Pre-Execution Check:** Verified `GitHub/main` HEAD remained `1f47da5ae437115b35c22d79b2bf19d4c67cfcbd` and all 17 `/PROJECT_STATE/*.md` workspace files matched `GitHub/main` SHA-256 hashes 100% prior to edits.
 - **Reconciliation Applied:**
   - Standardized canonical product name **FinPilot** and schema prefixes `finpilot.manifest.v1`, `finpilot.space.v1`, `finpilot.backup.v1`, `finpilot.export.v1` across `/PROJECT_STATE/`.
   - Recorded `ADR-018` (Google AI Studio dev env, Android Kotlin + Jetpack Compose output, Android non-authoritative local cache replacing `IndexedDB`, preserving historical text of `ADR-001`–`ADR-017`).
-  - Updated `MASTER_STATE.md`, `CURRENT_TASK.md`, `TASK_REGISTRY.md`, `MASTER_ROADMAP.md`, `EVIDENCE_INDEX.md`, `CHANGELOG.md` with verified `GitHub/main` state.
-- **Deliverables Generated (inside `/PROJECT_STATE/`):**
-  - Reconciled 17 `/PROJECT_STATE/*.md` files.
-  - `/PROJECT_STATE/P00-DOC-002.patch` (unified diff against base commit `1f47da5ae437115b35c22d79b2bf19d4c67cfcbd`).
-  - `/PROJECT_STATE/P00-DOC-002-MANIFEST.md` (file inventory, reasons, SHA-256 hashes).
-  - `/PROJECT_STATE/P00-DOC-002-REPORT.md` (complete execution report).
-- **Non-Modification Verification:** Zero edits to `/app/**`, Gradle configs, dependencies, `applicationId`, `namespace`, `.env.example`, `metadata.json`, keystores, or secrets. `P00-008` and `P01` NOT executed.
-- **GitHub Sync Status:** `PENDING EXTERNAL SYNC` — workspace updated; `P00-DOC-002.patch` validated against `1f47da5ae437115b35c22d79b2bf19d4c67cfcbd` and ready for owner application to `hungnh06tlu-svg/FinPilot@main`.
+  - Produced `/PROJECT_STATE/P00-DOC-002.patch`, `/PROJECT_STATE/P00-DOC-002-MANIFEST.md`, and `/PROJECT_STATE/P00-DOC-002-REPORT.md`.
+- **GitHub Sync Status (`FIND-001` Resolved):** **`VERIFIED SYNCED ON GITHUB/MAIN`** — Commit `8381cfe0469ca6e8743e425e49ed04d58a77e293` (`2026-12-14T07:04:30Z`, parent `1f47da5ae437115b35c22d79b2bf19d4c67cfcbd`) applied all 17 doc updates and added all 3 deliverables cleanly (`60/60` GitHub blobs matched workspace).
+
+### `EVID-P00-008` — Foundation Audit & Approval (2026-12-14)
+- **Task:** `P00-008` (Strict Governance — Independent Audit First)
+- **Audit Results:**
+  - Verified live `GitHub/main` at `8381cfe0469ca6e8743e425e49ed04d58a77e293` (`60/60` blobs matched).
+  - Independently audited all 13 mandatory domains: **`13/13 PASS`**, `0` CRITICAL/HIGH findings.
+  - Logged `FIND-001` (pre-sync text staleness from `P00-DOC-002`), `FIND-002` (container lacks `.git`/push credentials), and `FIND-003` (`CONF-001`–`CONF-004` template items deferred to `P01-001`).
+  - Delivered `/PROJECT_STATE/P00-008-AUDIT-REPORT.md`, `/PROJECT_STATE/P00-008-AUDIT-MANIFEST.md`, `/PROJECT_STATE/P00-008-EVIDENCE.md` with `GO` recommendation.
+- **GitHub Sync Status:** **`VERIFIED SYNCED ON GITHUB/MAIN`** at commit `82bc3edd108748f37904d9e4ba318fdcdfd67b44` (`2026-12-14T08:21:55Z`).
+
+### `EVID-P00-008R1` — GitHub Audit Artifact Reconciliation (2026-12-14)
+- **Task:** `P00-008R1` (Read-Only GitHub Audit Artifact Reconciliation)
+- **Verification Results:** Direct GitHub REST API (`/git/ref/heads/main`, `/git/trees/...`, `/git/blobs/...`) and raw SHA-256 verification confirmed **`3/3 VERIFIED`**:
+  - `PROJECT_STATE/P00-008-AUDIT-REPORT.md`: SHA-256 `4bb661d4d4993c721d2f64aa1a4bc38854d1e81058bb1bdb3bf0f7375859992f` (blob `75f903fbfa653cfe73dfb0ce619f499acbb2f86b`).
+  - `PROJECT_STATE/P00-008-AUDIT-MANIFEST.md`: SHA-256 `195ace6fe77bd0a4c0848ccb24ed8c9bca7f0b0c6e61438cd67cca6e2c73d55e` (blob `f95ff76537cd482bf0fd8f8315b8c7e7233a7a0c`).
+  - `PROJECT_STATE/P00-008-EVIDENCE.md`: SHA-256 `2babaf4e68a122f72b114db4b071fe50b6e4ac7a9262370ab26eb5fd7b87d1cf` (blob `7daaa467272dfe700192d0de6bb96a160104584f`).
+- **GitHub Sync Status:** **`VERIFIED SYNCED ON GITHUB/MAIN`** at commit `1aa21f947cb1d41f3837d562579c5725cc3855d5` (`2026-12-14T08:49:29Z`, `65/65` blobs matched workspace).
+
+### `EVID-P00-008R2` — Governance Closure & State Reconciliation (2026-12-14)
+- **Task:** `P00-008R2` (Governance-Only / Controlled Documentation Update)
+- **Owner Authorization:** Project owner formally approved `P00-008` closure on `2026-12-14` based on `P00-008` audit deliverables, `P00-008R1` verification (`3/3 VERIFIED`), and `GitHub/main` commit `82bc3edd108748f37904d9e4ba318fdcdfd67b44` (followed by `1aa21f947cb1d41f3837d562579c5725cc3855d5`).
+- **Closure Actions:** Closed `P00-008` as `COMPLETE & APPROVED` and Phase `P00` as `COMPLETE`; resolved `FIND-001`; recorded `FIND-002` & `FIND-003`; transitioned `CURRENT_TASK.md` to `P01-001` (`READY / UNLOCKED`, not started).
+- **Deliverables Generated (inside `/PROJECT_STATE/`):** `P00-008R2.patch`, `P00-008R2-CLOSURE-REPORT.md`, `P00-008R2-MANIFEST.md`, `P00-008R2-EVIDENCE.md`.
+- **Non-Modification Verification:** Zero edits to `/app/**`, Gradle configs, dependencies, `.env.example`, `metadata.json`, keystores, Financial Rules, or Space Isolation invariants; `P01-001` NOT started.
+- **GitHub Sync Status (`P00-008R2` Updates):** `PENDING EXTERNAL SYNC` — workspace updated beyond verified `GitHub/main` HEAD `1aa21f947cb1d41f3837d562579c5725cc3855d5`; `P00-008R2.patch` validated via `git apply --check`.

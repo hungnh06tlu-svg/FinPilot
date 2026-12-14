@@ -2,13 +2,15 @@
 
 **Document ID:** P00-TASKS  
 **Phase:** P00 — Foundation  
-**Task:** P00-DOC-002 (Reconciled from P00-DOC-001)  
-**Last Updated:** 2026-12-13  
+**Task:** P00-008R2 (Governance Closure & State Reconciliation)  
+**Last Updated:** 2026-12-14  
 
 ---
 
 ## Status Legend
 - `COMPLETE` — Delivered and verified with recorded evidence.
+- `COMPLETE & APPROVED` — Delivered, verified, and formally approved by the project owner.
+- `READY / UNLOCKED` — Prerequisite gate passed and authorized; awaiting execution start.
 - `IN PROGRESS` — Currently active.
 - `NOT STARTED` — Planned/prepared, awaiting execution or prerequisite gate.
 - `BLOCKED` — Halted pending dependency or resolution.
@@ -16,14 +18,16 @@
 
 ---
 
-## P00 — Foundation
+## P00 — Foundation *(Phase `COMPLETE`)*
 
 | Task ID | Title | Workstream | Dependencies | Status | Evidence Ref |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `P00-DOC-001` | Foundation Documentation Consolidation | Governance | Workspace inspection | `COMPLETE` | `EVID-P00-DOC-001` |
 | `GOV-REPO-002` | Canonical Repository Reconciliation (Read-Only Audit) | Governance | `P00-DOC-001` | `COMPLETE` | `EVID-GOV-REPO-002` |
-| `P00-DOC-002` | Canonical Identity & Platform Reconciliation | Governance | `GOV-REPO-002` | `COMPLETE` *(on delivery)* | `EVID-P00-DOC-002` |
-| `P00-008` | Foundation Audit & Approval | Governance | `P00-DOC-002` + GitHub sync | `NOT STARTED` | Pending execution |
+| `P00-DOC-002` | Canonical Identity & Platform Reconciliation | Governance | `GOV-REPO-002` | `COMPLETE` | `EVID-P00-DOC-002` |
+| `P00-008` | Foundation Audit & Approval | Governance | `P00-DOC-002` + GitHub sync | `COMPLETE & APPROVED` | `EVID-P00-008` |
+| `P00-008R1` | GitHub Audit Artifact Reconciliation | Governance | `P00-008` GitHub sync | `COMPLETE` (`3/3 VERIFIED`) | `EVID-P00-008R1` |
+| `P00-008R2` | Governance Closure & State Reconciliation | Governance | Owner approval + `P00-008R1` | `COMPLETE` *(on delivery)* | `EVID-P00-008R2` |
 
 ---
 
@@ -31,7 +35,7 @@
 
 | Task ID | Title | Workstream | Dependencies | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| `P01-001` | Repository & 4-Layer Module Foundation (Template Cleanup) | Core + Config | `P00-008` | `NOT STARTED` |
+| `P01-001` | Repository & 4-Layer Module Foundation (Template Cleanup) | Core + Config | `P00-008` (`COMPLETE & APPROVED`) | `READY / UNLOCKED` *(NOT STARTED)* |
 | `P01-002` | Domain & Application Contracts (UI Contract & DTOs) | Core | `P01-001` | `NOT STARTED` |
 | `P01-003` | Repository Interfaces & Space Isolation Guard | Core | `P01-002` | `NOT STARTED` |
 | `P01-004` | Google Identity Services & Separate Drive OAuth | Infra | `P01-003` | `NOT STARTED` |

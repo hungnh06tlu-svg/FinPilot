@@ -2,10 +2,10 @@
 
 **Document ID:** P00-ADR-LOG  
 **Phase:** P00 — Foundation  
-**Task:** P00-DOC-002 (Reconciled from P00-DOC-001)  
-**Last Updated:** 2026-12-13  
+**Task:** P00-008R2 (Reconciled from P00-DOC-002 & P00-008)  
+**Last Updated:** 2026-12-14  
 
-> **Verification Note:** `ADR-001` through `ADR-017` were consolidated in `P00-DOC-001` and exist on canonical `GitHub/main` (`https://github.com/hungnh06tlu-svg/FinPilot`, commit `1f47da5ae437115b35c22d79b2bf19d4c67cfcbd`, verified by `GOV-REPO-002`). Per governance rules, historical content of approved ADRs `ADR-001`–`ADR-017` is preserved below; `ADR-018` records the owner-approved `P00-DOC-002` canonical identity (`FinPilot`), Android Kotlin + Jetpack Compose platform, and non-authoritative cache reconciliation. Because the AI Studio workspace has no `.git`/push credentials, `P00-DOC-002` updates (`ADR-018`) await external patch/PR sync to `GitHub/main`.
+> **Verification Note:** `ADR-001` through `ADR-017` were consolidated in `P00-DOC-001` and exist on canonical `GitHub/main` (`https://github.com/hungnh06tlu-svg/FinPilot`, commit `1f47da5ae437115b35c22d79b2bf19d4c67cfcbd`). Historical content of approved ADRs `ADR-001`–`ADR-017` is preserved verbatim below. `ADR-018` (`P00-DOC-002`) has been synchronized and verified on `GitHub/main` at commit `8381cfe0469ca6e8743e425e49ed04d58a77e293` (confirmed alongside `P00-008` at `82bc3edd108748f37904d9e4ba318fdcdfd67b44` and `P00-008R1` at `1aa21f947cb1d41f3837d562579c5725cc3855d5`). Under `P00-008R2`, `P00-008` is closed as `COMPLETE & APPROVED`.
 
 ---
 
@@ -30,7 +30,7 @@
 | **ADR-015** | **UI cannot directly access Google Drive API** | **Accepted (Mandatory — Preserved)** |
 | **ADR-016** | **UI can be replaced without changing Financial Rules or Data Schema** | **Accepted (Mandatory — Preserved)** |
 | **ADR-017** | **Domain cannot depend on UI frameworks or storage providers** | **Accepted (Mandatory — Preserved)** |
-| **ADR-018** | **Canonical FinPilot Identity, Android Kotlin + Jetpack Compose Platform & Android Non-Authoritative Cache** | **Accepted (Owner-Approved — Pending GitHub Sync)** |
+| **ADR-018** | **Canonical FinPilot Identity, Android Kotlin + Jetpack Compose Platform & Android Non-Authoritative Cache** | **Accepted (Owner-Approved — Verified on `GitHub/main` `8381cfe`)** |
 
 ---
 
@@ -171,5 +171,5 @@
   3. **Architectural & UI Independence Continuity:** Presentation (Jetpack Compose) communicates strictly through Application API / UI Contract (`ADR-014`), never directly accesses Google Drive API (`ADR-015`), and never independently computes authoritative financial balances (`ADR-013`). Domain Core remains pure Kotlin with zero dependencies on UI frameworks, Android framework (`android.*`), Google APIs, or storage providers (`ADR-017`).
   4. **Storage & Cache Alignment:** Google Drive `AppDataFolder` remains the sole cloud source of truth. Web `IndexedDB` is removed as an Android cache technology and replaced with **Android non-authoritative local cache** inside Infrastructure. `Room` or `DataStore` are designated only as technical options for evaluation in `P01`, not automatically approved.
 - **Rationale:** Aligns governance, schema identifiers, platform architecture, and Android implementation planning with explicit owner decisions without weakening UI independence, Space Isolation, or Financial Truth.
-- **Consequences:** All `P00` foundation documents standardize on `FinPilot` and `finpilot.*.v1`; `P01-001` template alignment and cache evaluation remain gated behind `P00-008` and explicit owner approval; `P00-DOC-002` outputs require patch/PR sync to `GitHub/main` because the AI Studio container has no `.git` or push credentials.
-- **Status:** Accepted (Owner-Approved via `P00-DOC-002`; workspace updated, pending sync to `GitHub/main` beyond base commit `1f47da5ae437115b35c22d79b2bf19d4c67cfcbd`).
+- **Consequences:** All `P00` foundation documents standardize on `FinPilot` and `finpilot.*.v1`; `P01-001` template alignment and cache evaluation remain gated behind `P00-008` approval (`COMPLETE & APPROVED` via `P00-008R2`); subsequent `P01+` tasks continue using verified patch/manifest exports because the AI Studio container has no `.git` or push credentials (`FIND-002`).
+- **Status:** Accepted (Owner-Approved via `P00-DOC-002`; synced and verified on `GitHub/main` at commit `8381cfe0469ca6e8743e425e49ed04d58a77e293`; `P00-008` closed & approved under `P00-008R2`).

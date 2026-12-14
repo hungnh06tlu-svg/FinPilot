@@ -2,9 +2,9 @@
 
 **Document ID:** P00-ROADMAP  
 **Phase:** P00 — Foundation  
-**Task:** P00-DOC-002 (Reconciled from P00-DOC-001)  
-**Status:** APPROVED BASELINE (Pending P00-008 Audit)  
-**Last Updated:** 2026-12-13  
+**Task:** P00-008R2 (Governance Closure & State Reconciliation)  
+**Status:** APPROVED BASELINE (`P00-008` `COMPLETE & APPROVED`)  
+**Last Updated:** 2026-12-14  
 
 ---
 
@@ -14,8 +14,8 @@ FinPilot is structured into eight sequential phases separating **Governance (`P0
 
 | Phase | Name | Primary Workstream | Entry Gate | Exit Gate | Current Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **P00** | Foundation | Governance & Docs | Project initiation | All 17 docs consolidated + `P00-008` PASS | `IN PROGRESS` |
-| **P01** | Project and Storage Foundation | Core + Infra | `P00-008` COMPLETE | Clean 4-layer project skeleton, GIS + Drive OAuth, AppDataFolder repo, write queue, contracts & unit tests | `NOT STARTED` |
+| **P00** | Foundation | Governance & Docs | Project initiation | All 17 docs consolidated + `P00-008` PASS & Owner Approved | `COMPLETE` |
+| **P01** | Project and Storage Foundation | Core + Infra | `P00-008` `COMPLETE & APPROVED` | Clean 4-layer project skeleton, GIS + Drive OAuth, AppDataFolder repo, write queue, contracts & unit tests | `READY / UNLOCKED` *(P01-001 NOT STARTED)* |
 | **P02** | Financial Core | Core (Domain + App) | `P01` COMPLETE | `Money`, `Space`, `Category`, `Transaction`, `DRAFT/CONFIRMED/VOIDED`, balance engine + full Core unit tests | `NOT STARTED` |
 | **P03** | Accounts and Transfers | Core (Domain + App) | `P02` COMPLETE | Accounts, Opening Balance rules, Same-Space `TRANSFER`, filters/reports Core services + unit tests | `NOT STARTED` |
 | **P04** | UI Foundation and Transaction UX | UI (Presentation) | `P03` COMPLETE | Auth/Drive connect UX, Space switcher, Accounts, Transactions & Filters via Application API only | `NOT STARTED` |

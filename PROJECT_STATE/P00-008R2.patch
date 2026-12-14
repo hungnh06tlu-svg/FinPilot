@@ -1,0 +1,622 @@
+diff --git a/PROJECT_STATE/AI_GOVERNANCE.md b/PROJECT_STATE/AI_GOVERNANCE.md
+index 55b34bc..9451237 100644
+--- a/PROJECT_STATE/AI_GOVERNANCE.md
++++ b/PROJECT_STATE/AI_GOVERNANCE.md
+@@ -2,9 +2,9 @@
+ 
+ **Document ID:** P00-AI-GOV  
+ **Phase:** P00 — Foundation  
+-**Task:** P00-DOC-002 (Reconciled from P00-DOC-001)  
+-**Status:** APPROVED BASELINE (Pending P00-008 Audit)  
+-**Last Updated:** 2026-12-13  
++**Task:** P00-008R2 (Governance Closure & State Reconciliation)  
++**Status:** APPROVED BASELINE (`P00-008` `COMPLETE & APPROVED`)  
++**Last Updated:** 2026-12-14  
+ 
+ ---
+ 
+diff --git a/PROJECT_STATE/ARCHITECTURE.md b/PROJECT_STATE/ARCHITECTURE.md
+index f397428..d3ceea6 100644
+--- a/PROJECT_STATE/ARCHITECTURE.md
++++ b/PROJECT_STATE/ARCHITECTURE.md
+@@ -2,9 +2,9 @@
+ 
+ **Document ID:** P00-ARCH  
+ **Phase:** P00 — Foundation  
+-**Task:** P00-DOC-002 (Reconciled from P00-DOC-001)  
+-**Status:** APPROVED BASELINE (Pending P00-008 Audit)  
+-**Last Updated:** 2026-12-13  
++**Task:** P00-008R2 (Governance Closure & State Reconciliation)  
++**Status:** APPROVED BASELINE (`P00-008` `COMPLETE & APPROVED`)  
++**Last Updated:** 2026-12-14  
+ 
+ ---
+ 
+diff --git a/PROJECT_STATE/ARCHITECTURE_DECISION_LOG.md b/PROJECT_STATE/ARCHITECTURE_DECISION_LOG.md
+index 8956cc6..fba8c87 100644
+--- a/PROJECT_STATE/ARCHITECTURE_DECISION_LOG.md
++++ b/PROJECT_STATE/ARCHITECTURE_DECISION_LOG.md
+@@ -2,10 +2,10 @@
+ 
+ **Document ID:** P00-ADR-LOG  
+ **Phase:** P00 — Foundation  
+-**Task:** P00-DOC-002 (Reconciled from P00-DOC-001)  
+-**Last Updated:** 2026-12-13  
++**Task:** P00-008R2 (Reconciled from P00-DOC-002 & P00-008)  
++**Last Updated:** 2026-12-14  
+ 
+-> **Verification Note:** `ADR-001` through `ADR-017` were consolidated in `P00-DOC-001` and exist on canonical `GitHub/main` (`https://github.com/hungnh06tlu-svg/FinPilot`, commit `1f47da5ae437115b35c22d79b2bf19d4c67cfcbd`, verified by `GOV-REPO-002`). Per governance rules, historical content of approved ADRs `ADR-001`–`ADR-017` is preserved below; `ADR-018` records the owner-approved `P00-DOC-002` canonical identity (`FinPilot`), Android Kotlin + Jetpack Compose platform, and non-authoritative cache reconciliation. Because the AI Studio workspace has no `.git`/push credentials, `P00-DOC-002` updates (`ADR-018`) await external patch/PR sync to `GitHub/main`.
++> **Verification Note:** `ADR-001` through `ADR-017` were consolidated in `P00-DOC-001` and exist on canonical `GitHub/main` (`https://github.com/hungnh06tlu-svg/FinPilot`, commit `1f47da5ae437115b35c22d79b2bf19d4c67cfcbd`). Historical content of approved ADRs `ADR-001`–`ADR-017` is preserved verbatim below. `ADR-018` (`P00-DOC-002`) has been synchronized and verified on `GitHub/main` at commit `8381cfe0469ca6e8743e425e49ed04d58a77e293` (confirmed alongside `P00-008` at `82bc3edd108748f37904d9e4ba318fdcdfd67b44` and `P00-008R1` at `1aa21f947cb1d41f3837d562579c5725cc3855d5`). Under `P00-008R2`, `P00-008` is closed as `COMPLETE & APPROVED`.
+ 
+ ---
+ 
+@@ -30,7 +30,7 @@
+ | **ADR-015** | **UI cannot directly access Google Drive API** | **Accepted (Mandatory — Preserved)** |
+ | **ADR-016** | **UI can be replaced without changing Financial Rules or Data Schema** | **Accepted (Mandatory — Preserved)** |
+ | **ADR-017** | **Domain cannot depend on UI frameworks or storage providers** | **Accepted (Mandatory — Preserved)** |
+-| **ADR-018** | **Canonical FinPilot Identity, Android Kotlin + Jetpack Compose Platform & Android Non-Authoritative Cache** | **Accepted (Owner-Approved — Pending GitHub Sync)** |
++| **ADR-018** | **Canonical FinPilot Identity, Android Kotlin + Jetpack Compose Platform & Android Non-Authoritative Cache** | **Accepted (Owner-Approved — Verified on `GitHub/main` `8381cfe`)** |
+ 
+ ---
+ 
+@@ -171,5 +171,5 @@
+   3. **Architectural & UI Independence Continuity:** Presentation (Jetpack Compose) communicates strictly through Application API / UI Contract (`ADR-014`), never directly accesses Google Drive API (`ADR-015`), and never independently computes authoritative financial balances (`ADR-013`). Domain Core remains pure Kotlin with zero dependencies on UI frameworks, Android framework (`android.*`), Google APIs, or storage providers (`ADR-017`).
+   4. **Storage & Cache Alignment:** Google Drive `AppDataFolder` remains the sole cloud source of truth. Web `IndexedDB` is removed as an Android cache technology and replaced with **Android non-authoritative local cache** inside Infrastructure. `Room` or `DataStore` are designated only as technical options for evaluation in `P01`, not automatically approved.
+ - **Rationale:** Aligns governance, schema identifiers, platform architecture, and Android implementation planning with explicit owner decisions without weakening UI independence, Space Isolation, or Financial Truth.
+-- **Consequences:** All `P00` foundation documents standardize on `FinPilot` and `finpilot.*.v1`; `P01-001` template alignment and cache evaluation remain gated behind `P00-008` and explicit owner approval; `P00-DOC-002` outputs require patch/PR sync to `GitHub/main` because the AI Studio container has no `.git` or push credentials.
+-- **Status:** Accepted (Owner-Approved via `P00-DOC-002`; workspace updated, pending sync to `GitHub/main` beyond base commit `1f47da5ae437115b35c22d79b2bf19d4c67cfcbd`).
++- **Consequences:** All `P00` foundation documents standardize on `FinPilot` and `finpilot.*.v1`; `P01-001` template alignment and cache evaluation remain gated behind `P00-008` approval (`COMPLETE & APPROVED` via `P00-008R2`); subsequent `P01+` tasks continue using verified patch/manifest exports because the AI Studio container has no `.git` or push credentials (`FIND-002`).
++- **Status:** Accepted (Owner-Approved via `P00-DOC-002`; synced and verified on `GitHub/main` at commit `8381cfe0469ca6e8743e425e49ed04d58a77e293`; `P00-008` closed & approved under `P00-008R2`).
+diff --git a/PROJECT_STATE/CHANGELOG.md b/PROJECT_STATE/CHANGELOG.md
+index fb80103..a7bab52 100644
+--- a/PROJECT_STATE/CHANGELOG.md
++++ b/PROJECT_STATE/CHANGELOG.md
+@@ -2,7 +2,29 @@
+ 
+ **Document ID:** P00-CHANGELOG  
+ **Phase:** P00 — Foundation  
+-**Last Updated:** 2026-12-13  
++**Last Updated:** 2026-12-14  
++
++---
++
++## [2026-12-14] — P00-008R2: Governance Closure & State Reconciliation
++
++### Changed & Added
++- Recorded formal project-owner approval of `P00-008` (backed by `P00-008` audit deliverables, `P00-008R1` `3/3 VERIFIED`, and `GitHub/main` commits `8381cfe`, `82bc3ed`, `1aa21f9`).
++- Marked `P00-008` as `COMPLETE & APPROVED` and Phase `P00` as `COMPLETE` across `MASTER_STATE.md`, `TASK_REGISTRY.md`, `MASTER_ROADMAP.md`, `DETAILED_PLAN.md`, `EVIDENCE_INDEX.md`, and `CHANGELOG.md`.
++- Resolved `FIND-001` across `MASTER_STATE.md`, `CURRENT_TASK.md`, `ARCHITECTURE_DECISION_LOG.md` (`ADR-018`), and `EVIDENCE_INDEX.md`, removing outdated pending-sync text for `P00-DOC-002`.
++- Recorded `FIND-002` (container lacks `.git`/remote/push credentials; future tasks must generate verified patch + manifest + GitHub sync verification) and `FIND-003` (`CONF-001`–`CONF-004` Android template conflicts formally scoped into `P01-001`).
++- Transitioned `CURRENT_TASK.md` to `P01-001 — Repository & 4-Layer Module Foundation (Template Cleanup)` with status `READY / UNLOCKED` *(NOT STARTED)*.
++- Generated `/PROJECT_STATE/P00-008R2.patch`, `/PROJECT_STATE/P00-008R2-CLOSURE-REPORT.md`, `/PROJECT_STATE/P00-008R2-MANIFEST.md`, and `/PROJECT_STATE/P00-008R2-EVIDENCE.md`.
++
++### Unchanged
++- Zero edits to Android source code, Compose UI, Gradle configs, dependencies, `.env.example`, `metadata.json`, keystores, Financial Rules, or Space Isolation invariants.
++- `P01-001` implementation has NOT started.
++
++---
++
++## [2026-12-14] — P00-008 & P00-008R1: Foundation Audit & GitHub Artifact Verification
++- Executed 13-domain foundation audit (`P00-008`: `13/13 PASS`, `0` CRITICAL/HIGH findings, `GO` recommendation; synced to `GitHub/main` at `82bc3edd108748f37904d9e4ba318fdcdfd67b44`).
++- Executed independent GitHub REST API reconciliation (`P00-008R1`: `3/3 VERIFIED` for `P00-008-AUDIT-REPORT.md`, `P00-008-AUDIT-MANIFEST.md`, `P00-008-EVIDENCE.md`; synced to `GitHub/main` at `1aa21f947cb1d41f3837d562579c5725cc3855d5`).
+ 
+ ---
+ 
+diff --git a/PROJECT_STATE/CODING_STANDARDS.md b/PROJECT_STATE/CODING_STANDARDS.md
+index e118ddc..11aca6f 100644
+--- a/PROJECT_STATE/CODING_STANDARDS.md
++++ b/PROJECT_STATE/CODING_STANDARDS.md
+@@ -2,9 +2,9 @@
+ 
+ **Document ID:** P00-CODING  
+ **Phase:** P00 — Foundation  
+-**Task:** P00-DOC-002 (Reconciled from P00-DOC-001)  
+-**Status:** APPROVED BASELINE (Pending P00-008 Audit)  
+-**Last Updated:** 2026-12-13  
++**Task:** P00-008R2 (Governance Closure & State Reconciliation)  
++**Status:** APPROVED BASELINE (`P00-008` `COMPLETE & APPROVED`)  
++**Last Updated:** 2026-12-14  
+ 
+ ---
+ 
+diff --git a/PROJECT_STATE/CURRENT_TASK.md b/PROJECT_STATE/CURRENT_TASK.md
+index d1d1360..f2bb211 100644
+--- a/PROJECT_STATE/CURRENT_TASK.md
++++ b/PROJECT_STATE/CURRENT_TASK.md
+@@ -1,76 +1,48 @@
+ # CURRENT TASK — FinPilot
+ 
+-**Active Next Task ID:** `P00-008`  
+-**Title:** `P00-008 — FOUNDATION AUDIT & APPROVAL`  
+-**Phase:** `P00 — Foundation`  
+-**Status:** `NOT STARTED` *(Updated by `P00-DOC-002`; DO NOT execute or mark COMPLETE without owner approval & dedicated audit)*  
+-**Last Updated:** 2026-12-13  
++**Active Next Task ID:** `P01-001`  
++**Title:** `P01-001 — Repository & 4-Layer Module Foundation (Template Cleanup)`  
++**Phase:** `P01 — Project and Storage Foundation`  
++**Status:** `READY / UNLOCKED` *(Gate `P00-008` `COMPLETE & APPROVED` via Owner Authorization & `P00-008R2`; DO NOT start implementation until owner reviews closure & instructs execution)*  
++**Last Updated:** 2026-12-14  
+ 
+ ---
+ 
+-## 1. Handoff Context
++## 1. Handoff Context (Phase `P00` Closed)
+ 
+-- `P00-DOC-001` created the initial 17 governance documents in `/PROJECT_STATE/`.
+-- `GOV-REPO-002` audited `https://github.com/hungnh06tlu-svg/FinPilot` (`main`, `1f47da5ae437115b35c22d79b2bf19d4c67cfcbd`) and flagged identity/platform/GitHub-status reconciliation blockers (`BLOCKED — REPOSITORY RECONCILIATION`).
+-- `P00-DOC-002` reconciled the 17 documents to canonical **FinPilot** identity, `finpilot.*.v1` schema prefixes, **Android (Kotlin + Jetpack Compose)** via Google AI Studio (`ADR-018`), Android non-authoritative local cache, and verified `GitHub/main` evidence, producing `P00-DOC-002.patch` and `P00-DOC-002-MANIFEST.md`.
+-- **Phase `P00` is NOT yet complete** and **`P01` is NOT authorized to start** until `P00-DOC-002` is reviewed/synced to `GitHub/main` and `P00-008` is executed, audited, and explicitly approved.
++- `P00-DOC-001` & `GOV-REPO-002` established the initial 17 `/PROJECT_STATE/` governance documents and audited the canonical repository `https://github.com/hungnh06tlu-svg/FinPilot` (`main`).
++- `P00-DOC-002` reconciled canonical **FinPilot** identity, `finpilot.*.v1` schemas, Google AI Studio + Android (`Kotlin + Jetpack Compose`) platform (`ADR-018`), and Android non-authoritative local cache; synchronized to `GitHub/main` at commit `8381cfe0469ca6e8743e425e49ed04d58a77e293` (`2026-12-14T07:04:30Z`).
++- `P00-008` independently audited all 13 mandatory governance domains (`13/13 PASS`, `0` CRITICAL/HIGH findings, `GO` recommendation); synchronized to `GitHub/main` at commit `82bc3edd108748f37904d9e4ba318fdcdfd67b44` (`2026-12-14T08:21:55Z`).
++- `P00-008R1` independently verified all 3 `P00-008` audit artifacts directly against `GitHub/main` (`3/3 VERIFIED`); synchronized to `GitHub/main` at commit `1aa21f947cb1d41f3837d562579c5725cc3855d5` (`2026-12-14T08:49:29Z`).
++- **`P00-008R2` (Current Governance Closure):** Project owner formally approved `P00-008` (`2026-12-14`). `P00-008` is now **`COMPLETE & APPROVED`**, Phase `P00` is **`COMPLETE`**, `FIND-001` is resolved, `FIND-002` & `FIND-003` are tracked, and **`P01-001` is `READY / UNLOCKED`** *(NOT STARTED)*.
+ 
+ ---
+ 
+-## 2. P00-008 — FOUNDATION AUDIT & APPROVAL Specification
+-
+-### 2.1 Dependencies (Prerequisites)
+-- `P00-DOC-002` reviewed by project owner and reconciled with canonical `https://github.com/hungnh06tlu-svg/FinPilot` (`main`).
+-- Access to workspace root files (`/app/build.gradle.kts`, `/.env.example`, `/metadata.json`, `/app/src/main/res/values/strings.xml`, `/settings.gradle.kts`) and canonical `GitHub/main` (`hungnh06tlu-svg/FinPilot`).
+-
+-### 2.2 Required Audit Scope (13 Mandatory Domains)
+-
+-`P00-008` MUST independently audit and record evidence for every domain below:
+-
+-1. **Product Consistency:**
+-   - `PROJECT_CHARTER.md` and `PRODUCT_BLUEPRINT.md` align on **FinPilot**, single-owner multi-Space (`PERSONAL`, `FAMILY`, `BUSINESS`, `OTHER`), 9 MVP features, and 5 excluded capabilities (no multi-user sharing, bank sync, investments/debt, auto FX, AI advisory).
+-   - Template reconciliation (`My Application` / `com.example` vs `FinPilot`) tracked for `P01-001` (subject to owner approval).
+-2. **Layered Architecture & Platform Alignment:**
+-   - `ARCHITECTURE.md` defines Presentation (Android Jetpack Compose), Application, Domain Core (pure Kotlin), and Infrastructure with exact responsibilities and prohibited dependency arrows.
+-3. **UI / Core Independence:**
+-   - `ADR-013`, `ADR-014`, `ADR-015`, `ADR-016`, `ADR-017`, and `ADR-018` present in `ARCHITECTURE_DECISION_LOG.md`, each containing Context, Decision, Rationale, Consequences, and Status, with historical ADR content preserved and no false GitHub sync claims.
+-4. **Financial Rules:**
+-   - `FINANCIAL_RULES.md` enforces safe integer arithmetic, `VND` default, 1 currency per Space, `INCOME`/`EXPENSE`/`TRANSFER`, `DRAFT`/`CONFIRMED`/`VOIDED`, only `CONFIRMED` affects balances, Opening Balance != Income, exact Balance formula, same-Space transfer neutrality, void/reversal over physical delete, and Space-scoped reports.
+-5. **Drive Storage Contract:**
+-   - `DATA_STORAGE_CONTRACT.md` & `DRIVE_SYNC_RULES.md` enforce `drive.appdata`, `AppDataFolder`, `manifest.json` (`finpilot.manifest.v1`) + `space_<spaceId>.json` (`finpilot.space.v1`) + backups, `schemaVersion`, serialized write queue, conflict detection, safe retry/idempotency, AppDataFolder visibility/deletion risks, quota/rate limits, optional Android non-authoritative local cache only (`Room`/`DataStore` as unapproved evaluation candidates), and explicitly reject SQL transactions / strong CAS / atomic multi-file updates.
+-6. **Authentication & Authorization:**
+-   - Google Identity Services Sign-In and Drive `drive.appdata` authorization separated; mandatory signed-in account == Drive-authorized account verification documented.
+-7. **Space Isolation:**
+-   - Single-Space ownership enforced across data schemas, Domain rules, Application contracts, Balance/Transfer logic, Reports, and Backup/Import.
+-8. **Cost Governance:**
+-   - Zero-backend MVP confirmed; Cloud SQL, Firestore, Firebase Auth, Firebase RTDB, permanent backend servers, and unapproved paid infrastructure strictly excluded; existing template Firebase/AI deps tracked without premature modification.
+-9. **Backup & Restore:**
+-   - `DRIVE_BACKUP_RESTORE.md` covers AppDataFolder backups (`finpilot.backup.v1`), pre-restore safety snapshots, independent external Export/Import (`finpilot.export.v1`) outside `AppDataFolder`, checksums, and validation before restore.
+-10. **AI Governance:**
+-    - `AI_GOVERNANCE.md` defines pre-task (6 steps), during-task (6 rules), post-task (10 report sections), and strict evidence-before-COMPLETE gate.
+-11. **Roadmap & Detailed Tasks:**
+-    - `MASTER_ROADMAP.md`, `DETAILED_PLAN.md`, and `TASK_REGISTRY.md` cover `P00`–`P07`, separate Core vs UI workstreams, include all 11 required P01 topics, keep P02/P03 Core-first/UI-independent, and route P04/P05 strictly through Application API.
+-12. **Repository Documentation:**
+-    - All 17 files in `/PROJECT_STATE/` exist, standardize on `FinPilot` (no active legacy `FINAPP` product naming), contain no contradictions, and match actual workspace reality (zero app code modified during P00).
+-13. **GitHub/main Reconciliation (`hungnh06tlu-svg/FinPilot`):**
+-    - Verify canonical `GitHub/main` HEAD SHA (`hungnh06tlu-svg/FinPilot`) and compare against workspace `/PROJECT_STATE/` files; confirm whether `P00-DOC-002.patch` has been applied to `GitHub/main` or remains pending external sync.
+-
+----
+-
+-### 2.3 P00-008 Audit Checklist
+-
+-- [ ] Verify all 17 `/PROJECT_STATE/*.md` files exist, use canonical `FinPilot` naming, and are internally consistent.
+-- [ ] Cross-check terminology & invariants across Charter, Blueprint, Architecture, ADRs (`ADR-001`–`ADR-018`), Financial Rules, Storage, Sync, Backup/Restore, Coding Standards, Plan, and Registry.
+-- [ ] Verify zero unauthorized changes to `/app/`, `/build.gradle.kts`, `/settings.gradle.kts`, `/gradle/`, `/.env.example`, `/metadata.json`.
+-- [ ] Verify template conflict list (Firebase deps in `app/build.gradle.kts`, `GEMINI_API_KEY` in `.env.example`, `My Application` / `com.example` vs `FinPilot`, cache candidate evaluation) is explicitly tracked for `P01-001`.
+-- [ ] Verify `hungnh06tlu-svg/FinPilot` `GitHub/main` HEAD SHA and workspace sync state.
+-- [ ] Confirm exit criteria and issue explicit GO / NO-GO decision for unlocking `P01`.
+-
+----
+-
+-### 2.4 P00-008 Acceptance Criteria & Evidence Requirements
+-
+-`P00-008` may ONLY be marked `COMPLETE` when:
+-1. Every item in the 13-domain audit checklist above passes with zero unresolved `CRITICAL` contradictions.
+-2. Verifiable command/inspection evidence (directory listings, cross-document grep/checks, unchanged application file verification, `GitHub/main` HEAD & diff verification) is logged in `EVIDENCE_INDEX.md`.
+-3. `MASTER_STATE.md`, `TASK_REGISTRY.md`, `CHANGELOG.md`, and `CURRENT_TASK.md` are updated to record `P00-008` `COMPLETE`, `P00` `COMPLETE`, and transition `CURRENT_TASK.md` to `P01-001`.
++## 2. P01-001 — Repository & 4-Layer Module Foundation Specification (`READY / UNLOCKED`)
++
++### 2.1 Prerequisites & Governance Controls
++- `P00-008`: **`COMPLETE & APPROVED`** (verified at `82bc3edd108748f37904d9e4ba318fdcdfd67b44` & `1aa21f947cb1d41f3837d562579c5725cc3855d5`; closed under `P00-008R2`).
++- **`FIND-002` Sync Discipline:** Because the AI Studio container lacks `.git`, `origin` remote, and GitHub push credentials, `P01-001` (and every subsequent `P01+` task) MUST export a verified unified patch + SHA-256 manifest against live `GitHub/main` HEAD and wait for external sync verification before claiming remote synchronization.
++- Owner review/sync of `P00-008R2.patch` recommended prior to starting `P01-001` code edits.
++
++### 2.2 Authorized Scope for `P01-001` (When Explicitly Started)
++1. **Resolve `FIND-003` Template Baseline Conflicts (`CONF-001`–`CONF-004`):**
++   - `CONF-001`: Clean up / exclude template Firebase & AI dependencies (`firebase-bom`, `firebase-ai`, `firebase-appcheck-*`, commented `firebase-firestore`/`firebase-auth`, `google-services` plugin) in `/app/build.gradle.kts` per `ADR-006` and `ADR-012` (subject to owner-approved build rules).
++   - `CONF-002`: Clean up / align `/.env.example` (`GEMINI_API_KEY`) and evaluate `/metadata.json` (`MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API` platform rule vs MVP AI exclusion) with explicit owner confirmation.
++   - `CONF-003`: Reconcile product identity to **FinPilot** across `app/src/main/res/values/strings.xml`, `settings.gradle.kts`, `metadata.json` (`name`/`description`), and set a unique `applicationId` while keeping `namespace` / `debug.keystore*` / signingConfigs intact.
++   - `CONF-004`: Evaluate optional Android non-authoritative local cache options (`Room` vs `DataStore` vs none) without pre-approval and without violating Drive `AppDataFolder` as sole source of truth (`ADR-009`, `ADR-018`).
++2. **Establish 4-Layer Architecture Skeleton (`ADR-013`–`ADR-018`):**
++   - Structure `domain` (pure Kotlin, zero `android.*` / UI / Google / storage imports), `application`, `infrastructure`, and `presentation` (Jetpack Compose) modules/packages with enforceable dependency boundaries.
++   - Add architecture/package-boundary verification checks (`P01-007` foundation) and keep `P01` strictly inside **Core + Config/Infra Foundation** (no feature UI screens from `P04`/`P05`).
++
++### 2.3 Strict Boundaries for `P01-001`
++- Do NOT alter `FINANCIAL_RULES.md` or Space Isolation invariants (`PERSONAL`, `FAMILY`, `BUSINESS`, `OTHER`).
++- Do NOT introduce Cloud SQL, Firestore, Firebase Auth, Firebase RTDB, permanent backend servers, or AI financial advisory features.
++- Do NOT implement `P04`/`P05` feature UI before `P01`–`P03` Core contracts and tests are complete.
++- Do NOT modify `debug.keystore`, `debug.keystore.base64`, or `signingConfigs` in `/app/build.gradle.kts`.
++
++### 2.4 `P01-001` Acceptance Criteria (Future Execution Gate)
++`P01-001` may ONLY be marked `COMPLETE` when:
++1. Template identity (`FinPilot`), `CONF-001`–`CONF-004` resolutions, and the 4-layer package/module structure compile cleanly (`compile_applet` / Gradle verification logged).
++2. Domain layer has zero `android.*`, `androidx.*`, `com.google.*`, UI, or storage provider dependencies (`ADR-017`).
++3. A verified patch + SHA-256 manifest (per `FIND-002`) and full 10-section `AI_GOVERNANCE.md` report with evidence are recorded in `EVIDENCE_INDEX.md`, `TASK_REGISTRY.md`, `MASTER_STATE.md`, `CHANGELOG.md`, and `CURRENT_TASK.md`.
+diff --git a/PROJECT_STATE/DATA_STORAGE_CONTRACT.md b/PROJECT_STATE/DATA_STORAGE_CONTRACT.md
+index c394579..4d2dbbe 100644
+--- a/PROJECT_STATE/DATA_STORAGE_CONTRACT.md
++++ b/PROJECT_STATE/DATA_STORAGE_CONTRACT.md
+@@ -2,9 +2,9 @@
+ 
+ **Document ID:** P00-STORAGE  
+ **Phase:** P00 — Foundation  
+-**Task:** P00-DOC-002 (Reconciled from P00-DOC-001)  
+-**Status:** APPROVED BASELINE (Pending P00-008 Audit)  
+-**Last Updated:** 2026-12-13  
++**Task:** P00-008R2 (Governance Closure & State Reconciliation)  
++**Status:** APPROVED BASELINE (`P00-008` `COMPLETE & APPROVED`)  
++**Last Updated:** 2026-12-14  
+ 
+ ---
+ 
+diff --git a/PROJECT_STATE/DETAILED_PLAN.md b/PROJECT_STATE/DETAILED_PLAN.md
+index 7bb004d..570869d 100644
+--- a/PROJECT_STATE/DETAILED_PLAN.md
++++ b/PROJECT_STATE/DETAILED_PLAN.md
+@@ -2,9 +2,9 @@
+ 
+ **Document ID:** P00-PLAN  
+ **Phase:** P00 — Foundation  
+-**Task:** P00-DOC-002 (Reconciled from P00-DOC-001)  
+-**Status:** APPROVED BASELINE (Pending P00-008 Audit)  
+-**Last Updated:** 2026-12-13  
++**Task:** P00-008R2 (Governance Closure & State Reconciliation)  
++**Status:** APPROVED BASELINE (`P00-008` `COMPLETE & APPROVED`)  
++**Last Updated:** 2026-12-14  
+ 
+ ---
+ 
+@@ -17,20 +17,22 @@ Every phase separates tasks into:
+ 
+ ---
+ 
+-## Phase P00 — Foundation
++## Phase P00 — Foundation *(`COMPLETE`)*
+ - **P00-DOC-001 (Governance):** Foundation Documentation Consolidation — initial creation of the 17 `/PROJECT_STATE/` governance documents.
+ - **GOV-REPO-002 (Governance):** Canonical Repository Reconciliation — read-only audit against `https://github.com/hungnh06tlu-svg/FinPilot` (`main`).
+-- **P00-DOC-002 (Governance):** Canonical Identity & Platform Reconciliation — standardize `FinPilot`, `finpilot.*.v1`, Android Kotlin + Jetpack Compose (`ADR-018`), Android non-authoritative cache, and `GitHub/main` evidence. *(Active delivery)*
+-- **P00-008 (Governance):** Foundation Audit & Approval — independent audit across all 13 governance domains before unlocking `P01`. *(NOT STARTED)*
++- **P00-DOC-002 (Governance):** Canonical Identity & Platform Reconciliation — standardized `FinPilot`, `finpilot.*.v1`, Android Kotlin + Jetpack Compose (`ADR-018`), Android non-authoritative cache, and synced to `GitHub/main` (`8381cfe0469ca6e8743e425e49ed04d58a77e293`).
++- **P00-008 (Governance):** Foundation Audit & Approval — independent audit across all 13 governance domains (`13/13 PASS`, `GO`; synced at `82bc3edd108748f37904d9e4ba318fdcdfd67b44`).
++- **P00-008R1 (Governance):** GitHub Audit Artifact Reconciliation — `3/3 VERIFIED` on `GitHub/main` (`1aa21f947cb1d41f3837d562579c5725cc3855d5`).
++- **P00-008R2 (Governance):** Governance Closure & State Reconciliation — owner-approved closure of `P00-008` (`COMPLETE & APPROVED`) and unlock of `P01-001`.
+ 
+ ---
+ 
+ ## Phase P01 — Project and Storage Foundation *(Core + Infra Workstream Only)*
+-Prerequisite: `P00-008` COMPLETE.
++Prerequisite: `P00-008` `COMPLETE & APPROVED` *(Satisfied via `P00-008R2`)*.
+ 
+-1. **P01-001 — Repository & Module Foundation (Core + Config):**
+-   - Reconcile Android Gradle project (`FinPilot` naming, unique `applicationId`, and owner-approved cleanup of excluded Firebase/AI dependencies and `.env.example` `GEMINI_API_KEY` noise).
+-   - Establish strict 4-layer package/module structure (`domain`, `application`, `infrastructure`, `presentation`) enforcing dependency rules (`ADR-013`–`ADR-018`).
++1. **P01-001 — Repository & Module Foundation (Core + Config) [`READY / UNLOCKED`, NOT STARTED]:**
++   - Reconcile Android Gradle project (`FinPilot` naming, unique `applicationId`, and owner-approved cleanup of excluded Firebase/AI dependencies and `.env.example` `GEMINI_API_KEY` noise; `FIND-003` / `CONF-001`–`CONF-004`).
++   - Establish strict 4-layer package/module structure (`domain`, `application`, `infrastructure`, `presentation`) enforcing dependency rules (`ADR-013`–`ADR-018`) and patch/manifest export workflow (`FIND-002`).
+ 2. **P01-002 — Domain & Application Contracts (Core):**
+    - Define initial Domain base types (`SpaceId`, `AccountId`, `CategoryId`, `TransactionId`, `CurrencyCode` default `VND`), Application API / UI Contract interfaces, Input/Output DTOs, and Result/Error sealed models.
+ 3. **P01-003 — Repository Interfaces & Space Isolation Guard (Core):**
+diff --git a/PROJECT_STATE/DRIVE_BACKUP_RESTORE.md b/PROJECT_STATE/DRIVE_BACKUP_RESTORE.md
+index 9aaf19b..323656f 100644
+--- a/PROJECT_STATE/DRIVE_BACKUP_RESTORE.md
++++ b/PROJECT_STATE/DRIVE_BACKUP_RESTORE.md
+@@ -2,9 +2,9 @@
+ 
+ **Document ID:** P00-BACKUP-RESTORE  
+ **Phase:** P00 — Foundation  
+-**Task:** P00-DOC-002 (Reconciled from P00-DOC-001)  
+-**Status:** APPROVED BASELINE (Pending P00-008 Audit)  
+-**Last Updated:** 2026-12-13  
++**Task:** P00-008R2 (Governance Closure & State Reconciliation)  
++**Status:** APPROVED BASELINE (`P00-008` `COMPLETE & APPROVED`)  
++**Last Updated:** 2026-12-14  
+ 
+ ---
+ 
+diff --git a/PROJECT_STATE/DRIVE_SYNC_RULES.md b/PROJECT_STATE/DRIVE_SYNC_RULES.md
+index deb6455..ce88b99 100644
+--- a/PROJECT_STATE/DRIVE_SYNC_RULES.md
++++ b/PROJECT_STATE/DRIVE_SYNC_RULES.md
+@@ -2,9 +2,9 @@
+ 
+ **Document ID:** P00-DRIVE-SYNC  
+ **Phase:** P00 — Foundation  
+-**Task:** P00-DOC-002 (Reconciled from P00-DOC-001)  
+-**Status:** APPROVED BASELINE (Pending P00-008 Audit)  
+-**Last Updated:** 2026-12-13  
++**Task:** P00-008R2 (Governance Closure & State Reconciliation)  
++**Status:** APPROVED BASELINE (`P00-008` `COMPLETE & APPROVED`)  
++**Last Updated:** 2026-12-14  
+ 
+ ---
+ 
+diff --git a/PROJECT_STATE/EVIDENCE_INDEX.md b/PROJECT_STATE/EVIDENCE_INDEX.md
+index 97372e1..39222b3 100644
+--- a/PROJECT_STATE/EVIDENCE_INDEX.md
++++ b/PROJECT_STATE/EVIDENCE_INDEX.md
+@@ -2,7 +2,7 @@
+ 
+ **Document ID:** P00-EVIDENCE  
+ **Phase:** P00 — Foundation  
+-**Last Updated:** 2026-12-13  
++**Last Updated:** 2026-12-14  
+ 
+ ---
+ 
+@@ -21,19 +21,37 @@
+   - `57/57` blobs on `GitHub/main` matched AI Studio workspace 100% by Git blob SHA-1 (`0` missing, `0` diffs; workspace had only 2 extra keystore files `debug.keystore`, `debug.keystore.base64`).
+   - `17/17` `/PROJECT_STATE/*.md` files matched 100% byte-for-byte by SHA-256.
+   - Connectivity verified: public read works (`git ls-remote`, GitHub API, raw fetch), while workspace lacks `.git`, `origin` remote, SSH keys, `gh`, and write tokens (cannot push directly).
+-- **Gate Result:** `BLOCKED — REPOSITORY RECONCILIATION` (due to `FINAPP` vs `FinPilot` mismatch and outdated GitHub status in `P00-DOC-001` docs).
++- **Gate Result:** `BLOCKED — REPOSITORY RECONCILIATION` (resolved by `P00-DOC-002`).
+ 
+ ### `EVID-P00-DOC-002` — Canonical Identity & Platform Reconciliation (2026-12-13)
+ - **Task:** `P00-DOC-002` (Controlled Documentation Update)
+-- **Pre-Execution Check:** Verified `GitHub/main` HEAD remained `1f47da5ae437115b35c22d79b2bf19d4c67cfcbd` and all 17 `/PROJECT_STATE/*.md` workspace files matched `GitHub/main` SHA-256 hashes 100% prior to edits.
+ - **Reconciliation Applied:**
+   - Standardized canonical product name **FinPilot** and schema prefixes `finpilot.manifest.v1`, `finpilot.space.v1`, `finpilot.backup.v1`, `finpilot.export.v1` across `/PROJECT_STATE/`.
+   - Recorded `ADR-018` (Google AI Studio dev env, Android Kotlin + Jetpack Compose output, Android non-authoritative local cache replacing `IndexedDB`, preserving historical text of `ADR-001`–`ADR-017`).
+-  - Updated `MASTER_STATE.md`, `CURRENT_TASK.md`, `TASK_REGISTRY.md`, `MASTER_ROADMAP.md`, `EVIDENCE_INDEX.md`, `CHANGELOG.md` with verified `GitHub/main` state.
+-- **Deliverables Generated (inside `/PROJECT_STATE/`):**
+-  - Reconciled 17 `/PROJECT_STATE/*.md` files.
+-  - `/PROJECT_STATE/P00-DOC-002.patch` (unified diff against base commit `1f47da5ae437115b35c22d79b2bf19d4c67cfcbd`).
+-  - `/PROJECT_STATE/P00-DOC-002-MANIFEST.md` (file inventory, reasons, SHA-256 hashes).
+-  - `/PROJECT_STATE/P00-DOC-002-REPORT.md` (complete execution report).
+-- **Non-Modification Verification:** Zero edits to `/app/**`, Gradle configs, dependencies, `applicationId`, `namespace`, `.env.example`, `metadata.json`, keystores, or secrets. `P00-008` and `P01` NOT executed.
+-- **GitHub Sync Status:** `PENDING EXTERNAL SYNC` — workspace updated; `P00-DOC-002.patch` validated against `1f47da5ae437115b35c22d79b2bf19d4c67cfcbd` and ready for owner application to `hungnh06tlu-svg/FinPilot@main`.
++  - Produced `/PROJECT_STATE/P00-DOC-002.patch`, `/PROJECT_STATE/P00-DOC-002-MANIFEST.md`, and `/PROJECT_STATE/P00-DOC-002-REPORT.md`.
++- **GitHub Sync Status (`FIND-001` Resolved):** **`VERIFIED SYNCED ON GITHUB/MAIN`** — Commit `8381cfe0469ca6e8743e425e49ed04d58a77e293` (`2026-12-14T07:04:30Z`, parent `1f47da5ae437115b35c22d79b2bf19d4c67cfcbd`) applied all 17 doc updates and added all 3 deliverables cleanly (`60/60` GitHub blobs matched workspace).
++
++### `EVID-P00-008` — Foundation Audit & Approval (2026-12-14)
++- **Task:** `P00-008` (Strict Governance — Independent Audit First)
++- **Audit Results:**
++  - Verified live `GitHub/main` at `8381cfe0469ca6e8743e425e49ed04d58a77e293` (`60/60` blobs matched).
++  - Independently audited all 13 mandatory domains: **`13/13 PASS`**, `0` CRITICAL/HIGH findings.
++  - Logged `FIND-001` (pre-sync text staleness from `P00-DOC-002`), `FIND-002` (container lacks `.git`/push credentials), and `FIND-003` (`CONF-001`–`CONF-004` template items deferred to `P01-001`).
++  - Delivered `/PROJECT_STATE/P00-008-AUDIT-REPORT.md`, `/PROJECT_STATE/P00-008-AUDIT-MANIFEST.md`, `/PROJECT_STATE/P00-008-EVIDENCE.md` with `GO` recommendation.
++- **GitHub Sync Status:** **`VERIFIED SYNCED ON GITHUB/MAIN`** at commit `82bc3edd108748f37904d9e4ba318fdcdfd67b44` (`2026-12-14T08:21:55Z`).
++
++### `EVID-P00-008R1` — GitHub Audit Artifact Reconciliation (2026-12-14)
++- **Task:** `P00-008R1` (Read-Only GitHub Audit Artifact Reconciliation)
++- **Verification Results:** Direct GitHub REST API (`/git/ref/heads/main`, `/git/trees/...`, `/git/blobs/...`) and raw SHA-256 verification confirmed **`3/3 VERIFIED`**:
++  - `PROJECT_STATE/P00-008-AUDIT-REPORT.md`: SHA-256 `4bb661d4d4993c721d2f64aa1a4bc38854d1e81058bb1bdb3bf0f7375859992f` (blob `75f903fbfa653cfe73dfb0ce619f499acbb2f86b`).
++  - `PROJECT_STATE/P00-008-AUDIT-MANIFEST.md`: SHA-256 `195ace6fe77bd0a4c0848ccb24ed8c9bca7f0b0c6e61438cd67cca6e2c73d55e` (blob `f95ff76537cd482bf0fd8f8315b8c7e7233a7a0c`).
++  - `PROJECT_STATE/P00-008-EVIDENCE.md`: SHA-256 `2babaf4e68a122f72b114db4b071fe50b6e4ac7a9262370ab26eb5fd7b87d1cf` (blob `7daaa467272dfe700192d0de6bb96a160104584f`).
++- **GitHub Sync Status:** **`VERIFIED SYNCED ON GITHUB/MAIN`** at commit `1aa21f947cb1d41f3837d562579c5725cc3855d5` (`2026-12-14T08:49:29Z`, `65/65` blobs matched workspace).
++
++### `EVID-P00-008R2` — Governance Closure & State Reconciliation (2026-12-14)
++- **Task:** `P00-008R2` (Governance-Only / Controlled Documentation Update)
++- **Owner Authorization:** Project owner formally approved `P00-008` closure on `2026-12-14` based on `P00-008` audit deliverables, `P00-008R1` verification (`3/3 VERIFIED`), and `GitHub/main` commit `82bc3edd108748f37904d9e4ba318fdcdfd67b44` (followed by `1aa21f947cb1d41f3837d562579c5725cc3855d5`).
++- **Closure Actions:** Closed `P00-008` as `COMPLETE & APPROVED` and Phase `P00` as `COMPLETE`; resolved `FIND-001`; recorded `FIND-002` & `FIND-003`; transitioned `CURRENT_TASK.md` to `P01-001` (`READY / UNLOCKED`, not started).
++- **Deliverables Generated (inside `/PROJECT_STATE/`):** `P00-008R2.patch`, `P00-008R2-CLOSURE-REPORT.md`, `P00-008R2-MANIFEST.md`, `P00-008R2-EVIDENCE.md`.
++- **Non-Modification Verification:** Zero edits to `/app/**`, Gradle configs, dependencies, `.env.example`, `metadata.json`, keystores, Financial Rules, or Space Isolation invariants; `P01-001` NOT started.
++- **GitHub Sync Status (`P00-008R2` Updates):** `PENDING EXTERNAL SYNC` — workspace updated beyond verified `GitHub/main` HEAD `1aa21f947cb1d41f3837d562579c5725cc3855d5`; `P00-008R2.patch` validated via `git apply --check`.
+diff --git a/PROJECT_STATE/FINANCIAL_RULES.md b/PROJECT_STATE/FINANCIAL_RULES.md
+index 0e374e8..ae279e8 100644
+--- a/PROJECT_STATE/FINANCIAL_RULES.md
++++ b/PROJECT_STATE/FINANCIAL_RULES.md
+@@ -2,9 +2,9 @@
+ 
+ **Document ID:** P00-FIN-RULES  
+ **Phase:** P00 — Foundation  
+-**Task:** P00-DOC-002 (Reconciled from P00-DOC-001)  
+-**Status:** APPROVED BASELINE (Pending P00-008 Audit)  
+-**Last Updated:** 2026-12-13  
++**Task:** P00-008R2 (Governance Closure — Rules Unchanged)  
++**Status:** APPROVED BASELINE (`P00-008` `COMPLETE & APPROVED`)  
++**Last Updated:** 2026-12-14  
+ 
+ ---
+ 
+diff --git a/PROJECT_STATE/MASTER_ROADMAP.md b/PROJECT_STATE/MASTER_ROADMAP.md
+index 5b80695..297a476 100644
+--- a/PROJECT_STATE/MASTER_ROADMAP.md
++++ b/PROJECT_STATE/MASTER_ROADMAP.md
+@@ -2,9 +2,9 @@
+ 
+ **Document ID:** P00-ROADMAP  
+ **Phase:** P00 — Foundation  
+-**Task:** P00-DOC-002 (Reconciled from P00-DOC-001)  
+-**Status:** APPROVED BASELINE (Pending P00-008 Audit)  
+-**Last Updated:** 2026-12-13  
++**Task:** P00-008R2 (Governance Closure & State Reconciliation)  
++**Status:** APPROVED BASELINE (`P00-008` `COMPLETE & APPROVED`)  
++**Last Updated:** 2026-12-14  
+ 
+ ---
+ 
+@@ -14,8 +14,8 @@ FinPilot is structured into eight sequential phases separating **Governance (`P0
+ 
+ | Phase | Name | Primary Workstream | Entry Gate | Exit Gate | Current Status |
+ | :--- | :--- | :--- | :--- | :--- | :--- |
+-| **P00** | Foundation | Governance & Docs | Project initiation | All 17 docs consolidated + `P00-008` PASS | `IN PROGRESS` |
+-| **P01** | Project and Storage Foundation | Core + Infra | `P00-008` COMPLETE | Clean 4-layer project skeleton, GIS + Drive OAuth, AppDataFolder repo, write queue, contracts & unit tests | `NOT STARTED` |
++| **P00** | Foundation | Governance & Docs | Project initiation | All 17 docs consolidated + `P00-008` PASS & Owner Approved | `COMPLETE` |
++| **P01** | Project and Storage Foundation | Core + Infra | `P00-008` `COMPLETE & APPROVED` | Clean 4-layer project skeleton, GIS + Drive OAuth, AppDataFolder repo, write queue, contracts & unit tests | `READY / UNLOCKED` *(P01-001 NOT STARTED)* |
+ | **P02** | Financial Core | Core (Domain + App) | `P01` COMPLETE | `Money`, `Space`, `Category`, `Transaction`, `DRAFT/CONFIRMED/VOIDED`, balance engine + full Core unit tests | `NOT STARTED` |
+ | **P03** | Accounts and Transfers | Core (Domain + App) | `P02` COMPLETE | Accounts, Opening Balance rules, Same-Space `TRANSFER`, filters/reports Core services + unit tests | `NOT STARTED` |
+ | **P04** | UI Foundation and Transaction UX | UI (Presentation) | `P03` COMPLETE | Auth/Drive connect UX, Space switcher, Accounts, Transactions & Filters via Application API only | `NOT STARTED` |
+diff --git a/PROJECT_STATE/MASTER_STATE.md b/PROJECT_STATE/MASTER_STATE.md
+index 75c09b8..280c3eb 100644
+--- a/PROJECT_STATE/MASTER_STATE.md
++++ b/PROJECT_STATE/MASTER_STATE.md
+@@ -1,9 +1,9 @@
+ # MASTER STATE — FinPilot
+ 
+ **Document ID:** P00-MASTER-STATE  
+-**Last Updated:** 2026-12-13  
+-**Current Phase:** `P00 — Foundation`  
+-**Phase P00 Status:** `IN PROGRESS` *(Pending owner review/sync of `P00-DOC-002` and execution of `P00-008 — FOUNDATION AUDIT & APPROVAL`)*  
++**Last Updated:** 2026-12-14  
++**Current Phase:** `P01 — Project and Storage Foundation` *(Stage: `P01-001` `READY / UNLOCKED`, NOT STARTED)*  
++**Phase P00 Status:** `COMPLETE & APPROVED` *(Owner approved `P00-008` closure under `P00-008R2`; governance updates pending external patch sync to `GitHub/main`)*  
+ 
+ ---
+ 
+@@ -11,8 +11,8 @@
+ 
+ | Phase | Name | Status | Gate Note |
+ | :--- | :--- | :--- | :--- |
+-| **P00** | Foundation | `IN PROGRESS` | `P00-DOC-001`, `GOV-REPO-002`, `P00-DOC-002` completed; `P00-008` is `NOT STARTED` |
+-| **P01** | Project and Storage Foundation | `NOT STARTED` | Blocked until `P00-008` PASS |
++| **P00** | Foundation | `COMPLETE` | `P00-DOC-001`, `GOV-REPO-002`, `P00-DOC-002`, `P00-008` (`COMPLETE & APPROVED`), `P00-008R1` (`3/3 VERIFIED`), and `P00-008R2` completed |
++| **P01** | Project and Storage Foundation | `READY / UNLOCKED` | `P00-008` passed & owner-approved; `P01-001` is `READY / UNLOCKED` (NOT STARTED) |
+ | **P02** | Financial Core | `NOT STARTED` | Blocked until `P01` COMPLETE |
+ | **P03** | Accounts and Transfers | `NOT STARTED` | Blocked until `P02` COMPLETE |
+ | **P04** | UI Foundation and Transaction UX | `NOT STARTED` | Blocked until `P03` COMPLETE |
+@@ -25,25 +25,29 @@
+ ## 2. Active Workspace & Repository Reality
+ 
+ - **Canonical Repository:** `https://github.com/hungnh06tlu-svg/FinPilot`, branch `main` (public, readable via HTTPS).
+-- **Verified Base Commit on `GitHub/main`:** `1f47da5ae437115b35c22d79b2bf19d4c67cfcbd` (`2026-12-14T06:13:42Z` — `feat: initial Android app setup and configuration`). `GOV-REPO-002` verified **57/57 blobs matched** between `GitHub/main` and the AI Studio workspace prior to `P00-DOC-002`.
++- **Verified `GitHub/main` Synchronization History (`FIND-001` Resolved):**
++  - `1f47da5ae437115b35c22d79b2bf19d4c67cfcbd` (`2026-12-14T06:13:42Z`): Initial Android template & `P00-DOC-001` baseline.
++  - `8381cfe0469ca6e8743e425e49ed04d58a77e293` (`2026-12-14T07:04:30Z`): `P00-DOC-002` synchronized (`17` updated docs + `3` deliverables).
++  - `82bc3edd108748f37904d9e4ba318fdcdfd67b44` (`2026-12-14T08:21:55Z`): `P00-008` audit deliverables (`3/3 VERIFIED` in `P00-008R1`).
++  - `1aa21f947cb1d41f3837d562579c5725cc3855d5` (`2026-12-14T08:49:29Z`): `P00-008R1` verification & manifest synchronized (`65/65` blobs matched workspace 100% prior to `P00-008R2`).
+ - **Development Environment & Target Platform:** Google AI Studio -> **Android application (Kotlin + Jetpack Compose)** (`ADR-018`).
+-- **Workspace Git Connectivity:** The AI Studio container has **no `.git` directory, no `origin` remote, and no GitHub push credentials** (cannot push directly from workspace). After `P00-DOC-002`, workspace `/PROJECT_STATE/` docs are ahead of `1f47da5` locally and exported as `P00-DOC-002.patch` for external sync to `GitHub/main`.
+-- **Application Code Status:** Unmodified starter Android template (`My Application`, `com.example`, `Hello Android!`). Zero application source code, Gradle, dependency, or metadata changes were made in `P00`.
++- **Workspace Git Connectivity (`FIND-002` Recorded):** The AI Studio container has **no `.git` directory, no `origin` remote, and no GitHub push credentials** (cannot push directly from workspace). Therefore, every subsequent task (`P00-008R2` and `P01+`) MUST generate a verified unified patch, SHA-256 manifest, and undergo external GitHub synchronization verification. `P00-008R2` doc changes await external sync beyond `1aa21f947cb1d41f3837d562579c5725cc3855d5`.
++- **Application Code Status (`FIND-003` Tracked):** Unmodified starter Android template (`My Application`, `com.example`, `Hello Android!`). Zero application source code, Gradle, dependency, or metadata changes were made in `P00`.
+ 
+ ---
+ 
+-## 3. Open Conflicts & Pending Actions (Deferred to `P01-001` Unless Noted)
++## 3. Open Conflicts & Pending Actions (Transferred to `P01-001` Scope / `FIND-002` & `FIND-003`)
+ 
+-| Conflict ID | Observed Workspace Artifact | Approved FinPilot Baseline | Required Action (Target Phase) |
++| Conflict / Finding ID | Observed Workspace Reality | Approved FinPilot Baseline | Required Action (Target Phase) |
+ | :--- | :--- | :--- | :--- |
+-| `CONF-001` | `app/build.gradle.kts` includes `firebase-bom`, `firebase-ai`, `firebase-appcheck-*`, and commented `firebase-firestore` / `firebase-auth` + `google-services` plugin | Firestore, Firebase Auth, Firebase RTDB, Cloud SQL, and AI advisory are strictly excluded | Defer cleanup to `P01-001` with owner approval (prohibited during `P00`) |
+-| `CONF-002` | `.env.example` contains `GEMINI_API_KEY` instructions; `metadata.json` contains `MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API` | AI financial advisory excluded from FinPilot MVP | Defer cleanup/evaluation to `P01-001` with owner approval |
+-| `CONF-003` | `strings.xml` & `settings.gradle.kts` say `My Application`; `metadata.json` has empty `name`/`description`; `applicationId` is `com.example` | Canonical product identity is **FinPilot** | Update `strings.xml`, `settings.gradle.kts`, `metadata.json`, `applicationId` in `P01-001` |
+-| `CONF-004` | Local cache technology for Android (`Room` vs `DataStore` vs none) | Optional **Android non-authoritative local cache** only (`ADR-018`); Drive `AppDataFolder` is source of truth | Evaluate `Room`/`DataStore` in `P01`; neither is pre-approved |
+-| `CONF-005` | Workspace lacks `.git`, `origin` remote, and push credentials while `GitHub/main` is at `1f47da5` | `hungnh06tlu-svg/FinPilot` (`main`) is canonical source of truth | Apply `P00-DOC-002.patch` externally to `GitHub/main` before `P00-008` |
++| `CONF-001` (`FIND-003`) | `app/build.gradle.kts` includes `firebase-bom`, `firebase-ai`, `firebase-appcheck-*`, and commented `firebase-firestore` / `firebase-auth` + `google-services` plugin | Firestore, Firebase Auth, Firebase RTDB, Cloud SQL, and AI advisory are strictly excluded | Execute cleanup in `P01-001` with owner approval |
++| `CONF-002` (`FIND-003`) | `.env.example` contains `GEMINI_API_KEY` instructions; `metadata.json` contains `MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API` | AI financial advisory excluded from FinPilot MVP | Evaluate & clean up in `P01-001` with owner approval (respecting platform `metadata.json` rules) |
++| `CONF-003` (`FIND-003`) | `strings.xml` & `settings.gradle.kts` say `My Application`; `metadata.json` has empty `name`/`description`; `applicationId` is `com.example` | Canonical product identity is **FinPilot** | Update `strings.xml`, `settings.gradle.kts`, `metadata.json`, unique `applicationId` in `P01-001` |
++| `CONF-004` (`FIND-003`) | Local cache technology for Android (`Room` vs `DataStore` vs none) | Optional **Android non-authoritative local cache** only (`ADR-018`); Drive `AppDataFolder` is source of truth | Evaluate `Room`/`DataStore` in `P01`; neither is pre-approved |
++| `CONF-005` (`FIND-002`) | `P00-DOC-002`, `P00-008`, `P00-008R1` are synced (`1aa21f9`), but AI Studio container still lacks `.git`, `origin` remote, and GitHub push credentials | `hungnh06tlu-svg/FinPilot` (`main`) is canonical source of truth; sync claims require live verification | Apply `P00-008R2.patch` externally to `GitHub/main`; enforce patch + manifest + GitHub sync verification on `P01+` |
+ 
+ ---
+ 
+ ## 4. Next Authorized Step
+ 
+-Await owner review of `P00-DOC-002` deliverables (`P00-DOC-002.patch`, `P00-DOC-002-MANIFEST.md`, `P00-DOC-002-REPORT.md`). Do NOT start `P00-008` or `P01` automatically.
++Await owner review/external sync of `P00-008R2` deliverables (`P00-008R2.patch`, `P00-008R2-CLOSURE-REPORT.md`, `P00-008R2-MANIFEST.md`, `P00-008R2-EVIDENCE.md`). **`P01-001 — Repository & 4-Layer Module Foundation (Template Cleanup)`** is **`READY / UNLOCKED`**, but MUST NOT begin until explicitly authorized by the project owner.
+diff --git a/PROJECT_STATE/PRODUCT_BLUEPRINT.md b/PROJECT_STATE/PRODUCT_BLUEPRINT.md
+index b733700..7c5d659 100644
+--- a/PROJECT_STATE/PRODUCT_BLUEPRINT.md
++++ b/PROJECT_STATE/PRODUCT_BLUEPRINT.md
+@@ -2,9 +2,9 @@
+ 
+ **Document ID:** P00-PRODUCT  
+ **Phase:** P00 — Foundation  
+-**Task:** P00-DOC-002 (Reconciled from P00-DOC-001)  
+-**Status:** APPROVED BASELINE (Pending P00-008 Audit)  
+-**Last Updated:** 2026-12-13  
++**Task:** P00-008R2 (Governance Closure & State Reconciliation)  
++**Status:** APPROVED BASELINE (`P00-008` `COMPLETE & APPROVED`)  
++**Last Updated:** 2026-12-14  
+ 
+ ---
+ 
+diff --git a/PROJECT_STATE/PROJECT_CHARTER.md b/PROJECT_STATE/PROJECT_CHARTER.md
+index 5651665..f80805a 100644
+--- a/PROJECT_STATE/PROJECT_CHARTER.md
++++ b/PROJECT_STATE/PROJECT_CHARTER.md
+@@ -2,9 +2,9 @@
+ 
+ **Document ID:** P00-CHARTER  
+ **Phase:** P00 — Foundation  
+-**Task:** P00-DOC-002 (Reconciled from P00-DOC-001)  
+-**Status:** APPROVED BASELINE (Pending P00-008 Audit)  
+-**Last Updated:** 2026-12-13  
++**Task:** P00-008R2 (Governance Closure & State Reconciliation)  
++**Status:** APPROVED BASELINE (`P00-008` `COMPLETE & APPROVED`)  
++**Last Updated:** 2026-12-14  
+ 
+ ---
+ 
+@@ -55,15 +55,16 @@ The project is governed by strict architectural separation between Financial Tru
+ 
+ ## 4. Current Workspace & Repository Baseline
+ 
+-Verification under `GOV-REPO-002` and `P00-DOC-002` established:
+-- **Canonical Repository:** `https://github.com/hungnh06tlu-svg/FinPilot`, branch `main`, verified readable via public HTTPS (`HEAD` at `1f47da5ae437115b35c22d79b2bf19d4c67cfcbd`, 57/57 blobs matched AI Studio workspace before `P00-DOC-002` edits).
++Verification under `GOV-REPO-002`, `P00-DOC-002`, `P00-008`, and `P00-008R1` established:
++- **Canonical Repository:** `https://github.com/hungnh06tlu-svg/FinPilot`, branch `main`, verified readable via public HTTPS (`P00-DOC-002` synced at `8381cfe0469ca6e8743e425e49ed04d58a77e293`; `P00-008` at `82bc3edd108748f37904d9e4ba318fdcdfd67b44`; `P00-008R1` at `1aa21f947cb1d41f3837d562579c5725cc3855d5` with `65/65` blobs matching AI Studio workspace prior to `P00-008R2`).
+ - **Development & Output Platform:** Developed in **Google AI Studio**; output target is an **Android application** using **Kotlin + Jetpack Compose** (`ADR-018`).
+-- **Workspace Git State:** The AI Studio container has no `.git` directory, no `origin` remote, and no push credentials; therefore direct `git push` from AI Studio is not possible and documentation updates are exported via patch/manifest for canonical sync.
+-- **Template Cleanup Deferred to `P01`:** The starter Android template still contains default placeholders (`My Application`, `com.example`, empty `metadata.json`) and pre-bundled Firebase/AI/`.env.example` artifacts; modification of app code, Gradle files, dependencies, and configuration remains prohibited during `P00`.
++- **Workspace Git State (`FIND-002`):** The AI Studio container has no `.git` directory, no `origin` remote, and no push credentials; therefore direct `git push` from AI Studio is not possible and all governance/code updates are exported via verified unified patch + SHA-256 manifest for canonical sync.
++- **Template Cleanup Scoped to `P01-001` (`FIND-003`):** The starter Android template still contains default placeholders (`My Application`, `com.example`, empty `metadata.json`) and pre-bundled Firebase/AI/`.env.example` artifacts (`CONF-001`–`CONF-004`); modification of app code, Gradle files, dependencies, and configuration remained zero during `P00` and is transferred to `P01-001`.
+ 
+ ---
+ 
+ ## 5. Governance & Approval Gate
+ 
+-- No Phase `P01` implementation may begin until `P00-008 — FOUNDATION AUDIT & APPROVAL` is executed and passed with verifiable evidence.
+-- All future tasks must follow `AI_GOVERNANCE.md`.
++- `P00-008 — FOUNDATION AUDIT & APPROVAL` passed all 13 domains (`13/13 PASS`, `3/3 VERIFIED` in `P00-008R1`) and is closed as **`COMPLETE & APPROVED`** via `P00-008R2` (`2026-12-14`).
++- **`P01-001` is `READY / UNLOCKED`** (awaiting explicit owner authorization to begin execution).
++- All future tasks must follow `AI_GOVERNANCE.md` and `FIND-002` patch/manifest sync verification.
+diff --git a/PROJECT_STATE/TASK_REGISTRY.md b/PROJECT_STATE/TASK_REGISTRY.md
+index abbeed2..cb4442f 100644
+--- a/PROJECT_STATE/TASK_REGISTRY.md
++++ b/PROJECT_STATE/TASK_REGISTRY.md
+@@ -2,13 +2,15 @@
+ 
+ **Document ID:** P00-TASKS  
+ **Phase:** P00 — Foundation  
+-**Task:** P00-DOC-002 (Reconciled from P00-DOC-001)  
+-**Last Updated:** 2026-12-13  
++**Task:** P00-008R2 (Governance Closure & State Reconciliation)  
++**Last Updated:** 2026-12-14  
+ 
+ ---
+ 
+ ## Status Legend
+ - `COMPLETE` — Delivered and verified with recorded evidence.
++- `COMPLETE & APPROVED` — Delivered, verified, and formally approved by the project owner.
++- `READY / UNLOCKED` — Prerequisite gate passed and authorized; awaiting execution start.
+ - `IN PROGRESS` — Currently active.
+ - `NOT STARTED` — Planned/prepared, awaiting execution or prerequisite gate.
+ - `BLOCKED` — Halted pending dependency or resolution.
+@@ -16,14 +18,16 @@
+ 
+ ---
+ 
+-## P00 — Foundation
++## P00 — Foundation *(Phase `COMPLETE`)*
+ 
+ | Task ID | Title | Workstream | Dependencies | Status | Evidence Ref |
+ | :--- | :--- | :--- | :--- | :--- | :--- |
+ | `P00-DOC-001` | Foundation Documentation Consolidation | Governance | Workspace inspection | `COMPLETE` | `EVID-P00-DOC-001` |
+ | `GOV-REPO-002` | Canonical Repository Reconciliation (Read-Only Audit) | Governance | `P00-DOC-001` | `COMPLETE` | `EVID-GOV-REPO-002` |
+-| `P00-DOC-002` | Canonical Identity & Platform Reconciliation | Governance | `GOV-REPO-002` | `COMPLETE` *(on delivery)* | `EVID-P00-DOC-002` |
+-| `P00-008` | Foundation Audit & Approval | Governance | `P00-DOC-002` + GitHub sync | `NOT STARTED` | Pending execution |
++| `P00-DOC-002` | Canonical Identity & Platform Reconciliation | Governance | `GOV-REPO-002` | `COMPLETE` | `EVID-P00-DOC-002` |
++| `P00-008` | Foundation Audit & Approval | Governance | `P00-DOC-002` + GitHub sync | `COMPLETE & APPROVED` | `EVID-P00-008` |
++| `P00-008R1` | GitHub Audit Artifact Reconciliation | Governance | `P00-008` GitHub sync | `COMPLETE` (`3/3 VERIFIED`) | `EVID-P00-008R1` |
++| `P00-008R2` | Governance Closure & State Reconciliation | Governance | Owner approval + `P00-008R1` | `COMPLETE` *(on delivery)* | `EVID-P00-008R2` |
+ 
+ ---
+ 
+@@ -31,7 +35,7 @@
+ 
+ | Task ID | Title | Workstream | Dependencies | Status |
+ | :--- | :--- | :--- | :--- | :--- |
+-| `P01-001` | Repository & 4-Layer Module Foundation (Template Cleanup) | Core + Config | `P00-008` | `NOT STARTED` |
++| `P01-001` | Repository & 4-Layer Module Foundation (Template Cleanup) | Core + Config | `P00-008` (`COMPLETE & APPROVED`) | `READY / UNLOCKED` *(NOT STARTED)* |
+ | `P01-002` | Domain & Application Contracts (UI Contract & DTOs) | Core | `P01-001` | `NOT STARTED` |
+ | `P01-003` | Repository Interfaces & Space Isolation Guard | Core | `P01-002` | `NOT STARTED` |
+ | `P01-004` | Google Identity Services & Separate Drive OAuth | Infra | `P01-003` | `NOT STARTED` |

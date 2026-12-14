@@ -2,9 +2,9 @@
 
 **Document ID:** P00-CHARTER  
 **Phase:** P00 — Foundation  
-**Task:** P00-DOC-002 (Reconciled from P00-DOC-001)  
-**Status:** APPROVED BASELINE (Pending P00-008 Audit)  
-**Last Updated:** 2026-12-13  
+**Task:** P00-008R2 (Governance Closure & State Reconciliation)  
+**Status:** APPROVED BASELINE (`P00-008` `COMPLETE & APPROVED`)  
+**Last Updated:** 2026-12-14  
 
 ---
 
@@ -55,15 +55,16 @@ The project is governed by strict architectural separation between Financial Tru
 
 ## 4. Current Workspace & Repository Baseline
 
-Verification under `GOV-REPO-002` and `P00-DOC-002` established:
-- **Canonical Repository:** `https://github.com/hungnh06tlu-svg/FinPilot`, branch `main`, verified readable via public HTTPS (`HEAD` at `1f47da5ae437115b35c22d79b2bf19d4c67cfcbd`, 57/57 blobs matched AI Studio workspace before `P00-DOC-002` edits).
+Verification under `GOV-REPO-002`, `P00-DOC-002`, `P00-008`, and `P00-008R1` established:
+- **Canonical Repository:** `https://github.com/hungnh06tlu-svg/FinPilot`, branch `main`, verified readable via public HTTPS (`P00-DOC-002` synced at `8381cfe0469ca6e8743e425e49ed04d58a77e293`; `P00-008` at `82bc3edd108748f37904d9e4ba318fdcdfd67b44`; `P00-008R1` at `1aa21f947cb1d41f3837d562579c5725cc3855d5` with `65/65` blobs matching AI Studio workspace prior to `P00-008R2`).
 - **Development & Output Platform:** Developed in **Google AI Studio**; output target is an **Android application** using **Kotlin + Jetpack Compose** (`ADR-018`).
-- **Workspace Git State:** The AI Studio container has no `.git` directory, no `origin` remote, and no push credentials; therefore direct `git push` from AI Studio is not possible and documentation updates are exported via patch/manifest for canonical sync.
-- **Template Cleanup Deferred to `P01`:** The starter Android template still contains default placeholders (`My Application`, `com.example`, empty `metadata.json`) and pre-bundled Firebase/AI/`.env.example` artifacts; modification of app code, Gradle files, dependencies, and configuration remains prohibited during `P00`.
+- **Workspace Git State (`FIND-002`):** The AI Studio container has no `.git` directory, no `origin` remote, and no push credentials; therefore direct `git push` from AI Studio is not possible and all governance/code updates are exported via verified unified patch + SHA-256 manifest for canonical sync.
+- **Template Cleanup Scoped to `P01-001` (`FIND-003`):** The starter Android template still contains default placeholders (`My Application`, `com.example`, empty `metadata.json`) and pre-bundled Firebase/AI/`.env.example` artifacts (`CONF-001`–`CONF-004`); modification of app code, Gradle files, dependencies, and configuration remained zero during `P00` and is transferred to `P01-001`.
 
 ---
 
 ## 5. Governance & Approval Gate
 
-- No Phase `P01` implementation may begin until `P00-008 — FOUNDATION AUDIT & APPROVAL` is executed and passed with verifiable evidence.
-- All future tasks must follow `AI_GOVERNANCE.md`.
+- `P00-008 — FOUNDATION AUDIT & APPROVAL` passed all 13 domains (`13/13 PASS`, `3/3 VERIFIED` in `P00-008R1`) and is closed as **`COMPLETE & APPROVED`** via `P00-008R2` (`2026-12-14`).
+- **`P01-001` is `READY / UNLOCKED`** (awaiting explicit owner authorization to begin execution).
+- All future tasks must follow `AI_GOVERNANCE.md` and `FIND-002` patch/manifest sync verification.

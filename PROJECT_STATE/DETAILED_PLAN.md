@@ -2,9 +2,9 @@
 
 **Document ID:** P00-PLAN  
 **Phase:** P00 — Foundation  
-**Task:** P00-DOC-002 (Reconciled from P00-DOC-001)  
-**Status:** APPROVED BASELINE (Pending P00-008 Audit)  
-**Last Updated:** 2026-12-13  
+**Task:** P00-008R2 (Governance Closure & State Reconciliation)  
+**Status:** APPROVED BASELINE (`P00-008` `COMPLETE & APPROVED`)  
+**Last Updated:** 2026-12-14  
 
 ---
 
@@ -17,20 +17,22 @@ Every phase separates tasks into:
 
 ---
 
-## Phase P00 — Foundation
+## Phase P00 — Foundation *(`COMPLETE`)*
 - **P00-DOC-001 (Governance):** Foundation Documentation Consolidation — initial creation of the 17 `/PROJECT_STATE/` governance documents.
 - **GOV-REPO-002 (Governance):** Canonical Repository Reconciliation — read-only audit against `https://github.com/hungnh06tlu-svg/FinPilot` (`main`).
-- **P00-DOC-002 (Governance):** Canonical Identity & Platform Reconciliation — standardize `FinPilot`, `finpilot.*.v1`, Android Kotlin + Jetpack Compose (`ADR-018`), Android non-authoritative cache, and `GitHub/main` evidence. *(Active delivery)*
-- **P00-008 (Governance):** Foundation Audit & Approval — independent audit across all 13 governance domains before unlocking `P01`. *(NOT STARTED)*
+- **P00-DOC-002 (Governance):** Canonical Identity & Platform Reconciliation — standardized `FinPilot`, `finpilot.*.v1`, Android Kotlin + Jetpack Compose (`ADR-018`), Android non-authoritative cache, and synced to `GitHub/main` (`8381cfe0469ca6e8743e425e49ed04d58a77e293`).
+- **P00-008 (Governance):** Foundation Audit & Approval — independent audit across all 13 governance domains (`13/13 PASS`, `GO`; synced at `82bc3edd108748f37904d9e4ba318fdcdfd67b44`).
+- **P00-008R1 (Governance):** GitHub Audit Artifact Reconciliation — `3/3 VERIFIED` on `GitHub/main` (`1aa21f947cb1d41f3837d562579c5725cc3855d5`).
+- **P00-008R2 (Governance):** Governance Closure & State Reconciliation — owner-approved closure of `P00-008` (`COMPLETE & APPROVED`) and unlock of `P01-001`.
 
 ---
 
 ## Phase P01 — Project and Storage Foundation *(Core + Infra Workstream Only)*
-Prerequisite: `P00-008` COMPLETE.
+Prerequisite: `P00-008` `COMPLETE & APPROVED` *(Satisfied via `P00-008R2`)*.
 
-1. **P01-001 — Repository & Module Foundation (Core + Config):**
-   - Reconcile Android Gradle project (`FinPilot` naming, unique `applicationId`, and owner-approved cleanup of excluded Firebase/AI dependencies and `.env.example` `GEMINI_API_KEY` noise).
-   - Establish strict 4-layer package/module structure (`domain`, `application`, `infrastructure`, `presentation`) enforcing dependency rules (`ADR-013`–`ADR-018`).
+1. **P01-001 — Repository & Module Foundation (Core + Config) [`READY / UNLOCKED`, NOT STARTED]:**
+   - Reconcile Android Gradle project (`FinPilot` naming, unique `applicationId`, and owner-approved cleanup of excluded Firebase/AI dependencies and `.env.example` `GEMINI_API_KEY` noise; `FIND-003` / `CONF-001`–`CONF-004`).
+   - Establish strict 4-layer package/module structure (`domain`, `application`, `infrastructure`, `presentation`) enforcing dependency rules (`ADR-013`–`ADR-018`) and patch/manifest export workflow (`FIND-002`).
 2. **P01-002 — Domain & Application Contracts (Core):**
    - Define initial Domain base types (`SpaceId`, `AccountId`, `CategoryId`, `TransactionId`, `CurrencyCode` default `VND`), Application API / UI Contract interfaces, Input/Output DTOs, and Result/Error sealed models.
 3. **P01-003 — Repository Interfaces & Space Isolation Guard (Core):**

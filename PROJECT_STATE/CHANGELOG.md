@@ -2,7 +2,29 @@
 
 **Document ID:** P00-CHANGELOG  
 **Phase:** P00 — Foundation  
-**Last Updated:** 2026-12-13  
+**Last Updated:** 2026-12-14  
+
+---
+
+## [2026-12-14] — P00-008R2: Governance Closure & State Reconciliation
+
+### Changed & Added
+- Recorded formal project-owner approval of `P00-008` (backed by `P00-008` audit deliverables, `P00-008R1` `3/3 VERIFIED`, and `GitHub/main` commits `8381cfe`, `82bc3ed`, `1aa21f9`).
+- Marked `P00-008` as `COMPLETE & APPROVED` and Phase `P00` as `COMPLETE` across `MASTER_STATE.md`, `TASK_REGISTRY.md`, `MASTER_ROADMAP.md`, `DETAILED_PLAN.md`, `EVIDENCE_INDEX.md`, and `CHANGELOG.md`.
+- Resolved `FIND-001` across `MASTER_STATE.md`, `CURRENT_TASK.md`, `ARCHITECTURE_DECISION_LOG.md` (`ADR-018`), and `EVIDENCE_INDEX.md`, removing outdated pending-sync text for `P00-DOC-002`.
+- Recorded `FIND-002` (container lacks `.git`/remote/push credentials; future tasks must generate verified patch + manifest + GitHub sync verification) and `FIND-003` (`CONF-001`–`CONF-004` Android template conflicts formally scoped into `P01-001`).
+- Transitioned `CURRENT_TASK.md` to `P01-001 — Repository & 4-Layer Module Foundation (Template Cleanup)` with status `READY / UNLOCKED` *(NOT STARTED)*.
+- Generated `/PROJECT_STATE/P00-008R2.patch`, `/PROJECT_STATE/P00-008R2-CLOSURE-REPORT.md`, `/PROJECT_STATE/P00-008R2-MANIFEST.md`, and `/PROJECT_STATE/P00-008R2-EVIDENCE.md`.
+
+### Unchanged
+- Zero edits to Android source code, Compose UI, Gradle configs, dependencies, `.env.example`, `metadata.json`, keystores, Financial Rules, or Space Isolation invariants.
+- `P01-001` implementation has NOT started.
+
+---
+
+## [2026-12-14] — P00-008 & P00-008R1: Foundation Audit & GitHub Artifact Verification
+- Executed 13-domain foundation audit (`P00-008`: `13/13 PASS`, `0` CRITICAL/HIGH findings, `GO` recommendation; synced to `GitHub/main` at `82bc3edd108748f37904d9e4ba318fdcdfd67b44`).
+- Executed independent GitHub REST API reconciliation (`P00-008R1`: `3/3 VERIFIED` for `P00-008-AUDIT-REPORT.md`, `P00-008-AUDIT-MANIFEST.md`, `P00-008-EVIDENCE.md`; synced to `GitHub/main` at `1aa21f947cb1d41f3837d562579c5725cc3855d5`).
 
 ---
 
