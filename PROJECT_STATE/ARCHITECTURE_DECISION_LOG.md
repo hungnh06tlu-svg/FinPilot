@@ -1,0 +1,159 @@
+# ARCHITECTURE DECISION LOG — FINAPP
+
+**Document ID:** P00-ADR-LOG  
+**Phase:** P00 — Foundation  
+**Task:** P00-DOC-001  
+**Last Updated:** 2026-12-13  
+
+> **Verification Note:** All decisions below are consolidated into `/PROJECT_STATE/ARCHITECTURE_DECISION_LOG.md` during `P00-DOC-001` in the local workspace. Because no `.git` repository or `GitHub/main` remote is accessible in this workspace, **none of these ADRs are claimed as committed to GitHub**.
+
+---
+
+## Summary Index
+
+| ID | Title | Status |
+| :--- | :--- | :--- |
+| ADR-001 | Single-Owner Multi-Space Ledger Model | Accepted (Baseline — Local) |
+| ADR-002 | Safe Integer Money Arithmetic & Default VND | Accepted (Baseline — Local) |
+| ADR-003 | Immutable Financial History (Void/Reversal) | Accepted (Baseline — Local) |
+| ADR-004 | Google Identity Services Auth & Separate Drive Scope | Accepted (Baseline — Local) |
+| ADR-005 | Google Drive AppDataFolder as Primary Storage | Accepted (Baseline — Local) |
+| ADR-006 | Strict Exclusion of Firebase, Cloud SQL & Backend Servers | Accepted (Baseline — Local) |
+| ADR-007 | Manifest + Per-Space File Partitioning & Schema Versioning | Accepted (Baseline — Local) |
+| ADR-008 | Serialized Writes, Optimistic Conflict Detection & Idempotency | Accepted (Baseline — Local) |
+| ADR-009 | Optional Non-Authoritative Local Cache Only | Accepted (Baseline — Local) |
+| ADR-010 | Independent Export/Import Outside AppDataFolder | Accepted (Baseline — Local) |
+| ADR-011 | Same-Space Transfer Neutrality | Accepted (Baseline — Local) |
+| ADR-012 | MVP Exclusion of AI Advisory, FX, Bank Sync & Multi-User | Accepted (Baseline — Local) |
+| **ADR-013** | **Presentation Layer is independent of Domain Core** | **Accepted (Mandatory — Local)** |
+| **ADR-014** | **UI communicates through Application API / UI Contract** | **Accepted (Mandatory — Local)** |
+| **ADR-015** | **UI cannot directly access Google Drive API** | **Accepted (Mandatory — Local)** |
+| **ADR-016** | **UI can be replaced without changing Financial Rules or Data Schema** | **Accepted (Mandatory — Local)** |
+| **ADR-017** | **Domain cannot depend on UI frameworks or storage providers** | **Accepted (Mandatory — Local)** |
+
+---
+
+## Foundational Product, Storage & Financial Decisions (ADR-001 to ADR-012)
+
+### ADR-001: Single-Owner Multi-Space Ledger Model
+- **Context:** Users need to separate personal, family, business, and special-purpose finances without maintaining separate accounts or risking cross-contamination.
+- **Decision:** Model four Space types (`PERSONAL`, `FAMILY`, `BUSINESS`, `OTHER`) owned by a single Google account, where every financial record belongs to exactly one `spaceId`.
+- **Rationale:** Guarantees clean reporting, isolated balances, and zero multi-tenant permission complexity in MVP.
+- **Consequences:** All queries, transfers, categories, and reports must enforce `spaceId` scoping.
+- **Status:** Accepted (Baseline — Local; not verified on GitHub/main).
+
+### ADR-002: Safe Integer Money Arithmetic & Default VND
+- **Context:** Floating-point arithmetic (`Double`/`Float`) introduces binary rounding drift in financial sums and balances.
+- **Decision:** Represent all monetary values as safe 64-bit integers (`Long`), default currency `VND`, with one currency per Space in MVP.
+- **Rationale:** Eliminates floating-point precision errors and matches `VND` integer denomination naturally.
+- **Consequences:** Domain `Money` type must reject floating-point arithmetic; overflow checks are required on sums.
+- **Status:** Accepted (Baseline — Local; not verified on GitHub/main).
+
+### ADR-003: Immutable Financial History (Void/Reversal)
+- **Context:** Physical deletion of confirmed transactions breaks auditability and can desynchronize historical cash-flow reports.
+- **Decision:** Use transaction statuses `DRAFT`, `CONFIRMED`, and `VOIDED`; only `CONFIRMED` transactions affect balances, and confirmed records are voided/reversed rather than physically deleted.
+- **Rationale:** Preserves an auditable ledger trail while keeping balance calculation deterministic.
+- **Consequences:** UI must expose void/reversal workflows for confirmed records instead of destructive delete.
+- **Status:** Accepted (Baseline — Local; not verified on GitHub/main).
+
+### ADR-004: Google Identity Services Auth & Separate Drive Scope
+- **Context:** The app requires user sign-in and Drive access without Firebase Authentication or a backend token server.
+- **Decision:** Use Google Identity Services with separate Sign-In and Drive authorization (`https://www.googleapis.com/auth/drive.appdata`), and verify account equality before any Drive I/O.
+- **Rationale:** Follows least-privilege progressive authorization and prevents reading/writing to the wrong Google account's AppDataFolder.
+- **Consequences:** Infrastructure must implement an explicit account-matching guard and re-authorization flow on mismatch.
+- **Status:** Accepted (Baseline — Local; not verified on GitHub/main).
+
+### ADR-005: Google Drive AppDataFolder as Primary Storage
+- **Context:** MVP requires cloud persistence owned by the user at zero backend infrastructure cost.
+- **Decision:** Store primary financial data in the user's Google Drive `AppDataFolder` via Google Drive API.
+- **Rationale:** Zero server cost, user-owned storage quota, hidden from casual clutter in My Drive.
+- **Consequences:** Drive is file storage (not SQL); serialized writes, conflict detection, and external export are mandatory.
+- **Status:** Accepted (Baseline — Local; not verified on GitHub/main).
+
+### ADR-006: Strict Exclusion of Firebase, Cloud SQL & Backend Servers
+- **Context:** Starter templates in AI Studio often include Firebase/Firestore/AI Logic defaults.
+- **Decision:** Strictly exclude Cloud SQL, Firestore, Firebase Auth, Firebase RTDB, permanent backend servers, and unapproved paid infrastructure from MVP.
+- **Rationale:** Enforces zero-backend cost governance and single-source-of-truth in Google Drive `AppDataFolder`.
+- **Consequences:** Existing Firebase dependencies in the template `app/build.gradle.kts` must be removed/disabled in `P01`.
+- **Status:** Accepted (Baseline — Local; not verified on GitHub/main).
+
+### ADR-007: Manifest + Per-Space File Partitioning & Schema Versioning
+- **Context:** Storing all Spaces in one monolithic JSON file increases write contention, payload size, and corruption blast radius.
+- **Decision:** Use one `manifest.json` index plus one primary data file per Space (`space_<spaceId>.json`) and dedicated backup files, all carrying explicit `schemaVersion`.
+- **Rationale:** Limits routine reads/writes to the active Space and enables safe forward schema migrations.
+- **Consequences:** Multi-file updates (e.g., Space creation updating manifest + Space file) cannot be atomic on Drive and require reconciliation logic.
+- **Status:** Accepted (Baseline — Local; not verified on GitHub/main).
+
+### ADR-008: Serialized Writes, Optimistic Conflict Detection & Idempotency
+- **Context:** Google Drive does not provide SQL transactions, strong compare-and-swap across files, or atomic multi-file commits.
+- **Decision:** Serialize all Drive writes through a sequential per-Space/manifest write queue, attach revision/ETag/modifiedTime checks for conflict detection, and use idempotent operation IDs for safe retries.
+- **Rationale:** Prevents race conditions, lost updates, and duplicate transaction creation on retry.
+- **Consequences:** Concurrent edits from multiple devices require explicit user-visible conflict detection and recovery.
+- **Status:** Accepted (Baseline — Local; not verified on GitHub/main).
+
+### ADR-009: Optional Non-Authoritative Local Cache Only
+- **Context:** Offline responsiveness and faster startup may benefit from local caching (referred to as IndexedDB in web contexts or local DB/file cache on Android).
+- **Decision:** Allow an optional local cache strictly inside Infrastructure as a non-authoritative read/staging cache; Google Drive `AppDataFolder` remains the primary source of truth.
+- **Rationale:** Prevents split-brain truth and ensures UI/Domain never treat local cache as canonical over verified Space files.
+- **Consequences:** Cache can be cleared and rebuilt from Drive at any time.
+- **Status:** Accepted (Baseline — Local; not verified on GitHub/main).
+
+### ADR-010: Independent Export/Import Outside AppDataFolder
+- **Context:** Google Drive `AppDataFolder` is hidden and can be permanently wiped by the user disconnecting the app or clearing hidden app data in Drive settings.
+- **Decision:** Provide user-initiated export and import of Space bundles outside `AppDataFolder` (local device/user-selected location).
+- **Rationale:** Protects users against irreversible `AppDataFolder` deletion and guarantees data portability.
+- **Consequences:** Export format must be self-describing (`schemaVersion`, checksums) and validated against Domain rules on import.
+- **Status:** Accepted (Baseline — Local; not verified on GitHub/main).
+
+### ADR-011: Same-Space Transfer Neutrality
+- **Context:** Moving money between accounts in the same Space must not inflate income or expense reports.
+- **Decision:** Restrict `TRANSFER` strictly to two accounts within the same Space and exclude transfers from income and expense totals.
+- **Rationale:** Preserves true cash flow and net-worth consistency within each Space.
+- **Consequences:** Balance formula explicitly adds `+ Transfer In - Transfer Out` per account while keeping Space-level net cash flow equal to `Confirmed Income - Confirmed Expense`.
+- **Status:** Accepted (Baseline — Local; not verified on GitHub/main).
+
+### ADR-012: MVP Exclusion of AI Advisory, FX, Bank Sync & Multi-User
+- **Context:** Scope creep into AI advisory, FX, bank APIs, or multi-user sharing compromises MVP delivery, cost governance, and Drive file model simplicity.
+- **Decision:** Exclude all five capabilities from MVP; reject any AI/Gemini additions during P01–P07 MVP.
+- **Rationale:** Keeps MVP focused, deterministic, auditable, and zero-cost.
+- **Consequences:** Template `.env.example` / Firebase AI references are out-of-scope artifacts to be cleaned up in `P01`.
+- **Status:** Accepted (Baseline — Local; not verified on GitHub/main).
+
+---
+
+## Mandatory UI Independence Decisions (ADR-013 to ADR-017)
+
+### ADR-013: Presentation Layer is independent of Domain Core
+- **Context:** UI frameworks, layouts, and state containers evolve frequently (e.g., Compose redesigns, navigation refactors, multi-platform UI shells). Tightly coupling UI components to Domain entities (`Money`, `Transaction`, `Account` internals) causes UI changes to ripple into financial logic and risks accidental rule bypasses.
+- **Decision:** The Presentation Layer MUST remain completely independent of Domain Core implementation types and internals; Presentation has no compile-time or runtime dependency on Domain Core business logic.
+- **Rationale:** Isolates financial truth from visual presentation, allows parallel UI and Core development (`P02`/`P03` vs `P04`/`P05`), and ensures UI refactors cannot break financial invariants.
+- **Consequences:** Presentation only consumes immutable presentation/output DTOs and submits input commands defined at the Application boundary; additional DTO mapping code is required in Application.
+- **Status:** Accepted (Mandatory — Local; not verified on GitHub/main).
+
+### ADR-014: UI communicates through Application API / UI Contract
+- **Context:** Without a single explicit boundary, screens and ViewModels tend to query repositories directly, mix validation rules into forms, or assemble ad-hoc Domain calls.
+- **Decision:** All interactions between Presentation and the rest of the system MUST pass exclusively through a stable **Application API / UI Contract** (Use Cases, Application Services, Input DTOs, Output DTOs, and structured Result/Error contracts).
+- **Rationale:** Establishes a single, versionable, testable contract for Space switching, transaction lifecycle (`DRAFT`/`CONFIRMED`/`VOIDED`), reporting, and backup/restore orchestration.
+- **Consequences:** Every user action maps to an Application Use Case; UI forms perform only ergonomic input formatting while Application/Domain enforce authoritative validation.
+- **Status:** Accepted (Mandatory — Local; not verified on GitHub/main).
+
+### ADR-015: UI cannot directly access Google Drive API
+- **Context:** Direct Drive API calls from UI screens or ViewModels bypass serialized write queues, conflict detection, account-match checks, and Space isolation guards, leading to race conditions and corrupted `AppDataFolder` files.
+- **Decision:** Presentation/UI code is strictly forbidden from importing, invoking, or holding references to Google Drive API clients, Drive file IDs, or `AppDataFolder` transport details.
+- **Rationale:** Centralizes Drive OAuth verification, write serialization, retry/idempotency, and error handling inside Infrastructure orchestrated by Application.
+- **Consequences:** UI interacts with sync/backup status solely via Application status DTOs and triggers sync/backup/export actions via Application Use Cases; Drive auth prompts are coordinated through an Infrastructure/Application auth port.
+- **Status:** Accepted (Mandatory — Local; not verified on GitHub/main).
+
+### ADR-016: UI can be replaced without changing Financial Rules or Data Schema
+- **Context:** Product evolution often requires overhauling visual design, screen flows, or even replacing the UI toolkit entirely. If UI assumptions leak into JSON schemas or balance logic, a UI rewrite forces dangerous data migrations.
+- **Decision:** FINAPP's persisted JSON schema (`manifest.json`, `space_<id>.json`, backup files) and Financial Rules MUST contain zero UI-specific concepts (no widget state, route names, color tokens, or display strings), guaranteeing the entire Presentation layer can be replaced without altering Financial Rules or the Data Schema.
+- **Rationale:** Protects long-term user financial records in Google Drive `AppDataFolder` from UI churn and preserves backward compatibility across UI generations.
+- **Consequences:** Formatting (currency display strings, localized labels, chart series geometry) happens in Presentation/UI mappers from clean numeric/enum DTOs, never persisted in Drive files or Domain Core.
+- **Status:** Accepted (Mandatory — Local; not verified on GitHub/main).
+
+### ADR-017: Domain cannot depend on UI frameworks or storage providers
+- **Context:** If Domain entities or balance calculators import Android UI/Compose classes, Google Play Services, Drive REST models, Room annotations, or IndexedDB APIs, Domain Core becomes untestable in isolation and locked to a single vendor/framework.
+- **Decision:** Domain Core MUST be pure language code with zero dependencies on UI frameworks, Android/browser runtime APIs, Google Identity/Drive SDKs, or any persistence/cache provider.
+- **Rationale:** Guarantees portable, deterministic, millisecond-fast unit testing of all financial invariants (`P02`, `P03`) and strict adherence to Clean Architecture dependency inversion.
+- **Consequences:** Domain Core defines pure models and pure functions/services (plus abstract port interfaces if needed); all serialization annotations, Drive DTOs, and platform hooks live strictly in Infrastructure.
+- **Status:** Accepted (Mandatory — Local; not verified on GitHub/main).

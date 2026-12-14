@@ -1,0 +1,103 @@
+# TASK REGISTRY — FINAPP
+
+**Document ID:** P00-TASKS  
+**Phase:** P00 — Foundation  
+**Task:** P00-DOC-001  
+**Last Updated:** 2026-12-13  
+
+---
+
+## Status Legend
+- `COMPLETE` — Delivered and verified with recorded evidence.
+- `IN PROGRESS` — Currently active.
+- `NOT STARTED` — Planned/prepared, awaiting execution or prerequisite gate.
+- `BLOCKED` — Halted pending dependency or resolution.
+- `PARTIAL` — Partially completed with remaining gaps.
+
+---
+
+## P00 — Foundation
+
+| Task ID | Title | Workstream | Dependencies | Status | Evidence Ref |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `P00-DOC-001` | Foundation Documentation Consolidation | Governance | Workspace inspection | `COMPLETE` *(on delivery)* | `EVID-P00-DOC-001` |
+| `P00-008` | Foundation Audit & Approval | Governance | `P00-DOC-001` | `NOT STARTED` | Pending execution |
+
+---
+
+## P01 — Project and Storage Foundation *(Core + Infra)*
+
+| Task ID | Title | Workstream | Dependencies | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| `P01-001` | Repository & 4-Layer Module Foundation (Template Cleanup) | Core + Config | `P00-008` | `NOT STARTED` |
+| `P01-002` | Domain & Application Contracts (UI Contract & DTOs) | Core | `P01-001` | `NOT STARTED` |
+| `P01-003` | Repository Interfaces & Space Isolation Guard | Core | `P01-002` | `NOT STARTED` |
+| `P01-004` | Google Identity Services & Separate Drive OAuth | Infra | `P01-003` | `NOT STARTED` |
+| `P01-005` | AppDataFolder Client, Manifest & Per-Space Files + Versioning | Infra | `P01-004` | `NOT STARTED` |
+| `P01-006` | Serialized Write Queue, Conflict Detection, Retry & Backup Design | Infra + App | `P01-005` | `NOT STARTED` |
+| `P01-007` | P01 Core & Storage Verification Suite | Core QA | `P01-006` | `NOT STARTED` |
+
+---
+
+## P02 — Financial Core *(Core — UI Independent)*
+
+| Task ID | Title | Workstream | Dependencies | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| `P02-001` | Safe Integer Money Model & VND Rules | Core (Domain) | `P01-007` | `NOT STARTED` |
+| `P02-002` | Space & Category Domain Rules | Core (Domain) | `P02-001` | `NOT STARTED` |
+| `P02-003` | Transaction Lifecycle (`DRAFT`/`CONFIRMED`/`VOIDED`) & Immutability | Core (Domain) | `P02-002` | `NOT STARTED` |
+| `P02-004` | Authoritative Balance & Cash Flow Calculation Engine | Core (Domain) | `P02-003` | `NOT STARTED` |
+| `P02-005` | Financial Core Application Use Cases & Unit Test Suite | Core (App + QA) | `P02-004` | `NOT STARTED` |
+
+---
+
+## P03 — Accounts and Transfers *(Core — UI Independent)*
+
+| Task ID | Title | Workstream | Dependencies | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| `P03-001` | Account Rules & Opening Balance Non-Income Invariant | Core (Domain + App) | `P02-005` | `NOT STARTED` |
+| `P03-002` | Same-Space Transfer Rules & Neutrality Invariant | Core (Domain + App) | `P03-001` | `NOT STARTED` |
+| `P03-003` | Space-Scoped Reporting & Transaction Filter Services | Core (Domain + App) | `P03-002` | `NOT STARTED` |
+| `P03-004` | P03 Core Verification Suite | Core QA | `P03-003` | `NOT STARTED` |
+
+---
+
+## P04 — UI Foundation and Transaction UX *(UI via Application API)*
+
+| Task ID | Title | Workstream | Dependencies | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| `P04-001` | Design System, Navigation & Auth/Drive Connection UX | UI | `P03-004` | `NOT STARTED` |
+| `P04-002` | Multi-Space Switcher & Space Management UX | UI | `P04-001` | `NOT STARTED` |
+| `P04-003` | Accounts & Categories UX | UI | `P04-002` | `NOT STARTED` |
+| `P04-004` | Transaction Entry, Same-Space Transfer & History Filter UX | UI | `P04-003` | `NOT STARTED` |
+
+---
+
+## P05 — Dashboard and Reports *(UI via Application API)*
+
+| Task ID | Title | Workstream | Dependencies | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| `P05-001` | Active Space Dashboard UI | UI | `P04-004` | `NOT STARTED` |
+| `P05-002` | Space-Scoped Reports & Charts UI | UI | `P05-001` | `NOT STARTED` |
+| `P05-003` | Presentation Decoupling & UI Verification Suite | UI QA | `P05-002` | `NOT STARTED` |
+
+---
+
+## P06 — Data Security, Backup and Recovery *(Core + Infra + UI)*
+
+| Task ID | Title | Workstream | Dependencies | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| `P06-001` | AppDataFolder Backup & Pre-Restore Snapshot Engine | Core + Infra | `P05-003` | `NOT STARTED` |
+| `P06-002` | Independent External Export & Import Pipeline | Core + Infra | `P06-001` | `NOT STARTED` |
+| `P06-003` | Backup, Export/Import & Sync Conflict Resolution UX | UI | `P06-002` | `NOT STARTED` |
+| `P06-004` | Resilience, Schema & Corruption Recovery Tests | Core + Infra QA | `P06-003` | `NOT STARTED` |
+
+---
+
+## P07 — Regression, Audit and Release *(QA & Governance)*
+
+| Task ID | Title | Workstream | Dependencies | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| `P07-001` | Full End-to-End Regression & Integration Suite | QA | `P06-004` | `NOT STARTED` |
+| `P07-002` | Final Architecture (`ADR-013`–`017`) & Play Policy Audit | Governance | `P07-001` | `NOT STARTED` |
+| `P07-003` | Release Readiness & Final Sign-Off | Governance | `P07-002` | `NOT STARTED` |
