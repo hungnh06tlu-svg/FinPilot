@@ -87,9 +87,22 @@
   - **Commit Message:** `docs(governance): add P00-008R3R1 final sync reconciliation`
   - **Verification:** Direct GitHub commit and tree inspection (`6` changed paths, all under `/PROJECT_STATE/`: `2` modified `MASTER_STATE.md`, `EVIDENCE_INDEX.md` + `4` added `P00-008R3R1*` artifacts; `77/77` blobs matched workspace 100%).
 
-### `EVID-P00-008R3R1-CLOSEOUT` — Final Closeout & AI Handoff Protocol (2026-12-14)
+### `EVID-P00-008R3R1-CLOSEOUT` — `P00-008R3R1 FINAL CLOSEOUT & AI HANDOFF PROTOCOL` (2026-12-14)
 - **Task:** `P00-008R3R1 FINAL CLOSEOUT & AI HANDOFF PROTOCOL` (Strict Governance / Documentation-Only / Minimal Correction)
 - **Authorized Scope:** Modified ONLY `PROJECT_STATE/MASTER_STATE.md`, `PROJECT_STATE/EVIDENCE_INDEX.md`, and `PROJECT_STATE/AI_GOVERNANCE.md` (adding Section 5 `Mandatory GitHub Synchronization & Handoff Workflow`); preserved all historical `P00-008R2*`, `P00-008R3*`, and `P00-008R3R1*` artifacts byte-for-byte; `P01-001` remains `READY / UNLOCKED — NOT STARTED`.
-- **Verified `GitHub/main` Baseline:** `530722c65f85e3c9f93c3b120d9d454a50732891` (`2026-12-14T15:48:07Z`, parent `95a30a5044855b45a8cb7b157e9723a860385a43`).
-- **Closeout Deliverables (inside `/PROJECT_STATE/`):** `P00-008R3R1-CLOSEOUT-REPORT.md`, `P00-008R3R1-CLOSEOUT-EVIDENCE.md`, `P00-008R3R1-CLOSEOUT-MANIFEST.md`, `P00-008R3R1-CLOSEOUT.patch`.
-- **GitHub Sync Status (`P00-008R3R1-CLOSEOUT`):** `COMPLETE — PATCH GENERATED, SYNC PENDING` beyond verified `GitHub/main` HEAD `530722c65f85e3c9f93c3b120d9d454a50732891`.
+- **Verified Pre-Closeout Baseline:** `530722c65f85e3c9f93c3b120d9d454a50732891` (`2026-12-14T15:48:07Z`, parent `95a30a5044855b45a8cb7b157e9723a860385a43`).
+- **Closeout Deliverables (inside `/PROJECT_STATE/` — preserved unaltered as valid pre-sync snapshots):**
+  - `P00-008R3R1-CLOSEOUT-REPORT.md` (SHA-256 `a2fa9b678eda7ae864d3bbb1d1a2402feb2df5af993a5c93f69f4067aecd79a5`)
+  - `P00-008R3R1-CLOSEOUT-EVIDENCE.md` (SHA-256 `ccc88d746c17642d15378eab697b84414b02500731e9f0fabbd9fe11811c24af`)
+  - `P00-008R3R1-CLOSEOUT-MANIFEST.md` (SHA-256 `e66ef735bd3c2e3fc2c62382f4cb4f633546cc8ef6ad253b9f95a97351170ab5`)
+  - `P00-008R3R1-CLOSEOUT.patch` (SHA-256 `d151eeb24aa42338d17fbeee7944c8415d64bf7d3793d4d82df02d003ecd657e`)
+- **GitHub Sync Status (`P00-008R3R1 FINAL CLOSEOUT & AI HANDOFF PROTOCOL`):** **`SYNCED & VERIFIED ON GITHUB/MAIN`**
+  - **Commit:** `d19c06b78e8e85e6737c8d9c1ee30c28d6539c2a` (`2026-12-14T16:09:25Z`)
+  - **Parent:** `530722c65f85e3c9f93c3b120d9d454a50732891`
+  - **Commit Message:** `docs(governance): add P00-008R3R1 closeout and AI handoff protocol`
+  - **Changed Paths (`7` total, all under `/PROJECT_STATE/`):** `3` modified (`PROJECT_STATE/MASTER_STATE.md`, `PROJECT_STATE/EVIDENCE_INDEX.md`, `PROJECT_STATE/AI_GOVERNANCE.md`) + `4` added (`PROJECT_STATE/P00-008R3R1-CLOSEOUT-REPORT.md`, `PROJECT_STATE/P00-008R3R1-CLOSEOUT-EVIDENCE.md`, `PROJECT_STATE/P00-008R3R1-CLOSEOUT-MANIFEST.md`, `PROJECT_STATE/P00-008R3R1-CLOSEOUT.patch`); `81/81` blobs matched workspace 100%.
+
+### `EVID-P00-008R3R1-FINAL-SYNC` — Final Closeout Sync Status Update (2026-12-14)
+- **Scope:** Minimal two-file update (`PROJECT_STATE/MASTER_STATE.md`, `PROJECT_STATE/EVIDENCE_INDEX.md`) recording `d19c06b78e8e85e6737c8d9c1ee30c28d6539c2a` verification; `P00` remains `COMPLETE`; `P01-001` remains `READY / UNLOCKED — NOT STARTED`.
+- **Artifacts Generated (inside `/PROJECT_STATE/`):** `P00-008R3R1-FINAL-SYNC.patch`, `P00-008R3R1-FINAL-SYNC-MANIFEST.md`, `P00-008R3R1-FINAL-SYNC-EVIDENCE.md`.
+- **Sync Status (`EVID-P00-008R3R1-FINAL-SYNC`):** `COMPLETE — PATCH GENERATED, SYNC PENDING` beyond verified `GitHub/main` HEAD `d19c06b78e8e85e6737c8d9c1ee30c28d6539c2a`.
