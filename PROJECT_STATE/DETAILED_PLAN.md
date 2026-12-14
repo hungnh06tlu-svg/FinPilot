@@ -23,12 +23,13 @@ Every phase separates tasks into:
 - **P00-DOC-002 (Governance):** Canonical Identity & Platform Reconciliation — standardized `FinPilot`, `finpilot.*.v1`, Android Kotlin + Jetpack Compose (`ADR-018`), Android non-authoritative cache, and synced to `GitHub/main` (`8381cfe0469ca6e8743e425e49ed04d58a77e293`).
 - **P00-008 (Governance):** Foundation Audit & Approval — independent audit across all 13 governance domains (`13/13 PASS`, `GO`; synced at `82bc3edd108748f37904d9e4ba318fdcdfd67b44`).
 - **P00-008R1 (Governance):** GitHub Audit Artifact Reconciliation — `3/3 VERIFIED` on `GitHub/main` (`1aa21f947cb1d41f3837d562579c5725cc3855d5`).
-- **P00-008R2 (Governance):** Governance Closure & State Reconciliation — owner-approved closure of `P00-008` (`COMPLETE & APPROVED`) and unlock of `P01-001`.
+- **P00-008R2 (Governance):** Governance Closure & State Reconciliation — owner-approved closure of `P00-008` (`COMPLETE & APPROVED`), unlock of `P01-001`, and `SYNCED & VERIFIED ON GITHUB/MAIN` (`e997620c72bf17d4589ebf7a149f07f16a0b55d6`).
+- **P00-008R3 (Governance):** Post-Sync State Reconciliation — reconciled current-state documents against `e997620c72bf17d4589ebf7a149f07f16a0b55d6` while preserving `P00-008R2` historical artifacts.
 
 ---
 
 ## Phase P01 — Project and Storage Foundation *(Core + Infra Workstream Only)*
-Prerequisite: `P00-008` `COMPLETE & APPROVED` *(Satisfied via `P00-008R2`)*.
+Prerequisite: `P00-008` `COMPLETE & APPROVED` *(Satisfied via `P00-008R2`, `SYNCED & VERIFIED`; separate explicit owner authorization required to start `P01-001`)*.
 
 1. **P01-001 — Repository & Module Foundation (Core + Config) [`READY / UNLOCKED`, NOT STARTED]:**
    - Reconcile Android Gradle project (`FinPilot` naming, unique `applicationId`, and owner-approved cleanup of excluded Firebase/AI dependencies and `.env.example` `GEMINI_API_KEY` noise; `FIND-003` / `CONF-001`–`CONF-004`).
