@@ -59,6 +59,22 @@
 ### `EVID-P00-008R3` — Post-Sync State Reconciliation (2026-12-14)
 - **Task:** `P00-008R3` (Strict Governance / Documentation-Only / Reconciliation)
 - **Verified `GitHub/main` Baseline:** `e997620c72bf17d4589ebf7a149f07f16a0b55d6` (`2026-12-14T09:20:20Z`, `69/69` workspace blobs matched 100% prior to `P00-008R3` edits).
-- **Reconciliation Scope:** Updated stale `P00-008R2` pending-sync wording in `MASTER_STATE.md`, `EVIDENCE_INDEX.md`, `CURRENT_TASK.md`, `TASK_REGISTRY.md`, `PROJECT_CHARTER.md`, `DETAILED_PLAN.md`, and `CHANGELOG.md`; preserved `P00-008R2` historical artifacts, Financial Rules, frozen ADRs, and non-`/PROJECT_STATE/` files intact; confirmed `P01-001` remains `READY / UNLOCKED`, `NOT STARTED`, requiring separate explicit owner authorization.
-- **Deliverables Generated (inside `/PROJECT_STATE/`):** `P00-008R3-RECONCILIATION-REPORT.md`, `P00-008R3-EVIDENCE.md`, `P00-008R3-MANIFEST.md`, `P00-008R3.patch`.
-- **GitHub Sync Status (`P00-008R3` Updates):** `PENDING EXTERNAL SYNC` — workspace updated beyond verified `GitHub/main` HEAD `e997620c72bf17d4589ebf7a149f07f16a0b55d6`; `P00-008R3.patch` validated via `git apply --check`.
+- **Reconciliation Scope:** Updated stale `P00-008R2` pending-sync wording in `MASTER_STATE.md`, `EVIDENCE_INDEX.md`, `CURRENT_TASK.md`, `TASK_REGISTRY.md`, `PROJECT_CHARTER.md`, `DETAILED_PLAN.md`, and `CHANGELOG.md`; preserved `P00-008R2` historical artifacts, Financial Rules, frozen ADRs, and non-`/PROJECT_STATE/` files intact; confirmed `P01-001` remains `READY / UNLOCKED — NOT STARTED`, requiring separate explicit owner authorization.
+- **Deliverables Generated (inside `/PROJECT_STATE/`):**
+  - `P00-008R3-RECONCILIATION-REPORT.md` (SHA-256 `e4fdebb28b3377412bb3152e93bda13be81d7a9928ca9738291e1e9a8c98cff1` — preserved unaltered as pre-sync historical snapshot)
+  - `P00-008R3-EVIDENCE.md` (SHA-256 `35b2d38522869b10555100fb9d15fa4655eb9ba8365686dd8a489c7c3937c281` — preserved unaltered)
+  - `P00-008R3-MANIFEST.md` (SHA-256 `0a94427f5dbeba8989913328833848d39f97bed78aa3953b0085e8ce15f521e5` — preserved unaltered)
+  - `P00-008R3.patch` (SHA-256 `90fb40fbb1a288320c2703678029bdc88f1a6a0f11bf531d8720b40832e640d7` — preserved unaltered)
+- **GitHub Sync Status (`P00-008R3`):** **`SYNCED & VERIFIED ON GITHUB/MAIN`**
+  - **Commit:** `95a30a5044855b45a8cb7b157e9723a860385a43` (`2026-12-14T15:35:56Z`)
+  - **Parent:** `e997620c72bf17d4589ebf7a149f07f16a0b55d6`
+  - **Commit Message:** `docs(governance): add P00-008R3 post-sync state reconciliation`
+  - **Verification Method:** Direct `GitHub/main` REST API inspection and commit/tree comparison (`11` changed paths all inside `/PROJECT_STATE/`; `73/73` blobs matched workspace 100%).
+
+### `EVID-P00-008R3R1` — Final Sync Status Reconciliation (2026-12-14)
+- **Task:** `P00-008R3R1` (Strict Governance / Documentation-Only / Final Reconciliation)
+- **Exact Scope:** Modified ONLY `PROJECT_STATE/MASTER_STATE.md` and `PROJECT_STATE/EVIDENCE_INDEX.md` (`0` edits to any other existing file, source code, Gradle, config, Financial Rules, frozen ADRs, `P00-008R2`, or `P00-008R3` historical artifacts); confirmed `P01-001` remains `READY / UNLOCKED — NOT STARTED` requiring separate explicit owner authorization.
+- **Verified `GitHub/main` Baseline:** `95a30a5044855b45a8cb7b157e9723a860385a43` (`2026-12-14T15:35:56Z`; `73/73` blobs and both target files matched `100%` prior to edits).
+- **Validation Summary:** Exact 2-file modification confirmed; `0` stale current-state claims treating `P00-008R3` as awaiting external sync remain in `MASTER_STATE.md` or `EVIDENCE_INDEX.md`; `P00-008R2` and `P00-008R3` historical artifacts byte-for-byte unchanged; `P00-008R3R1.patch` validated via `git apply --check` against `95a30a5`.
+- **R1 Deliverables (inside `/PROJECT_STATE/`):** `P00-008R3R1-RECONCILIATION-REPORT.md`, `P00-008R3R1-EVIDENCE.md`, `P00-008R3R1-MANIFEST.md`, `P00-008R3R1.patch` (all verified SHA-256 hashes recorded in `P00-008R3R1-MANIFEST.md` and final report to prevent self-referential hash cycles).
+- **External Sync Status (`P00-008R3R1`):** `PENDING EXTERNAL SYNC` — AI Studio workspace lacks `.git`, `origin` remote, and push credentials (`FIND-002`); awaiting external push to `GitHub/main` with parent `95a30a5044855b45a8cb7b157e9723a860385a43`.
