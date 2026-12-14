@@ -76,5 +76,20 @@
 - **Exact Scope:** Modified ONLY `PROJECT_STATE/MASTER_STATE.md` and `PROJECT_STATE/EVIDENCE_INDEX.md` (`0` edits to any other existing file, source code, Gradle, config, Financial Rules, frozen ADRs, `P00-008R2`, or `P00-008R3` historical artifacts); confirmed `P01-001` remains `READY / UNLOCKED — NOT STARTED` requiring separate explicit owner authorization.
 - **Verified `GitHub/main` Baseline:** `95a30a5044855b45a8cb7b157e9723a860385a43` (`2026-12-14T15:35:56Z`; `73/73` blobs and both target files matched `100%` prior to edits).
 - **Validation Summary:** Exact 2-file modification confirmed; `0` stale current-state claims treating `P00-008R3` as awaiting external sync remain in `MASTER_STATE.md` or `EVIDENCE_INDEX.md`; `P00-008R2` and `P00-008R3` historical artifacts byte-for-byte unchanged; `P00-008R3R1.patch` validated via `git apply --check` against `95a30a5`.
-- **R1 Deliverables (inside `/PROJECT_STATE/`):** `P00-008R3R1-RECONCILIATION-REPORT.md`, `P00-008R3R1-EVIDENCE.md`, `P00-008R3R1-MANIFEST.md`, `P00-008R3R1.patch` (all verified SHA-256 hashes recorded in `P00-008R3R1-MANIFEST.md` and final report to prevent self-referential hash cycles).
-- **External Sync Status (`P00-008R3R1`):** `PENDING EXTERNAL SYNC` — AI Studio workspace lacks `.git`, `origin` remote, and push credentials (`FIND-002`); awaiting external push to `GitHub/main` with parent `95a30a5044855b45a8cb7b157e9723a860385a43`.
+- **R1 Deliverables (inside `/PROJECT_STATE/` — preserved unaltered as valid pre-sync historical snapshots):**
+  - `P00-008R3R1-RECONCILIATION-REPORT.md` (SHA-256 `032fd0b7c131a8c6887fd9f871f2b43a0db37a7dc666be7ae092b92ca840baf4`)
+  - `P00-008R3R1-EVIDENCE.md` (SHA-256 `2fb7c0adb45edd6082299aa008def9c21985ad4c74c936db7a31b418d6b1017e`)
+  - `P00-008R3R1-MANIFEST.md` (SHA-256 `b61aa0b6be9a61360a93e1b312fac6f4845d0a70fb1e22176c4b638c2dd72cb2`)
+  - `P00-008R3R1.patch` (SHA-256 `9e6f2dc5860659823343d6a50f54e141a4e5f8ce3ac1bfcb867adc03ad0a3299`)
+- **GitHub Sync Status (`P00-008R3R1`):** **`SYNCED & VERIFIED ON GITHUB/MAIN`**
+  - **Commit:** `530722c65f85e3c9f93c3b120d9d454a50732891` (`2026-12-14T15:48:07Z`)
+  - **Parent:** `95a30a5044855b45a8cb7b157e9723a860385a43`
+  - **Commit Message:** `docs(governance): add P00-008R3R1 final sync reconciliation`
+  - **Verification:** Direct GitHub commit and tree inspection (`6` changed paths, all under `/PROJECT_STATE/`: `2` modified `MASTER_STATE.md`, `EVIDENCE_INDEX.md` + `4` added `P00-008R3R1*` artifacts; `77/77` blobs matched workspace 100%).
+
+### `EVID-P00-008R3R1-CLOSEOUT` — Final Closeout & AI Handoff Protocol (2026-12-14)
+- **Task:** `P00-008R3R1 FINAL CLOSEOUT & AI HANDOFF PROTOCOL` (Strict Governance / Documentation-Only / Minimal Correction)
+- **Authorized Scope:** Modified ONLY `PROJECT_STATE/MASTER_STATE.md`, `PROJECT_STATE/EVIDENCE_INDEX.md`, and `PROJECT_STATE/AI_GOVERNANCE.md` (adding Section 5 `Mandatory GitHub Synchronization & Handoff Workflow`); preserved all historical `P00-008R2*`, `P00-008R3*`, and `P00-008R3R1*` artifacts byte-for-byte; `P01-001` remains `READY / UNLOCKED — NOT STARTED`.
+- **Verified `GitHub/main` Baseline:** `530722c65f85e3c9f93c3b120d9d454a50732891` (`2026-12-14T15:48:07Z`, parent `95a30a5044855b45a8cb7b157e9723a860385a43`).
+- **Closeout Deliverables (inside `/PROJECT_STATE/`):** `P00-008R3R1-CLOSEOUT-REPORT.md`, `P00-008R3R1-CLOSEOUT-EVIDENCE.md`, `P00-008R3R1-CLOSEOUT-MANIFEST.md`, `P00-008R3R1-CLOSEOUT.patch`.
+- **GitHub Sync Status (`P00-008R3R1-CLOSEOUT`):** `COMPLETE — PATCH GENERATED, SYNC PENDING` beyond verified `GitHub/main` HEAD `530722c65f85e3c9f93c3b120d9d454a50732891`.

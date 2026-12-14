@@ -1,0 +1,253 @@
+diff --git a/PROJECT_STATE/AI_GOVERNANCE.md b/PROJECT_STATE/AI_GOVERNANCE.md
+index 9451237..7b73337 100644
+--- a/PROJECT_STATE/AI_GOVERNANCE.md
++++ b/PROJECT_STATE/AI_GOVERNANCE.md
+@@ -56,3 +56,23 @@ Every task completion report MUST include all 10 sections with factual, verifiab
+ - **No task may be marked `COMPLETE` without verifiable evidence.**
+ - Never claim `GitHub/main` synchronization, test passes, or builds without directly observing command output in the current session.
+ - Never mark `P00-008` or `P00` `COMPLETE` prematurely; `P00-008` requires its own dedicated audit execution and approval.
++
++---
++
++## 5. Mandatory GitHub Synchronization & Handoff Workflow
++
++> **Mandatory Rule:** `GitHub/main is the canonical repository truth. A workspace report or generated patch is not proof of synchronization. No task is SYNCED until the live GitHub commit and changed paths have been independently verified.`
++
++Every future AI agent MUST follow these steps in order:
++
++1. **Establish repository truth:** Inspect live `GitHub/main`, current commit SHA, parent, and working tree when accessible. Never assume the AI Studio workspace equals GitHub.
++2. **Read project state:** Read `MASTER_STATE.md`, `CURRENT_TASK.md`, `EVIDENCE_INDEX.md`, `TASK_REGISTRY.md`, and relevant architecture/financial rules.
++3. **Authorize narrow scope:** Identify exact task ID, permitted files, exclusions, acceptance criteria, and owner authorization. Do not start the next task without explicit authorization when required.
++4. **Inspect before editing:** Compare workspace with the GitHub baseline. Record missing files and mismatches. Never overwrite newer GitHub content with stale workspace content.
++5. **Implement minimally:** Modify only authorized files. Do not mix unrelated fixes. Preserve historical evidence and frozen architecture.
++6. **Validate:** Run only applicable tests. For documentation-only tasks, verify diff, paths, patch applicability, hashes, and preservation; do not claim builds/tests that were not run.
++7. **Generate synchronization artifacts:** Create an exact unified patch, SHA-256 manifest, report, and evidence. Clearly distinguish `PATCH GENERATED — SYNC PENDING` from `SYNCED & VERIFIED`.
++8. **External synchronization:** If AI Studio lacks `.git`, remote, or credentials, provide exact commands for applying the patch to the verified parent. Never claim AI Studio pushed.
++9. **Verify GitHub after sync:** Inspect live `main`, commit parent, changed paths, file presence, and content/hashes. Confirm only authorized paths changed.
++10. **Reconcile and close:** Update authoritative current-state documents only after verification. Preserve pre-sync historical snapshots. Stop if any mismatch remains.
++11. **Handoff:** Record current commit, completed task, unresolved findings, next task, authorization gate, and exact files future agents must read.
+diff --git a/PROJECT_STATE/EVIDENCE_INDEX.md b/PROJECT_STATE/EVIDENCE_INDEX.md
+index 1f3a12e..87e6c80 100644
+--- a/PROJECT_STATE/EVIDENCE_INDEX.md
++++ b/PROJECT_STATE/EVIDENCE_INDEX.md
+@@ -76,5 +76,20 @@
+ - **Exact Scope:** Modified ONLY `PROJECT_STATE/MASTER_STATE.md` and `PROJECT_STATE/EVIDENCE_INDEX.md` (`0` edits to any other existing file, source code, Gradle, config, Financial Rules, frozen ADRs, `P00-008R2`, or `P00-008R3` historical artifacts); confirmed `P01-001` remains `READY / UNLOCKED — NOT STARTED` requiring separate explicit owner authorization.
+ - **Verified `GitHub/main` Baseline:** `95a30a5044855b45a8cb7b157e9723a860385a43` (`2026-12-14T15:35:56Z`; `73/73` blobs and both target files matched `100%` prior to edits).
+ - **Validation Summary:** Exact 2-file modification confirmed; `0` stale current-state claims treating `P00-008R3` as awaiting external sync remain in `MASTER_STATE.md` or `EVIDENCE_INDEX.md`; `P00-008R2` and `P00-008R3` historical artifacts byte-for-byte unchanged; `P00-008R3R1.patch` validated via `git apply --check` against `95a30a5`.
+-- **R1 Deliverables (inside `/PROJECT_STATE/`):** `P00-008R3R1-RECONCILIATION-REPORT.md`, `P00-008R3R1-EVIDENCE.md`, `P00-008R3R1-MANIFEST.md`, `P00-008R3R1.patch` (all verified SHA-256 hashes recorded in `P00-008R3R1-MANIFEST.md` and final report to prevent self-referential hash cycles).
+-- **External Sync Status (`P00-008R3R1`):** `PENDING EXTERNAL SYNC` — AI Studio workspace lacks `.git`, `origin` remote, and push credentials (`FIND-002`); awaiting external push to `GitHub/main` with parent `95a30a5044855b45a8cb7b157e9723a860385a43`.
++- **R1 Deliverables (inside `/PROJECT_STATE/` — preserved unaltered as valid pre-sync historical snapshots):**
++  - `P00-008R3R1-RECONCILIATION-REPORT.md` (SHA-256 `032fd0b7c131a8c6887fd9f871f2b43a0db37a7dc666be7ae092b92ca840baf4`)
++  - `P00-008R3R1-EVIDENCE.md` (SHA-256 `2fb7c0adb45edd6082299aa008def9c21985ad4c74c936db7a31b418d6b1017e`)
++  - `P00-008R3R1-MANIFEST.md` (SHA-256 `b61aa0b6be9a61360a93e1b312fac6f4845d0a70fb1e22176c4b638c2dd72cb2`)
++  - `P00-008R3R1.patch` (SHA-256 `9e6f2dc5860659823343d6a50f54e141a4e5f8ce3ac1bfcb867adc03ad0a3299`)
++- **GitHub Sync Status (`P00-008R3R1`):** **`SYNCED & VERIFIED ON GITHUB/MAIN`**
++  - **Commit:** `530722c65f85e3c9f93c3b120d9d454a50732891` (`2026-12-14T15:48:07Z`)
++  - **Parent:** `95a30a5044855b45a8cb7b157e9723a860385a43`
++  - **Commit Message:** `docs(governance): add P00-008R3R1 final sync reconciliation`
++  - **Verification:** Direct GitHub commit and tree inspection (`6` changed paths, all under `/PROJECT_STATE/`: `2` modified `MASTER_STATE.md`, `EVIDENCE_INDEX.md` + `4` added `P00-008R3R1*` artifacts; `77/77` blobs matched workspace 100%).
++
++### `EVID-P00-008R3R1-CLOSEOUT` — Final Closeout & AI Handoff Protocol (2026-12-14)
++- **Task:** `P00-008R3R1 FINAL CLOSEOUT & AI HANDOFF PROTOCOL` (Strict Governance / Documentation-Only / Minimal Correction)
++- **Authorized Scope:** Modified ONLY `PROJECT_STATE/MASTER_STATE.md`, `PROJECT_STATE/EVIDENCE_INDEX.md`, and `PROJECT_STATE/AI_GOVERNANCE.md` (adding Section 5 `Mandatory GitHub Synchronization & Handoff Workflow`); preserved all historical `P00-008R2*`, `P00-008R3*`, and `P00-008R3R1*` artifacts byte-for-byte; `P01-001` remains `READY / UNLOCKED — NOT STARTED`.
++- **Verified `GitHub/main` Baseline:** `530722c65f85e3c9f93c3b120d9d454a50732891` (`2026-12-14T15:48:07Z`, parent `95a30a5044855b45a8cb7b157e9723a860385a43`).
++- **Closeout Deliverables (inside `/PROJECT_STATE/`):** `P00-008R3R1-CLOSEOUT-REPORT.md`, `P00-008R3R1-CLOSEOUT-EVIDENCE.md`, `P00-008R3R1-CLOSEOUT-MANIFEST.md`, `P00-008R3R1-CLOSEOUT.patch`.
++- **GitHub Sync Status (`P00-008R3R1-CLOSEOUT`):** `COMPLETE — PATCH GENERATED, SYNC PENDING` beyond verified `GitHub/main` HEAD `530722c65f85e3c9f93c3b120d9d454a50732891`.
+diff --git a/PROJECT_STATE/MASTER_STATE.md b/PROJECT_STATE/MASTER_STATE.md
+index 057c83f..6055b10 100644
+--- a/PROJECT_STATE/MASTER_STATE.md
++++ b/PROJECT_STATE/MASTER_STATE.md
+@@ -3,7 +3,7 @@
+ **Document ID:** P00-MASTER-STATE  
+ **Last Updated:** 2026-12-14  
+ **Current Phase:** `P01 — Project and Storage Foundation` *(Stage: `P01-001` `READY / UNLOCKED — NOT STARTED`)*  
+-**Phase P00 Status:** `COMPLETE & APPROVED` *(Owner approved `P00-008` closure; `P00-008R2` `SYNCED & VERIFIED ON GITHUB/MAIN` at `e997620c72bf17d4589ebf7a149f07f16a0b55d6`; `P00-008R3` `SYNCED & VERIFIED ON GITHUB/MAIN` at `95a30a5044855b45a8cb7b157e9723a860385a43`; `P00-008R3R1` final sync reconciliation patch pending external sync)*  
++**Phase P00 Status:** `COMPLETE & APPROVED` *(Owner approved `P00-008` closure; `P00-008R2` `SYNCED & VERIFIED` at `e997620c72bf17d4589ebf7a149f07f16a0b55d6`; `P00-008R3` `SYNCED & VERIFIED` at `95a30a5044855b45a8cb7b157e9723a860385a43`; `P00-008R3R1` `SYNCED & VERIFIED` at `530722c65f85e3c9f93c3b120d9d454a50732891`; closeout & AI handoff protocol patch pending external sync)*  
+ 
+ ---
+ 
+@@ -11,7 +11,7 @@
+ 
+ | Phase | Name | Status | Gate Note |
+ | :--- | :--- | :--- | :--- |
+-| **P00** | Foundation | `COMPLETE` | `P00-DOC-001`, `GOV-REPO-002`, `P00-DOC-002`, `P00-008` (`COMPLETE & APPROVED`), `P00-008R1` (`3/3 VERIFIED`), `P00-008R2` (`SYNCED & VERIFIED ON GITHUB/MAIN` at `e997620`), `P00-008R3` (`SYNCED & VERIFIED ON GITHUB/MAIN` at `95a30a5`), and `P00-008R3R1` (`COMPLETE` on delivery) |
++| **P00** | Foundation | `COMPLETE` | `P00-DOC-001`, `GOV-REPO-002`, `P00-DOC-002`, `P00-008` (`COMPLETE & APPROVED`), `P00-008R1` (`3/3 VERIFIED`), `P00-008R2` (`SYNCED & VERIFIED` at `e997620`), `P00-008R3` (`SYNCED & VERIFIED` at `95a30a5`), `P00-008R3R1` (`SYNCED & VERIFIED` at `530722c`), and final closeout (`COMPLETE` on delivery) |
+ | **P01** | Project and Storage Foundation | `READY / UNLOCKED` | `P00-008` passed & owner-approved; `P01-001` is `READY / UNLOCKED — NOT STARTED` (requires separate explicit owner authorization) |
+ | **P02** | Financial Core | `NOT STARTED` | Blocked until `P01` COMPLETE |
+ | **P03** | Accounts and Transfers | `NOT STARTED` | Blocked until `P02` COMPLETE |
+@@ -31,9 +31,10 @@
+   - `82bc3edd108748f37904d9e4ba318fdcdfd67b44` (`2026-12-14T08:21:55Z`): `P00-008` audit deliverables (`3/3 VERIFIED` in `P00-008R1`).
+   - `1aa21f947cb1d41f3837d562579c5725cc3855d5` (`2026-12-14T08:49:29Z`): `P00-008R1` verification & manifest synchronized (`65/65` blobs matched).
+   - `e997620c72bf17d4589ebf7a149f07f16a0b55d6` (`2026-12-14T09:20:20Z`): `P00-008R2` governance closure & 4 artifacts synchronized (`21` changed paths in `/PROJECT_STATE/`; `69/69` blobs matched).
+-  - `95a30a5044855b45a8cb7b157e9723a860385a43` (`2026-12-14T15:35:56Z`): `P00-008R3` post-sync state reconciliation & 4 artifacts synchronized (`11` changed paths in `/PROJECT_STATE/`; `73/73` blobs matched workspace 100% prior to `P00-008R3R1`).
++  - `95a30a5044855b45a8cb7b157e9723a860385a43` (`2026-12-14T15:35:56Z`): `P00-008R3` post-sync state reconciliation & 4 artifacts synchronized (`11` changed paths in `/PROJECT_STATE/`; `73/73` blobs matched).
++  - `530722c65f85e3c9f93c3b120d9d454a50732891` (`2026-12-14T15:48:07Z`): `P00-008R3R1` final sync reconciliation (`6` changed paths in `/PROJECT_STATE/`: `2` modified, `4` added; `77/77` blobs matched workspace 100% prior to closeout).
+ - **Development Environment & Target Platform:** Google AI Studio -> **Android application (Kotlin + Jetpack Compose)** (`ADR-018`).
+-- **Workspace Git Connectivity (`FIND-002` Operational Limitation Retained):** The AI Studio container has **no `.git` directory, no `origin` remote, and no GitHub push credentials** (cannot push directly from workspace; all prior commits including `e997620` and `95a30a5` were synchronized externally). Therefore, `P00-008R3R1` and every subsequent `P01+` task MUST generate a verified unified patch, SHA-256 manifest, and undergo external GitHub synchronization verification. `P00-008R3R1` updates await external sync beyond `95a30a5044855b45a8cb7b157e9723a860385a43`.
++- **Workspace Git Connectivity (`FIND-002` Operational Limitation Retained):** The AI Studio container has **no `.git` directory, no `origin` remote, and no GitHub push credentials** (AI Studio itself has never pushed and cannot push directly; all prior commits including `e997620`, `95a30a5`, and `530722c` were synchronized externally). Future tasks MUST follow `AI_GOVERNANCE.md` Section 5 (`Mandatory GitHub Synchronization & Handoff Workflow`). This closeout & AI handoff protocol patch awaits external sync beyond `530722c65f85e3c9f93c3b120d9d454a50732891`.
+ - **Application Code Status (`FIND-003` Tracked):** Unmodified starter Android template (`My Application`, `com.example`, `Hello Android!`). Zero application source code, Gradle, dependency, or metadata changes were made in `P00`.
+ 
+ ---
+@@ -46,10 +47,10 @@
+ | `CONF-002` (`FIND-003`) | `.env.example` contains `GEMINI_API_KEY` instructions; `metadata.json` contains `MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API` | AI financial advisory excluded from FinPilot MVP | Evaluate & clean up in `P01-001` with owner approval (respecting platform `metadata.json` rules) |
+ | `CONF-003` (`FIND-003`) | `strings.xml` & `settings.gradle.kts` say `My Application`; `metadata.json` has empty `name`/`description`; `applicationId` is `com.example` | Canonical product identity is **FinPilot** | Update `strings.xml`, `settings.gradle.kts`, `metadata.json`, unique `applicationId` in `P01-001` |
+ | `CONF-004` (`FIND-003`) | Local cache technology for Android (`Room` vs `DataStore` vs none) | Optional **Android non-authoritative local cache** only (`ADR-018`); Drive `AppDataFolder` is source of truth | Evaluate `Room`/`DataStore` in `P01`; neither is pre-approved |
+-| `CONF-005` (`FIND-002`) | `P00-DOC-002`, `P00-008`, `P00-008R1`, `P00-008R2` (`e997620`), and `P00-008R3` (`95a30a5`) are externally synced & verified on `GitHub/main`, while the AI Studio container still lacks `.git`, `origin` remote, and GitHub push credentials | `hungnh06tlu-svg/FinPilot` (`main`) is canonical source of truth; sync claims require live verification | Apply `P00-008R3R1.patch` externally to `GitHub/main`; enforce patch + manifest + GitHub sync verification on `P01+` |
++| `CONF-005` (`FIND-002`) | `P00-DOC-002`, `P00-008`, `P00-008R1`, `P00-008R2` (`e997620`), `P00-008R3` (`95a30a5`), and `P00-008R3R1` (`530722c`) are externally synced & verified on `GitHub/main`, while the AI Studio container still lacks `.git`, `origin` remote, and GitHub push credentials | `hungnh06tlu-svg/FinPilot` (`main`) is canonical repository truth (`AI_GOVERNANCE.md` Section 5); sync claims require live verification | Apply closeout patch externally to `GitHub/main`; enforce `AI_GOVERNANCE.md` Section 5 on `P01+` |
+ 
+ ---
+ 
+ ## 4. Next Authorized Step
+ 
+-`P00-008R2` (`e997620c72bf17d4589ebf7a149f07f16a0b55d6`) and `P00-008R3` (`95a30a5044855b45a8cb7b157e9723a860385a43`) are **`SYNCED & VERIFIED ON GITHUB/MAIN`**. Synchronize `P00-008R3R1` deliverables (`P00-008R3R1.patch`, `P00-008R3R1-RECONCILIATION-REPORT.md`, `P00-008R3R1-EVIDENCE.md`, `P00-008R3R1-MANIFEST.md`) externally to `GitHub/main`. **`P01-001 — Repository & 4-Layer Module Foundation (Template Cleanup)`** is **`READY / UNLOCKED — NOT STARTED`**, and MUST NOT begin without separate explicit owner authorization.
++`P00-008R2` (`e997620c72bf17d4589ebf7a149f07f16a0b55d6`), `P00-008R3` (`95a30a5044855b45a8cb7b157e9723a860385a43`), and `P00-008R3R1` (`530722c65f85e3c9f93c3b120d9d454a50732891`) are **`SYNCED & VERIFIED ON GITHUB/MAIN`**. Synchronize the `P00-008R3R1` closeout & AI handoff protocol patch/artifacts externally to `GitHub/main`. **`P01-001 — Repository & 4-Layer Module Foundation (Template Cleanup)`** remains **`READY / UNLOCKED — NOT STARTED`**, and MUST NOT begin without separate explicit owner authorization.
+diff --git a/PROJECT_STATE/P00-008R3R1-CLOSEOUT-EVIDENCE.md b/PROJECT_STATE/P00-008R3R1-CLOSEOUT-EVIDENCE.md
+new file mode 100644
+index 0000000..275e98e
+--- /dev/null
++++ b/PROJECT_STATE/P00-008R3R1-CLOSEOUT-EVIDENCE.md
+@@ -0,0 +1,46 @@
++# P00-008R3R1 CLOSEOUT EVIDENCE — FINPILOT
++
++**Task:** `P00-008R3R1 FINAL CLOSEOUT & AI HANDOFF PROTOCOL`  
++**Mode:** `STRICT GOVERNANCE / DOCUMENTATION-ONLY / MINIMAL CORRECTION`  
++**Canonical Repository:** `https://github.com/hungnh06tlu-svg/FinPilot` (`main`)  
++**Date:** `2026-12-14`  
++
++---
++
++## 1. Mandatory Pre-Check Verification (`GitHub/main`)
++
++Direct inspection of `https://github.com/hungnh06tlu-svg/FinPilot` (`main`) via GitHub REST API confirmed:
++
++- **Verified HEAD SHA:** `530722c65f85e3c9f93c3b120d9d454a50732891` (`matches_530722c = true`)
++- **Parent SHA:** `95a30a5044855b45a8cb7b157e9723a860385a43` (`parent_matches_95a30a5 = true`)
++- **Commit Timestamp (UTC):** `2026-12-14T15:48:07Z`
++- **Commit Message:** `docs(governance): add P00-008R3R1 final sync reconciliation`
++- **Exact `6` Changed Paths in `530722c`:**
++  - Modified (`2`): `PROJECT_STATE/MASTER_STATE.md`, `PROJECT_STATE/EVIDENCE_INDEX.md`
++  - Added (`4`): `PROJECT_STATE/P00-008R3R1-EVIDENCE.md`, `PROJECT_STATE/P00-008R3R1-MANIFEST.md`, `PROJECT_STATE/P00-008R3R1-RECONCILIATION-REPORT.md`, `PROJECT_STATE/P00-008R3R1.patch`
++- **Workspace Comparison:** `77/77` GitHub blobs matched AI Studio workspace `100%` (`mismatched = []`, `missing = []`).
++
++---
++
++## 2. Modified Existing Files (`3/3`) & SHA-256
++
++| # | Path | Before SHA-256 (`530722c`) | After SHA-256 (Closeout) | Diff |
++|---:|---|---|---|---:|
++| 1 | `PROJECT_STATE/MASTER_STATE.md` | `1cabccc322470320729215cbd2626998d6a84e94b64e0ddac8b4a016e8ce5a46` | `ac12d0669a3348cc8f214770dcba8078fbd60d85d8fa8bc4ec672d0ee38de420` | `+7/-6` |
++| 2 | `PROJECT_STATE/EVIDENCE_INDEX.md` | `adb75372097ef686bbb2ed8669ab84c15ba11d5efbc3760cf61524ef7c10f563` | `80651a4a8c954b1769fcb8dda0f90bac86933db5ff001e20433fb6b45a32db64` | `+17/-2` |
++| 3 | `PROJECT_STATE/AI_GOVERNANCE.md` | `7a9402727cf99aaf3b9269947a01b70f782e814be9909341386cc544be719ac8` | `145c5607fe9663bb080f5f0dbb2a2e2028e7d1fdaf11a311e9f355f218976604` | `+20/-0` |
++
++**Total Diff Summary:** `3 files changed, 44 insertions(+), 8 deletions(-)`.
++
++---
++
++## 3. Non-Modification & Historical Preservation Checks
++
++- **Remaining Baseline Tracked Files (`74/74`):** Byte-for-byte identical to `530722c65f85e3c9f93c3b120d9d454a50732891` (`0` unintended diffs).
++- **Historical `P00-008R3R1` Artifacts (`530722c`):**
++  - `PROJECT_STATE/P00-008R3R1-RECONCILIATION-REPORT.md`: `032fd0b7c131a8c6887fd9f871f2b43a0db37a7dc666be7ae092b92ca840baf4` (`UNCHANGED`)
++  - `PROJECT_STATE/P00-008R3R1-EVIDENCE.md`: `2fb7c0adb45edd6082299aa008def9c21985ad4c74c936db7a31b418d6b1017e` (`UNCHANGED`)
++  - `PROJECT_STATE/P00-008R3R1-MANIFEST.md`: `b61aa0b6be9a61360a93e1b312fac6f4845d0a70fb1e22176c4b638c2dd72cb2` (`UNCHANGED`)
++  - `PROJECT_STATE/P00-008R3R1.patch`: `9e6f2dc5860659823343d6a50f54e141a4e5f8ce3ac1bfcb867adc03ad0a3299` (`UNCHANGED`)
++- **Stale R1 Pending-Sync Claims:** `0` stale current-state claims treating `P00-008R3R1` as awaiting external sync remain in `MASTER_STATE.md` or `EVIDENCE_INDEX.md`.
++- **Gate & Build:** `P01-001` remains `READY / UNLOCKED — NOT STARTED`; Android build/tests not run (documentation-only).
+diff --git a/PROJECT_STATE/P00-008R3R1-CLOSEOUT-REPORT.md b/PROJECT_STATE/P00-008R3R1-CLOSEOUT-REPORT.md
+new file mode 100644
+index 0000000..2208a34
+--- /dev/null
++++ b/PROJECT_STATE/P00-008R3R1-CLOSEOUT-REPORT.md
+@@ -0,0 +1,92 @@
++# P00-008R3R1 CLOSEOUT & AI HANDOFF PROTOCOL REPORT — FINPILOT
++
++**Task:** `P00-008R3R1 FINAL CLOSEOUT & AI HANDOFF PROTOCOL`  
++**Mode:** `STRICT GOVERNANCE / DOCUMENTATION-ONLY / MINIMAL CORRECTION`  
++**Repository:** `https://github.com/hungnh06tlu-svg/FinPilot` (`main`)  
++**Date:** `2026-12-14`  
++
++---
++
++## 1. Scope
++
++- **Authorized Existing-File Modifications (Exactly 3):**
++  1. `PROJECT_STATE/MASTER_STATE.md`
++  2. `PROJECT_STATE/EVIDENCE_INDEX.md`
++  3. `PROJECT_STATE/AI_GOVERNANCE.md`
++- **Closeout Artifacts Generated (Under `/PROJECT_STATE/`):**
++  1. `PROJECT_STATE/P00-008R3R1-CLOSEOUT-REPORT.md`
++  2. `PROJECT_STATE/P00-008R3R1-CLOSEOUT-EVIDENCE.md`
++  3. `PROJECT_STATE/P00-008R3R1-CLOSEOUT-MANIFEST.md`
++  4. `PROJECT_STATE/P00-008R3R1-CLOSEOUT.patch`
++- **Strictly Unmodified:** All other existing governance docs, Android source/UI, Gradle, dependencies, config, `FINANCIAL_RULES.md`, frozen ADRs, `P00-008R2*`, `P00-008R3*`, and all 4 original `P00-008R3R1*` historical artifacts. `P01-001` implementation was NOT started.
++
++---
++
++## 2. Baseline
++
++- **Live `GitHub/main` HEAD Verified:** `530722c65f85e3c9f93c3b120d9d454a50732891` (`2026-12-14T15:48:07Z`)
++- **Commit Message:** `docs(governance): add P00-008R3R1 final sync reconciliation`
++- **Parent Commit:** `95a30a5044855b45a8cb7b157e9723a860385a43`
++- **R1 Commit Paths Verified (`6/6` under `/PROJECT_STATE/`):**
++  - Modified (`2`): `PROJECT_STATE/MASTER_STATE.md`, `PROJECT_STATE/EVIDENCE_INDEX.md`
++  - Added (`4`): `PROJECT_STATE/P00-008R3R1-RECONCILIATION-REPORT.md`, `PROJECT_STATE/P00-008R3R1-EVIDENCE.md`, `PROJECT_STATE/P00-008R3R1-MANIFEST.md`, `PROJECT_STATE/P00-008R3R1.patch`
++- **Workspace Match (`530722c`):** `77/77` GitHub blobs matched AI Studio workspace `100%` before edits.
++
++---
++
++## 3. Before-State Findings
++
++- `PROJECT_STATE/MASTER_STATE.md`: Still indicated `P00-008R3R1` patch was pending external sync beyond `95a30a5` in the header, Section 2 (`FIND-002`), `CONF-005`, and Section 4, and omitted `530722c` from sync history.
++- `PROJECT_STATE/EVIDENCE_INDEX.md`: Still marked `EVID-P00-008R3R1` as `PENDING EXTERNAL SYNC` beyond `95a30a5`.
++- `PROJECT_STATE/AI_GOVERNANCE.md`: Lacked the permanent `Mandatory GitHub Synchronization & Handoff Workflow` protocol and canonical GitHub truth rule.
++- Original `P00-008R3R1*` artifacts (`530722c`) remain valid pre-sync historical snapshots and were preserved unchanged.
++
++---
++
++## 4. Changes
++
++Modified **exactly 3** existing files (`3 files changed, 44 insertions(+), 8 deletions(-)`):
++
++1. `PROJECT_STATE/MASTER_STATE.md` (`+7/-6`): Recorded `P00-008R2` (`e997620`), `P00-008R3` (`95a30a5`), and `P00-008R3R1` (`530722c`) as `SYNCED & VERIFIED ON GITHUB/MAIN`; retained `P00 = COMPLETE` and `P01-001 = READY / UNLOCKED — NOT STARTED` (requiring separate explicit owner authorization); preserved `FIND-002` without claiming AI Studio pushed; referenced `AI_GOVERNANCE.md` Section 5.
++2. `PROJECT_STATE/EVIDENCE_INDEX.md` (`+17/-2`): Updated `EVID-P00-008R3R1` status to `SYNCED & VERIFIED ON GITHUB/MAIN` (`530722c65f85e3c9f93c3b120d9d454a50732891`, parent `95a30a5044855b45a8cb7b157e9723a860385a43`, message `"docs(governance): add P00-008R3R1 final sync reconciliation"`, `6` paths under `/PROJECT_STATE/`), preserved original R1 deliverable hashes as historical snapshots, and added `EVID-P00-008R3R1-CLOSEOUT`.
++3. `PROJECT_STATE/AI_GOVERNANCE.md` (`+20/-0`): Added Section 5 `Mandatory GitHub Synchronization & Handoff Workflow` (11 ordered steps) and the mandatory canonical-truth rule without duplicating architecture or financial rules.
++
++---
++
++## 5. Validation
++
++- **Exact Modification Scope:** Confirmed **exactly 3** existing files modified; `74/74` remaining baseline files at `530722c` (including `40/40` non-`/PROJECT_STATE/` files, `FINANCIAL_RULES.md`, frozen ADRs, `P00-008R2*`, `P00-008R3*`, and `P00-008R3R1*`) remain byte-for-byte unchanged (`0` diffs).
++- **Stale R1 Sync Claims:** `0` stale current-state claims treating `P00-008R3R1` as pending sync remain in `MASTER_STATE.md` or `EVIDENCE_INDEX.md`.
++- **Gate Check:** `P01-001` remains `READY / UNLOCKED — NOT STARTED`.
++- **Patch Check (`git apply --check`):** `P00-008R3R1-CLOSEOUT.patch` passed with exit code `0` against `530722c65f85e3c9f93c3b120d9d454a50732891`.
++- **Build / Test:** Not run and not claimed (documentation-only task).
++
++---
++
++## 6. Artifact Hashes
++
++All closeout artifact SHA-256 hashes (`P00-008R3R1-CLOSEOUT.patch`, `P00-008R3R1-CLOSEOUT-REPORT.md`, `P00-008R3R1-CLOSEOUT-EVIDENCE.md`, `P00-008R3R1-CLOSEOUT-MANIFEST.md`) are recorded in `P00-008R3R1-CLOSEOUT-MANIFEST.md` and the Final Report (omitting self-referential hashes inside files included in the patch).
++
++---
++
++## 7. GitHub Synchronization Status
++
++- **`P00-008R3R1` (`530722c65f85e3c9f93c3b120d9d454a50732891`):** **`SYNCED & VERIFIED ON GITHUB/MAIN`**.
++- **Closeout & AI Handoff Protocol:** **`COMPLETE — PATCH GENERATED, SYNC PENDING`** — AI Studio lacks `.git`, `origin` remote, and push credentials; no push occurred from AI Studio.
++
++---
++
++## 8. Final Status
++
++**`COMPLETE — PATCH GENERATED, SYNC PENDING`**
++
++---
++
++## 9. Handoff
++
++- **Current Verified `GitHub/main` Commit:** `530722c65f85e3c9f93c3b120d9d454a50732891` (parent `95a30a5044855b45a8cb7b157e9723a860385a43`).
++- **Completed Task (Workspace):** `P00-008R3R1 FINAL CLOSEOUT & AI HANDOFF PROTOCOL` (awaiting external patch sync of `P00-008R3R1-CLOSEOUT.patch` + closeout artifacts).
++- **Unresolved Findings:** `FIND-002` (AI Studio lacks Git push credentials) and `FIND-003` (`CONF-001`–`CONF-004` template conflicts scoped to `P01-001`).
++- **Next Task:** `P01-001 — Repository & 4-Layer Module Foundation (Template Cleanup)` — **`READY / UNLOCKED — NOT STARTED`**.
++- **Authorization Gate:** Separate explicit owner authorization is required before starting `P01-001`.
++- **Mandatory Files Future Agents Must Read First:** `PROJECT_STATE/AI_GOVERNANCE.md` (including Section 5), `PROJECT_STATE/MASTER_STATE.md`, `PROJECT_STATE/CURRENT_TASK.md`, `PROJECT_STATE/EVIDENCE_INDEX.md`, `PROJECT_STATE/TASK_REGISTRY.md`, `PROJECT_STATE/ARCHITECTURE.md`, `PROJECT_STATE/ARCHITECTURE_DECISION_LOG.md`, and `PROJECT_STATE/FINANCIAL_RULES.md`.

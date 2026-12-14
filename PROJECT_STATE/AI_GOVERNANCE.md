@@ -56,3 +56,23 @@ Every task completion report MUST include all 10 sections with factual, verifiab
 - **No task may be marked `COMPLETE` without verifiable evidence.**
 - Never claim `GitHub/main` synchronization, test passes, or builds without directly observing command output in the current session.
 - Never mark `P00-008` or `P00` `COMPLETE` prematurely; `P00-008` requires its own dedicated audit execution and approval.
+
+---
+
+## 5. Mandatory GitHub Synchronization & Handoff Workflow
+
+> **Mandatory Rule:** `GitHub/main is the canonical repository truth. A workspace report or generated patch is not proof of synchronization. No task is SYNCED until the live GitHub commit and changed paths have been independently verified.`
+
+Every future AI agent MUST follow these steps in order:
+
+1. **Establish repository truth:** Inspect live `GitHub/main`, current commit SHA, parent, and working tree when accessible. Never assume the AI Studio workspace equals GitHub.
+2. **Read project state:** Read `MASTER_STATE.md`, `CURRENT_TASK.md`, `EVIDENCE_INDEX.md`, `TASK_REGISTRY.md`, and relevant architecture/financial rules.
+3. **Authorize narrow scope:** Identify exact task ID, permitted files, exclusions, acceptance criteria, and owner authorization. Do not start the next task without explicit authorization when required.
+4. **Inspect before editing:** Compare workspace with the GitHub baseline. Record missing files and mismatches. Never overwrite newer GitHub content with stale workspace content.
+5. **Implement minimally:** Modify only authorized files. Do not mix unrelated fixes. Preserve historical evidence and frozen architecture.
+6. **Validate:** Run only applicable tests. For documentation-only tasks, verify diff, paths, patch applicability, hashes, and preservation; do not claim builds/tests that were not run.
+7. **Generate synchronization artifacts:** Create an exact unified patch, SHA-256 manifest, report, and evidence. Clearly distinguish `PATCH GENERATED — SYNC PENDING` from `SYNCED & VERIFIED`.
+8. **External synchronization:** If AI Studio lacks `.git`, remote, or credentials, provide exact commands for applying the patch to the verified parent. Never claim AI Studio pushed.
+9. **Verify GitHub after sync:** Inspect live `main`, commit parent, changed paths, file presence, and content/hashes. Confirm only authorized paths changed.
+10. **Reconcile and close:** Update authoritative current-state documents only after verification. Preserve pre-sync historical snapshots. Stop if any mismatch remains.
+11. **Handoff:** Record current commit, completed task, unresolved findings, next task, authorization gate, and exact files future agents must read.
