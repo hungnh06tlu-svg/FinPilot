@@ -1,4 +1,4 @@
-package com.example.ui.theme
+package com.hungnh06tlu.finpilot.presentation.ui.theme
 
 import androidx.compose.ui.graphics.Color
 

@@ -22,6 +22,9 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "My Application"
+rootProject.name = "FinPilot"
 
+include(":domain")
+include(":application")
+include(":infrastructure")
 include(":app")

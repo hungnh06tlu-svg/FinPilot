@@ -1,8 +1,24 @@
 # CHANGELOG — FinPilot
 
 **Document ID:** P00-CHANGELOG  
-**Phase:** P00 — Foundation  
+**Phase:** P01 — Project and Storage Foundation  
 **Last Updated:** 2026-12-14  
+
+---
+
+## [2026-12-14] — P01-001: Repository & 4-Layer Module Foundation + Metadata Audit (`PARTIAL` / `PATCH GENERATED — SYNC PENDING`)
+
+### Changed & Added
+- Verified `GitHub/main` baseline commit `461b45279f91868cb789b0526d1cc5674cda81cb` (`84/84` blobs matched AI Studio workspace).
+- Conducted read-only metadata audit in `/PROJECT_STATE/P01-001-METADATA-AUDIT.md`; left `/metadata.json` byte-for-byte unmodified (`OPEN / DEFERRED` per owner directive).
+- Reconciled Android identity to **FinPilot** (`settings.gradle.kts`, `strings.xml`, `themes.xml`, `AndroidManifest.xml`, `app/build.gradle.kts` `applicationId`/`namespace = "com.hungnh06tlu.finpilot"`, `com.hungnh06tlu.finpilot` packages).
+- Removed excluded Firebase/Google Services/Secrets plugins & dependencies (`CONF-001`), cleaned `/.env.example` (`GEMINI_API_KEY` instructions) and `gradle.properties` (`googleServices.missing.passthrough`), and removed unused Room/network dependencies from `:app` while keeping `Room`/`DataStore` unimplemented (`CONF-004`).
+- Created 4 Gradle modules (`:domain`, `:application`, `:infrastructure`, `:app`) with `compile_applet` success and `9/9` passing unit/boundary/Robolectric tests (`ArchitectureBoundaryTest`, module boundary tests, `ExampleUnitTest`, `ExampleRobolectricTest`).
+- Generated `P01-001-METADATA-AUDIT.md`, `P01-001-EXECUTION-REPORT.md`, `P01-001-CHANGED-FILES.md`, `P01-001-SHA256-MANIFEST.txt`, and `P01-001.patch`.
+
+### Unchanged & Open
+- `/metadata.json`, `debug.keystore`, `debug.keystore.base64`, `signingConfigs`, `FINANCIAL_RULES.md`, Space Isolation invariants, and historical `P00` artifacts remain unmodified.
+- `P01-001` status is `PARTIAL` (`PATCH GENERATED — SYNC PENDING`) pending owner metadata decision and external GitHub sync; `P01-002` remains `NOT STARTED`.
 
 ---
 

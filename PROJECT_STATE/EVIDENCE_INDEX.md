@@ -103,6 +103,18 @@
   - **Changed Paths (`7` total, all under `/PROJECT_STATE/`):** `3` modified (`PROJECT_STATE/MASTER_STATE.md`, `PROJECT_STATE/EVIDENCE_INDEX.md`, `PROJECT_STATE/AI_GOVERNANCE.md`) + `4` added (`PROJECT_STATE/P00-008R3R1-CLOSEOUT-REPORT.md`, `PROJECT_STATE/P00-008R3R1-CLOSEOUT-EVIDENCE.md`, `PROJECT_STATE/P00-008R3R1-CLOSEOUT-MANIFEST.md`, `PROJECT_STATE/P00-008R3R1-CLOSEOUT.patch`); `81/81` blobs matched workspace 100%.
 
 ### `EVID-P00-008R3R1-FINAL-SYNC` — Final Closeout Sync Status Update (2026-12-14)
-- **Scope:** Minimal two-file update (`PROJECT_STATE/MASTER_STATE.md`, `PROJECT_STATE/EVIDENCE_INDEX.md`) recording `d19c06b78e8e85e6737c8d9c1ee30c28d6539c2a` verification; `P00` remains `COMPLETE`; `P01-001` remains `READY / UNLOCKED — NOT STARTED`.
+- **Scope:** Minimal two-file update (`PROJECT_STATE/MASTER_STATE.md`, `PROJECT_STATE/EVIDENCE_INDEX.md`) recording `d19c06b78e8e85e6737c8d9c1ee30c28d6539c2a` verification; `P00` remains `COMPLETE`; `P01-001` remained `READY / UNLOCKED — NOT STARTED`.
 - **Artifacts Generated (inside `/PROJECT_STATE/`):** `P00-008R3R1-FINAL-SYNC.patch`, `P00-008R3R1-FINAL-SYNC-MANIFEST.md`, `P00-008R3R1-FINAL-SYNC-EVIDENCE.md`.
-- **Sync Status (`EVID-P00-008R3R1-FINAL-SYNC`):** `COMPLETE — PATCH GENERATED, SYNC PENDING` beyond verified `GitHub/main` HEAD `d19c06b78e8e85e6737c8d9c1ee30c28d6539c2a`.
+- **GitHub Sync Status (`EVID-P00-008R3R1-FINAL-SYNC`):** **`SYNCED & VERIFIED ON GITHUB/MAIN`** at commit `461b45279f91868cb789b0526d1cc5674cda81cb` (`2026-12-14T16:13:07Z`, parent `d19c06b78e8e85e6737c8d9c1ee30c28d6539c2a`; `84/84` blobs matched AI Studio workspace 100%).
+
+### `EVID-P01-001` — Repository & 4-Layer Module Foundation + Metadata Audit (2026-12-14)
+- **Task:** `P01-001` (Strict Governance / Minimal Implementation / Evidence-Driven)
+- **Verified `GitHub/main` Baseline:** `461b45279f91868cb789b0526d1cc5674cda81cb` (`2026-12-14T16:13:07Z`, `84/84` blobs matched workspace prior to `P01-001` edits).
+- **Metadata Audit (`P01-001-METADATA-AUDIT.md`):** Audited Google AI Studio `metadata.json` and `MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API` using official `aistudio.google.com/docs` and direct container tests; `/metadata.json` kept byte-for-byte unmodified (SHA-256 `eef286e56b9aeff4edc0221fd2ee252874fd1d8e5ea79e83c3c04026ba55b5b2`), decision **`OPEN / DEFERRED`**.
+- **Authorized Implementation:**
+  - FinPilot Android identity (`rootProject.name = "FinPilot"`, `app_name = "FinPilot"`, `applicationId = "com.hungnh06tlu.finpilot"`, `namespace = "com.hungnh06tlu.finpilot"`, `Theme.FinPilot`, `com.hungnh06tlu.finpilot` packages; `debug.keystore*` and `signingConfigs` unchanged).
+  - Removed Firebase (`firebase-bom`, `firebase-ai`, `firebase-appcheck-*`, commented Firestore/Auth), `google-services`, `secrets` plugin, `googleServices.missing.passthrough`, unused `room`/`retrofit`/`okhttp`/`moshi` from `:app`, and `GEMINI_API_KEY` template text from `/.env.example`.
+  - Created 4-layer Gradle modules (`:domain`, `:application`, `:infrastructure`, `:app`) enforcing `ADR-013`–`ADR-017`; evaluated `Room` vs `DataStore` vs no cache (`CONF-004`, left unimplemented).
+- **Build & Test Verification:** `compile_applet` succeeded (`Build succeeded`); `./gradlew :domain:test :application:test :infrastructure:testDebugUnitTest :app:testDebugUnitTest` passed **`9/9` tests (`0` failures)** (`JAVA_TOOL_OPTIONS="-Duser.home=/home/appuser"` used for offline Robolectric SDK jar resolution); `:domain` `compileClasspath` confirmed pure `kotlin-stdlib:2.4.21` only.
+- **Deliverables Generated (inside `/PROJECT_STATE/`):** `P01-001-METADATA-AUDIT.md`, `P01-001-EXECUTION-REPORT.md`, `P01-001-CHANGED-FILES.md`, `P01-001-SHA256-MANIFEST.txt`, `P01-001.patch`.
+- **Final Status & Sync Status:** **`PARTIAL`** — **`PATCH GENERATED — SYNC PENDING`** beyond verified `GitHub/main` HEAD `461b45279f91868cb789b0526d1cc5674cda81cb` (`/metadata.json` remains `OPEN / DEFERRED`).

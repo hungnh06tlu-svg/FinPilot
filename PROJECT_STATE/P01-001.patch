@@ -1,0 +1,1634 @@
+diff --git a/.env.example b/.env.example
+index 8609a88..65868d3 100644
+--- a/.env.example
++++ b/.env.example
+@@ -1,7 +1,3 @@
+-# GEMINI_API_KEY: Required for Gemini AI API calls.
+-# This is a placeholder key.
+-# AI Studio automatically injects this at runtime from user secrets.
+-# Users configure this via the Secrets panel in the AI Studio UI.
+-# IMPORTANT: Uncomment the line below if your app uses the Gemini API.
+-# If left commented out, the key will NOT be packaged in the APK.
+-# GEMINI_API_KEY=MY_GEMINI_API_KEY
++# FinPilot Environment Template
++# Per ADR-006 and ADR-012, FinPilot MVP uses zero backend servers and excludes Gemini/AI features.
++# Do not commit OAuth client secrets, API keys, or user credentials to this repository.
+diff --git a/PROJECT_STATE/CHANGELOG.md b/PROJECT_STATE/CHANGELOG.md
+index 9b73ece..8728ffc 100644
+--- a/PROJECT_STATE/CHANGELOG.md
++++ b/PROJECT_STATE/CHANGELOG.md
+@@ -1,11 +1,27 @@
+ # CHANGELOG — FinPilot
+ 
+ **Document ID:** P00-CHANGELOG  
+-**Phase:** P00 — Foundation  
++**Phase:** P01 — Project and Storage Foundation  
+ **Last Updated:** 2026-12-14  
+ 
+ ---
+ 
++## [2026-12-14] — P01-001: Repository & 4-Layer Module Foundation + Metadata Audit (`PARTIAL` / `PATCH GENERATED — SYNC PENDING`)
++
++### Changed & Added
++- Verified `GitHub/main` baseline commit `461b45279f91868cb789b0526d1cc5674cda81cb` (`84/84` blobs matched AI Studio workspace).
++- Conducted read-only metadata audit in `/PROJECT_STATE/P01-001-METADATA-AUDIT.md`; left `/metadata.json` byte-for-byte unmodified (`OPEN / DEFERRED` per owner directive).
++- Reconciled Android identity to **FinPilot** (`settings.gradle.kts`, `strings.xml`, `themes.xml`, `AndroidManifest.xml`, `app/build.gradle.kts` `applicationId`/`namespace = "com.hungnh06tlu.finpilot"`, `com.hungnh06tlu.finpilot` packages).
++- Removed excluded Firebase/Google Services/Secrets plugins & dependencies (`CONF-001`), cleaned `/.env.example` (`GEMINI_API_KEY` instructions) and `gradle.properties` (`googleServices.missing.passthrough`), and removed unused Room/network dependencies from `:app` while keeping `Room`/`DataStore` unimplemented (`CONF-004`).
++- Created 4 Gradle modules (`:domain`, `:application`, `:infrastructure`, `:app`) with `compile_applet` success and `9/9` passing unit/boundary/Robolectric tests (`ArchitectureBoundaryTest`, module boundary tests, `ExampleUnitTest`, `ExampleRobolectricTest`).
++- Generated `P01-001-METADATA-AUDIT.md`, `P01-001-EXECUTION-REPORT.md`, `P01-001-CHANGED-FILES.md`, `P01-001-SHA256-MANIFEST.txt`, and `P01-001.patch`.
++
++### Unchanged & Open
++- `/metadata.json`, `debug.keystore`, `debug.keystore.base64`, `signingConfigs`, `FINANCIAL_RULES.md`, Space Isolation invariants, and historical `P00` artifacts remain unmodified.
++- `P01-001` status is `PARTIAL` (`PATCH GENERATED — SYNC PENDING`) pending owner metadata decision and external GitHub sync; `P01-002` remains `NOT STARTED`.
++
++---
++
+ ## [2026-12-14] — P00-008R3: Post-Sync State Reconciliation
+ 
+ ### Changed & Added
+diff --git a/PROJECT_STATE/CURRENT_TASK.md b/PROJECT_STATE/CURRENT_TASK.md
+index d5aa130..8f03fcf 100644
+--- a/PROJECT_STATE/CURRENT_TASK.md
++++ b/PROJECT_STATE/CURRENT_TASK.md
+@@ -1,49 +1,41 @@
+ # CURRENT TASK — FinPilot
+ 
+-**Active Next Task ID:** `P01-001`  
++**Active Task ID:** `P01-001`  
+ **Title:** `P01-001 — Repository & 4-Layer Module Foundation (Template Cleanup)`  
+ **Phase:** `P01 — Project and Storage Foundation`  
+-**Status:** `READY / UNLOCKED` *(Gate `P00-008` `COMPLETE & APPROVED`; `P00-008R2` `SYNCED & VERIFIED ON GITHUB/MAIN` at `e997620`; `P01-001` `NOT STARTED` — requires separate explicit owner authorization)*  
++**Status:** `PARTIAL` *(`PATCH GENERATED — SYNC PENDING` beyond `GitHub/main` `461b45279f91868cb789b0526d1cc5674cda81cb`; Android code/4-layer skeleton implemented & verified; `/metadata.json` decision `OPEN / DEFERRED` per owner instruction)*  
+ **Last Updated:** 2026-12-14  
+ 
+ ---
+ 
+-## 1. Handoff Context (Phase `P00` Closed)
++## 1. Handoff Context
+ 
+-- `P00-DOC-001` & `GOV-REPO-002` established the initial 17 `/PROJECT_STATE/` governance documents and audited the canonical repository `https://github.com/hungnh06tlu-svg/FinPilot` (`main`).
+-- `P00-DOC-002` reconciled canonical **FinPilot** identity, `finpilot.*.v1` schemas, Google AI Studio + Android (`Kotlin + Jetpack Compose`) platform (`ADR-018`), and Android non-authoritative local cache; synchronized to `GitHub/main` at commit `8381cfe0469ca6e8743e425e49ed04d58a77e293` (`2026-12-14T07:04:30Z`).
+-- `P00-008` independently audited all 13 mandatory governance domains (`13/13 PASS`, `0` CRITICAL/HIGH findings, `GO` recommendation); synchronized to `GitHub/main` at commit `82bc3edd108748f37904d9e4ba318fdcdfd67b44` (`2026-12-14T08:21:55Z`).
+-- `P00-008R1` independently verified all 3 `P00-008` audit artifacts directly against `GitHub/main` (`3/3 VERIFIED`); synchronized to `GitHub/main` at commit `1aa21f947cb1d41f3837d562579c5725cc3855d5` (`2026-12-14T08:49:29Z`).
+-- `P00-008R2` closed `P00-008` as **`COMPLETE & APPROVED`**, marked Phase `P00` **`COMPLETE`**, resolved `FIND-001`, recorded `FIND-002` & `FIND-003`, and was **`SYNCED & VERIFIED ON GITHUB/MAIN`** at commit `e997620c72bf17d4589ebf7a149f07f16a0b55d6` (`2026-12-14T09:20:20Z`).
+-- **`P00-008R3` (Current Post-Sync Reconciliation):** Reconciled current-state workspace governance documents against `GitHub/main` HEAD `e997620c72bf17d4589ebf7a149f07f16a0b55d6` while preserving all `P00-008R2` historical artifacts. **`P01-001` remains `READY / UNLOCKED` (`NOT STARTED`)** and requires separate explicit owner authorization before implementation begins.
++- Phase `P00` (`P00-DOC-001` through `P00-008R3R1` closeout) is `COMPLETE` and `SYNCED & VERIFIED ON GITHUB/MAIN` at baseline commit `461b45279f91868cb789b0526d1cc5674cda81cb` (`2026-12-14T16:13:07Z`, `84/84` blobs matched AI Studio workspace prior to `P01-001`).
++- Under explicit Owner authorization for `P01-001` ONLY (with instruction to audit `metadata.json` without modifying `/metadata.json` or its `MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API` flag):
++  - `PROJECT_STATE/P01-001-METADATA-AUDIT.md` completed (`OPEN / DEFERRED`).
++  - Android identity aligned to **FinPilot** (`com.hungnh06tlu.finpilot`), Firebase/Google Services/Secrets dependencies & `.env.example` `GEMINI_API_KEY` instructions removed, and 4 Gradle modules (`:domain`, `:application`, `:infrastructure`, `:app`) built & tested cleanly.
++  - `P01-002` remains **`NOT STARTED`** and MUST NOT start without separate explicit owner authorization.
+ 
+ ---
+ 
+-## 2. P01-001 — Repository & 4-Layer Module Foundation Specification (`READY / UNLOCKED`)
+-
+-### 2.1 Prerequisites & Governance Controls
+-- `P00-008`: **`COMPLETE & APPROVED`** (verified at `82bc3edd108748f37904d9e4ba318fdcdfd67b44` & `1aa21f947cb1d41f3837d562579c5725cc3855d5`; `P00-008R2` closure `SYNCED & VERIFIED ON GITHUB/MAIN` at `e997620c72bf17d4589ebf7a149f07f16a0b55d6`).
+-- **`FIND-002` Sync Discipline:** Because the AI Studio container lacks `.git`, `origin` remote, and GitHub push credentials, `P00-008R3` and every subsequent `P01+` task MUST export a verified unified patch + SHA-256 manifest against live `GitHub/main` HEAD and wait for external sync verification before claiming remote synchronization.
+-- **Authorization Gate:** `P01-001` implementation MUST NOT start without separate explicit owner authorization.
+-
+-### 2.2 Authorized Scope for `P01-001` (When Explicitly Started)
+-1. **Resolve `FIND-003` Template Baseline Conflicts (`CONF-001`–`CONF-004`):**
+-   - `CONF-001`: Clean up / exclude template Firebase & AI dependencies (`firebase-bom`, `firebase-ai`, `firebase-appcheck-*`, commented `firebase-firestore`/`firebase-auth`, `google-services` plugin) in `/app/build.gradle.kts` per `ADR-006` and `ADR-012` (subject to owner-approved build rules).
+-   - `CONF-002`: Clean up / align `/.env.example` (`GEMINI_API_KEY`) and evaluate `/metadata.json` (`MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API` platform rule vs MVP AI exclusion) with explicit owner confirmation.
+-   - `CONF-003`: Reconcile product identity to **FinPilot** across `app/src/main/res/values/strings.xml`, `settings.gradle.kts`, `metadata.json` (`name`/`description`), and set a unique `applicationId` while keeping `namespace` / `debug.keystore*` / signingConfigs intact.
+-   - `CONF-004`: Evaluate optional Android non-authoritative local cache options (`Room` vs `DataStore` vs none) without pre-approval and without violating Drive `AppDataFolder` as sole source of truth (`ADR-009`, `ADR-018`).
+-2. **Establish 4-Layer Architecture Skeleton (`ADR-013`–`ADR-018`):**
+-   - Structure `domain` (pure Kotlin, zero `android.*` / UI / Google / storage imports), `application`, `infrastructure`, and `presentation` (Jetpack Compose) modules/packages with enforceable dependency boundaries.
+-   - Add architecture/package-boundary verification checks (`P01-007` foundation) and keep `P01` strictly inside **Core + Config/Infra Foundation** (no feature UI screens from `P04`/`P05`).
+-
+-### 2.3 Strict Boundaries for `P01-001`
+-- Do NOT alter `FINANCIAL_RULES.md` or Space Isolation invariants (`PERSONAL`, `FAMILY`, `BUSINESS`, `OTHER`).
+-- Do NOT introduce Cloud SQL, Firestore, Firebase Auth, Firebase RTDB, permanent backend servers, or AI financial advisory features.
+-- Do NOT implement `P04`/`P05` feature UI before `P01`–`P03` Core contracts and tests are complete.
+-- Do NOT modify `debug.keystore`, `debug.keystore.base64`, or `signingConfigs` in `/app/build.gradle.kts`.
+-
+-### 2.4 `P01-001` Acceptance Criteria (Future Execution Gate)
+-`P01-001` may ONLY be marked `COMPLETE` when:
+-1. Template identity (`FinPilot`), `CONF-001`–`CONF-004` resolutions, and the 4-layer package/module structure compile cleanly (`compile_applet` / Gradle verification logged).
+-2. Domain layer has zero `android.*`, `androidx.*`, `com.google.*`, UI, or storage provider dependencies (`ADR-017`).
+-3. A verified patch + SHA-256 manifest (per `FIND-002`) and full 10-section `AI_GOVERNANCE.md` report with evidence are recorded in `EVIDENCE_INDEX.md`, `TASK_REGISTRY.md`, `MASTER_STATE.md`, `CHANGELOG.md`, and `CURRENT_TASK.md`.
++## 2. P01-001 — Execution Status & Remaining Gates
++
++### 2.1 Completed in `P01-001` (`PATCH GENERATED — SYNC PENDING`)
++1. **`CONF-001` Resolved:** Removed `firebase-bom`, `firebase-ai`, `firebase-appcheck-*`, `google-services` plugin, `secrets` plugin, `googleServices.missing.passthrough`, and commented Firebase placeholders from Gradle/TOML/properties.
++2. **`CONF-002` Split:** Removed `GEMINI_API_KEY` template instructions from `/.env.example`. Audited `/metadata.json` in `PROJECT_STATE/P01-001-METADATA-AUDIT.md` without modifying `/metadata.json` (`OPEN / DEFERRED`).
++3. **`CONF-003` Split:** Updated `settings.gradle.kts` (`FinPilot`), `strings.xml` (`FinPilot`), `themes.xml` (`Theme.FinPilot`), `AndroidManifest.xml`, `app/build.gradle.kts` (`namespace`/`applicationId = "com.hungnh06tlu.finpilot"`), and moved source packages to `com.hungnh06tlu.finpilot`. `metadata.json` `"name"` / `"description"` remain `OPEN / DEFERRED`.
++4. **`CONF-004` Evaluated & Unimplemented:** Evaluated `Room`, `DataStore`, and no local cache against `ADR-009` and `ADR-018`; removed unused `androidx.room.*` / KSP `room-compiler` from `:app`; left cache choice unimplemented until explicitly approved.
++5. **4-Layer Gradle Module Skeleton (`ADR-013`–`ADR-018`):** Created `:domain` (pure Kotlin JVM), `:application` (pure Kotlin JVM -> `:domain`), `:infrastructure` (Android library -> `:application`, `:domain`), and `:app` (`presentation` -> `:application` only), verified by `compile_applet` and `9/9` unit/boundary/Robolectric tests.
++
++### 2.2 Remaining Gates Before `P01-001` May Be Marked `COMPLETE`
++1. **Owner Decision on `/metadata.json` (`OPEN / DEFERRED`):** Decide whether to populate `"name"`/`"description"` and keep or remove `MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API` (see `PROJECT_STATE/P01-001-METADATA-AUDIT.md`).
++2. **External GitHub Synchronization (`FIND-002`):** Apply `PROJECT_STATE/P01-001.patch` to `GitHub/main` (`461b45279f91868cb789b0526d1cc5674cda81cb`) and verify live remote sync.
++
++### 2.3 Strict Boundaries Preserved
++- `/metadata.json`, `debug.keystore`, `debug.keystore.base64`, `signingConfigs`, `FINANCIAL_RULES.md`, Space Isolation invariants, and historical `P00` artifacts remain completely unmodified.
++- Zero `P01-002`–`P01-006` contracts/Drive/OAuth logic, zero `P02`/`P03` financial math, and zero `P04`/`P05` feature UI added.
++
++---
++
++## 3. Next Task (Blocked Until `P01-001` Closure & Explicit Owner Authorization)
++- **`P01-002` — Domain & Application Contracts (UI Contract & DTOs)** — `NOT STARTED`.
+diff --git a/PROJECT_STATE/DETAILED_PLAN.md b/PROJECT_STATE/DETAILED_PLAN.md
+index ecd1105..12082ac 100644
+--- a/PROJECT_STATE/DETAILED_PLAN.md
++++ b/PROJECT_STATE/DETAILED_PLAN.md
+@@ -31,7 +31,7 @@ Every phase separates tasks into:
+ ## Phase P01 — Project and Storage Foundation *(Core + Infra Workstream Only)*
+ Prerequisite: `P00-008` `COMPLETE & APPROVED` *(Satisfied via `P00-008R2`, `SYNCED & VERIFIED`; separate explicit owner authorization required to start `P01-001`)*.
+ 
+-1. **P01-001 — Repository & Module Foundation (Core + Config) [`READY / UNLOCKED`, NOT STARTED]:**
++1. **P01-001 — Repository & Module Foundation (Core + Config) [`PARTIAL` — `PATCH GENERATED — SYNC PENDING`, metadata `OPEN / DEFERRED`]:**
+    - Reconcile Android Gradle project (`FinPilot` naming, unique `applicationId`, and owner-approved cleanup of excluded Firebase/AI dependencies and `.env.example` `GEMINI_API_KEY` noise; `FIND-003` / `CONF-001`–`CONF-004`).
+    - Establish strict 4-layer package/module structure (`domain`, `application`, `infrastructure`, `presentation`) enforcing dependency rules (`ADR-013`–`ADR-018`) and patch/manifest export workflow (`FIND-002`).
+ 2. **P01-002 — Domain & Application Contracts (Core):**
+diff --git a/PROJECT_STATE/EVIDENCE_INDEX.md b/PROJECT_STATE/EVIDENCE_INDEX.md
+index 3384345..7f6717f 100644
+--- a/PROJECT_STATE/EVIDENCE_INDEX.md
++++ b/PROJECT_STATE/EVIDENCE_INDEX.md
+@@ -103,6 +103,18 @@
+   - **Changed Paths (`7` total, all under `/PROJECT_STATE/`):** `3` modified (`PROJECT_STATE/MASTER_STATE.md`, `PROJECT_STATE/EVIDENCE_INDEX.md`, `PROJECT_STATE/AI_GOVERNANCE.md`) + `4` added (`PROJECT_STATE/P00-008R3R1-CLOSEOUT-REPORT.md`, `PROJECT_STATE/P00-008R3R1-CLOSEOUT-EVIDENCE.md`, `PROJECT_STATE/P00-008R3R1-CLOSEOUT-MANIFEST.md`, `PROJECT_STATE/P00-008R3R1-CLOSEOUT.patch`); `81/81` blobs matched workspace 100%.
+ 
+ ### `EVID-P00-008R3R1-FINAL-SYNC` — Final Closeout Sync Status Update (2026-12-14)
+-- **Scope:** Minimal two-file update (`PROJECT_STATE/MASTER_STATE.md`, `PROJECT_STATE/EVIDENCE_INDEX.md`) recording `d19c06b78e8e85e6737c8d9c1ee30c28d6539c2a` verification; `P00` remains `COMPLETE`; `P01-001` remains `READY / UNLOCKED — NOT STARTED`.
++- **Scope:** Minimal two-file update (`PROJECT_STATE/MASTER_STATE.md`, `PROJECT_STATE/EVIDENCE_INDEX.md`) recording `d19c06b78e8e85e6737c8d9c1ee30c28d6539c2a` verification; `P00` remains `COMPLETE`; `P01-001` remained `READY / UNLOCKED — NOT STARTED`.
+ - **Artifacts Generated (inside `/PROJECT_STATE/`):** `P00-008R3R1-FINAL-SYNC.patch`, `P00-008R3R1-FINAL-SYNC-MANIFEST.md`, `P00-008R3R1-FINAL-SYNC-EVIDENCE.md`.
+-- **Sync Status (`EVID-P00-008R3R1-FINAL-SYNC`):** `COMPLETE — PATCH GENERATED, SYNC PENDING` beyond verified `GitHub/main` HEAD `d19c06b78e8e85e6737c8d9c1ee30c28d6539c2a`.
++- **GitHub Sync Status (`EVID-P00-008R3R1-FINAL-SYNC`):** **`SYNCED & VERIFIED ON GITHUB/MAIN`** at commit `461b45279f91868cb789b0526d1cc5674cda81cb` (`2026-12-14T16:13:07Z`, parent `d19c06b78e8e85e6737c8d9c1ee30c28d6539c2a`; `84/84` blobs matched AI Studio workspace 100%).
++
++### `EVID-P01-001` — Repository & 4-Layer Module Foundation + Metadata Audit (2026-12-14)
++- **Task:** `P01-001` (Strict Governance / Minimal Implementation / Evidence-Driven)
++- **Verified `GitHub/main` Baseline:** `461b45279f91868cb789b0526d1cc5674cda81cb` (`2026-12-14T16:13:07Z`, `84/84` blobs matched workspace prior to `P01-001` edits).
++- **Metadata Audit (`P01-001-METADATA-AUDIT.md`):** Audited Google AI Studio `metadata.json` and `MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API` using official `aistudio.google.com/docs` and direct container tests; `/metadata.json` kept byte-for-byte unmodified (SHA-256 `eef286e56b9aeff4edc0221fd2ee252874fd1d8e5ea79e83c3c04026ba55b5b2`), decision **`OPEN / DEFERRED`**.
++- **Authorized Implementation:**
++  - FinPilot Android identity (`rootProject.name = "FinPilot"`, `app_name = "FinPilot"`, `applicationId = "com.hungnh06tlu.finpilot"`, `namespace = "com.hungnh06tlu.finpilot"`, `Theme.FinPilot`, `com.hungnh06tlu.finpilot` packages; `debug.keystore*` and `signingConfigs` unchanged).
++  - Removed Firebase (`firebase-bom`, `firebase-ai`, `firebase-appcheck-*`, commented Firestore/Auth), `google-services`, `secrets` plugin, `googleServices.missing.passthrough`, unused `room`/`retrofit`/`okhttp`/`moshi` from `:app`, and `GEMINI_API_KEY` template text from `/.env.example`.
++  - Created 4-layer Gradle modules (`:domain`, `:application`, `:infrastructure`, `:app`) enforcing `ADR-013`–`ADR-017`; evaluated `Room` vs `DataStore` vs no cache (`CONF-004`, left unimplemented).
++- **Build & Test Verification:** `compile_applet` succeeded (`Build succeeded`); `./gradlew :domain:test :application:test :infrastructure:testDebugUnitTest :app:testDebugUnitTest` passed **`9/9` tests (`0` failures)** (`JAVA_TOOL_OPTIONS="-Duser.home=/home/appuser"` used for offline Robolectric SDK jar resolution); `:domain` `compileClasspath` confirmed pure `kotlin-stdlib:2.4.21` only.
++- **Deliverables Generated (inside `/PROJECT_STATE/`):** `P01-001-METADATA-AUDIT.md`, `P01-001-EXECUTION-REPORT.md`, `P01-001-CHANGED-FILES.md`, `P01-001-SHA256-MANIFEST.txt`, `P01-001.patch`.
++- **Final Status & Sync Status:** **`PARTIAL`** — **`PATCH GENERATED — SYNC PENDING`** beyond verified `GitHub/main` HEAD `461b45279f91868cb789b0526d1cc5674cda81cb` (`/metadata.json` remains `OPEN / DEFERRED`).
+diff --git a/PROJECT_STATE/MASTER_STATE.md b/PROJECT_STATE/MASTER_STATE.md
+index 1495a06..69d4e28 100644
+--- a/PROJECT_STATE/MASTER_STATE.md
++++ b/PROJECT_STATE/MASTER_STATE.md
+@@ -2,8 +2,8 @@
+ 
+ **Document ID:** P00-MASTER-STATE  
+ **Last Updated:** 2026-12-14  
+-**Current Phase:** `P01 — Project and Storage Foundation` *(Stage: `P01-001` `READY / UNLOCKED — NOT STARTED`)*  
+-**Phase P00 Status:** `COMPLETE & APPROVED` *(Owner approved `P00-008` closure; `P00-008R2` `e997620`, `P00-008R3` `95a30a5`, `P00-008R3R1` `530722c`, and `P00-008R3R1 FINAL CLOSEOUT & AI HANDOFF PROTOCOL` `d19c06b78e8e85e6737c8d9c1ee30c28d6539c2a` are `SYNCED & VERIFIED ON GITHUB/MAIN`)*  
++**Current Phase:** `P01 — Project and Storage Foundation` *(Stage: `P01-001` `PARTIAL` — `PATCH GENERATED — SYNC PENDING`; metadata decision `OPEN / DEFERRED`)*  
++**Phase P00 Status:** `COMPLETE & APPROVED` *(Owner approved `P00-008` closure; `P00-008R2` `e997620`, `P00-008R3` `95a30a5`, `P00-008R3R1` `530722c`, `P00-008R3R1 CLOSEOUT` `d19c06b`, and final sync artifacts `461b45279f91868cb789b0526d1cc5674cda81cb` are `SYNCED & VERIFIED ON GITHUB/MAIN`)*  
+ 
+ ---
+ 
+@@ -11,8 +11,8 @@
+ 
+ | Phase | Name | Status | Gate Note |
+ | :--- | :--- | :--- | :--- |
+-| **P00** | Foundation | `COMPLETE` | `P00-DOC-001`, `GOV-REPO-002`, `P00-DOC-002`, `P00-008` (`COMPLETE & APPROVED`), `P00-008R1` (`3/3 VERIFIED`), `P00-008R2` (`e997620`), `P00-008R3` (`95a30a5`), `P00-008R3R1` (`530722c`), and `P00-008R3R1 FINAL CLOSEOUT & AI HANDOFF PROTOCOL` (`SYNCED & VERIFIED` at `d19c06b`) |
+-| **P01** | Project and Storage Foundation | `READY / UNLOCKED` | `P00-008` passed & owner-approved; `P01-001` is `READY / UNLOCKED — NOT STARTED` (requires separate explicit owner authorization) |
++| **P00** | Foundation | `COMPLETE` | `P00-DOC-001`, `GOV-REPO-002`, `P00-DOC-002`, `P00-008` (`COMPLETE & APPROVED`), `P00-008R1` (`3/3 VERIFIED`), `P00-008R2` (`e997620`), `P00-008R3` (`95a30a5`), `P00-008R3R1` (`530722c`), `d19c06b`, and `461b452` (`SYNCED & VERIFIED`) |
++| **P01** | Project and Storage Foundation | `IN PROGRESS` | `P01-001` executed as `PARTIAL` (`PATCH GENERATED — SYNC PENDING` beyond `461b452`; `metadata.json` remains `OPEN / DEFERRED` per owner instruction); `P01-002` `NOT STARTED` |
+ | **P02** | Financial Core | `NOT STARTED` | Blocked until `P01` COMPLETE |
+ | **P03** | Accounts and Transfers | `NOT STARTED` | Blocked until `P02` COMPLETE |
+ | **P04** | UI Foundation and Transaction UX | `NOT STARTED` | Blocked until `P03` COMPLETE |
+@@ -33,25 +33,27 @@
+   - `e997620c72bf17d4589ebf7a149f07f16a0b55d6` (`2026-12-14T09:20:20Z`): `P00-008R2` governance closure & 4 artifacts synchronized (`21` changed paths in `/PROJECT_STATE/`; `69/69` blobs matched).
+   - `95a30a5044855b45a8cb7b157e9723a860385a43` (`2026-12-14T15:35:56Z`): `P00-008R3` post-sync state reconciliation & 4 artifacts synchronized (`11` changed paths in `/PROJECT_STATE/`; `73/73` blobs matched).
+   - `530722c65f85e3c9f93c3b120d9d454a50732891` (`2026-12-14T15:48:07Z`): `P00-008R3R1` final sync reconciliation (`6` changed paths in `/PROJECT_STATE/`: `2` modified, `4` added; `77/77` blobs matched).
+-  - `d19c06b78e8e85e6737c8d9c1ee30c28d6539c2a` (`2026-12-14T16:09:25Z`, parent `530722c65f85e3c9f93c3b120d9d454a50732891`): `P00-008R3R1 FINAL CLOSEOUT & AI HANDOFF PROTOCOL` (`docs(governance): add P00-008R3R1 closeout and AI handoff protocol`; `7` changed paths all under `/PROJECT_STATE/`: `3` modified `MASTER_STATE.md`, `EVIDENCE_INDEX.md`, `AI_GOVERNANCE.md` + `4` added closeout artifacts; `81/81` blobs matched workspace 100%).
++  - `d19c06b78e8e85e6737c8d9c1ee30c28d6539c2a` (`2026-12-14T16:09:25Z`, parent `530722c65f85e3c9f93c3b120d9d454a50732891`): `P00-008R3R1 FINAL CLOSEOUT & AI HANDOFF PROTOCOL` (`7` changed paths in `/PROJECT_STATE/`; `81/81` blobs matched).
++  - `461b45279f91868cb789b0526d1cc5674cda81cb` (`2026-12-14T16:13:07Z`, parent `d19c06b78e8e85e6737c8d9c1ee30c28d6539c2a`): `docs(governance): add P00-008R3R1 final closeout sync artifacts` (`84/84` blobs matched AI Studio workspace 100% prior to `P01-001` execution).
+ - **Development Environment & Target Platform:** Google AI Studio -> **Android application (Kotlin + Jetpack Compose)** (`ADR-018`).
+-- **Workspace Git Connectivity (`FIND-002` Operational Limitation Retained):** The AI Studio container has **no `.git` directory, no `origin` remote, and no GitHub push credentials** (AI Studio itself has never pushed and cannot push directly; all commits including `d19c06b78e8e85e6737c8d9c1ee30c28d6539c2a` were synchronized externally). Future tasks MUST follow `AI_GOVERNANCE.md` Section 5 (`Mandatory GitHub Synchronization & Handoff Workflow`), generating a verified patch + SHA-256 manifest and verifying external sync on `GitHub/main`.
+-- **Application Code Status (`FIND-003` Tracked):** Unmodified starter Android template (`My Application`, `com.example`, `Hello Android!`). Zero application source code, Gradle, dependency, or metadata changes were made in `P00`.
++- **Workspace Git Connectivity (`FIND-002` Operational Limitation Retained):** The AI Studio container has **no `.git` directory, no `origin` remote, and no GitHub push credentials** (all remote commits were synchronized externally). `P01-001` changes are exported as `PROJECT_STATE/P01-001.patch` + `PROJECT_STATE/P01-001-SHA256-MANIFEST.txt` against `461b45279f91868cb789b0526d1cc5674cda81cb` and remain **`PATCH GENERATED — SYNC PENDING`**.
++- **Application Code Status (`P01-001` Foundation Applied Locally):** Android template aligned to **FinPilot** (`rootProject.name = "FinPilot"`, `app_name = "FinPilot"`, `applicationId = "com.hungnh06tlu.finpilot"`, `namespace = "com.hungnh06tlu.finpilot"`), Firebase/Google Services/Secrets plugins & dependencies removed, `.env.example` cleaned of `GEMINI_API_KEY` instructions, and 4 Gradle modules (`:domain`, `:application`, `:infrastructure`, `:app`) established with passing compilation and boundary tests. `/metadata.json`, `debug.keystore`, `debug.keystore.base64`, and `signingConfigs` remain byte-for-byte unchanged.
+ 
+ ---
+ 
+-## 3. Open Conflicts & Pending Actions (Transferred to `P01-001` Scope / `FIND-002` & `FIND-003`)
++## 3. Open Conflicts & Pending Actions (`P01-001` Status & Carried Items)
+ 
+-| Conflict / Finding ID | Observed Workspace Reality | Approved FinPilot Baseline | Required Action (Target Phase) |
++| Conflict / Finding ID | Observed Workspace Reality | Approved FinPilot Baseline | Status / Required Action |
+ | :--- | :--- | :--- | :--- |
+-| `CONF-001` (`FIND-003`) | `app/build.gradle.kts` includes `firebase-bom`, `firebase-ai`, `firebase-appcheck-*`, and commented `firebase-firestore` / `firebase-auth` + `google-services` plugin | Firestore, Firebase Auth, Firebase RTDB, Cloud SQL, and AI advisory are strictly excluded | Execute cleanup in `P01-001` with owner approval |
+-| `CONF-002` (`FIND-003`) | `.env.example` contains `GEMINI_API_KEY` instructions; `metadata.json` contains `MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API` | AI financial advisory excluded from FinPilot MVP | Evaluate & clean up in `P01-001` with owner approval (respecting platform `metadata.json` rules) |
+-| `CONF-003` (`FIND-003`) | `strings.xml` & `settings.gradle.kts` say `My Application`; `metadata.json` has empty `name`/`description`; `applicationId` is `com.example` | Canonical product identity is **FinPilot** | Update `strings.xml`, `settings.gradle.kts`, `metadata.json`, unique `applicationId` in `P01-001` |
+-| `CONF-004` (`FIND-003`) | Local cache technology for Android (`Room` vs `DataStore` vs none) | Optional **Android non-authoritative local cache** only (`ADR-018`); Drive `AppDataFolder` is source of truth | Evaluate `Room`/`DataStore` in `P01`; neither is pre-approved |
+-| `CONF-005` (`FIND-002`) | `P00-DOC-002`, `P00-008`, `P00-008R1`, `P00-008R2` (`e997620`), `P00-008R3` (`95a30a5`), `P00-008R3R1` (`530722c`), and `P00-008R3R1 FINAL CLOSEOUT & AI HANDOFF PROTOCOL` (`d19c06b`) are externally synced & verified on `GitHub/main`, while the AI Studio container still lacks `.git`, `origin` remote, and GitHub push credentials | `hungnh06tlu-svg/FinPilot` (`main`) is canonical repository truth (`AI_GOVERNANCE.md` Section 5); sync claims require live verification | Enforce `AI_GOVERNANCE.md` Section 5 (patch + manifest + external GitHub sync verification) on all future tasks (`P01+`) |
++| `CONF-001` (`FIND-003`) | Removed `firebase-bom`, `firebase-ai`, `firebase-appcheck-*`, `google-services`, `secrets` plugin, `googleServices.missing.passthrough`, and commented `firebase-firestore` / `firebase-auth` from Gradle/TOML/properties | Firestore, Firebase Auth, Firebase RTDB, Cloud SQL, and AI advisory strictly excluded (`ADR-006`, `ADR-012`) | **Resolved in workspace (`PATCH GENERATED — SYNC PENDING`)** |
++| `CONF-002` (`FIND-003`) | `.env.example` cleaned of `GEMINI_API_KEY`; `/metadata.json` remains byte-for-byte unmodified (`name: ""`, `description: ""`, `MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API`) per Owner instruction | AI financial advisory excluded from MVP (`ADR-012`); `metadata.json` requires Owner decision (`P01-001-METADATA-AUDIT.md`) | **`.env.example` resolved; `metadata.json` `OPEN / DEFERRED`** |
++| `CONF-003` (`FIND-003`) | `strings.xml`, `settings.gradle.kts`, `themes.xml`, `AndroidManifest.xml`, `app/build.gradle.kts`, and `com.hungnh06tlu.finpilot` packages updated to **FinPilot**; `metadata.json` `name`/`description` still empty (`""`) | Canonical product identity is **FinPilot** | **Android project resolved; `metadata.json` `OPEN / DEFERRED`** |
++| `CONF-004` (`FIND-003`) | Unused `androidx.room.*` / KSP `room-compiler` removed from `:app`; neither `Room` nor `DataStore` implemented in `:infrastructure` or `:domain` | Optional **Android non-authoritative local cache** only (`ADR-009`, `ADR-018`); Drive `AppDataFolder` is source of truth | **Evaluated (`Room` vs `DataStore` vs none) & intentionally unimplemented in `P01-001`** |
++| `CONF-005` (`FIND-002`) | `P01-001` changes exist in workspace and verified patch against `461b45279f91868cb789b0526d1cc5674cda81cb`, not yet pushed to `GitHub/main` | `hungnh06tlu-svg/FinPilot` (`main`) is canonical repository truth (`AI_GOVERNANCE.md` §5) | **`PATCH GENERATED — SYNC PENDING`** (apply `P01-001.patch` externally & verify live `GitHub/main`) |
+ 
+ ---
+ 
+ ## 4. Next Authorized Step
+ 
+-Phase `P00` is **`COMPLETE`** and `P00-008R3R1 FINAL CLOSEOUT & AI HANDOFF PROTOCOL` is **`SYNCED & VERIFIED ON GITHUB/MAIN`** (`d19c06b78e8e85e6737c8d9c1ee30c28d6539c2a`, parent `530722c65f85e3c9f93c3b120d9d454a50732891`). Sync the final two-file sync-status update patch externally if desired. **`P01-001 — Repository & 4-Layer Module Foundation (Template Cleanup)`** remains **`READY / UNLOCKED — NOT STARTED`**, and MUST NOT begin without separate explicit owner authorization.
++1. **External Sync & Metadata Owner Decision:** Review `PROJECT_STATE/P01-001-METADATA-AUDIT.md` and `PROJECT_STATE/P01-001-EXECUTION-REPORT.md`, decide `/metadata.json` (`OPEN / DEFERRED`), and synchronize `PROJECT_STATE/P01-001.patch` to `GitHub/main` (`461b45279f91868cb789b0526d1cc5674cda81cb` parent).
++2. **Next Task (`NOT STARTED`):** **`P01-002 — Domain & Application Contracts (UI Contract & DTOs)`** remains **`NOT STARTED`** and MUST NOT begin without explicit owner authorization and `P01-001` closure/sync verification.
+diff --git a/PROJECT_STATE/P01-001-CHANGED-FILES.md b/PROJECT_STATE/P01-001-CHANGED-FILES.md
+new file mode 100644
+index 0000000..ffb1dd7
+--- /dev/null
++++ b/PROJECT_STATE/P01-001-CHANGED-FILES.md
+@@ -0,0 +1,82 @@
++# P01-001 CHANGED FILES — FinPilot
++
++**Task:** `P01-001 — Repository & 4-Layer Module Foundation (Template Cleanup)`  
++**Verified Baseline (`GitHub/main`):** `461b45279f91868cb789b0526d1cc5674cda81cb` (`2026-12-14T16:13:07Z`)  
++**Status:** `PARTIAL` (`PATCH GENERATED — SYNC PENDING`)  
++**Date:** 2026-12-14  
++
++---
++
++## 1. Summary Counts (vs Baseline `461b45279f91868cb789b0526d1cc5674cda81cb`)
++
++- **Modified existing files:** `15` (`9` build/config/app files + `6` `/PROJECT_STATE/` governance docs)
++- **Added new files:** `23` (`18` 4-layer module/package files + `3` `/PROJECT_STATE/` `P01-001` docs in `.patch`, plus `P01-001.patch` and `P01-001-SHA256-MANIFEST.txt`)
++- **Deleted files:** `7` (legacy `com.example` template files replaced by `com.hungnh06tlu.finpilot`)
++- **Total paths in `P01-001.patch`:** `43` (`15` modified + `21` added + `7` deleted)
++- **Explicitly Unmodified Protected Files:** `/metadata.json`, `debug.keystore`, `debug.keystore.base64`, `signingConfigs` in `app/build.gradle.kts`, `FINANCIAL_RULES.md`, `ARCHITECTURE.md`, `ARCHITECTURE_DECISION_LOG.md`, and all historical `P00-*` artifacts.
++
++---
++
++## 2. Modified Existing Files (`15`)
++
++| # | Path | Category | Summary of Change |
++|---:|---|---|---|
++| 1 | `.env.example` | Config | Removed obsolete `GEMINI_API_KEY` template instructions; kept neutral FinPilot zero-backend comment (`ADR-006`, `ADR-012`). |
++| 2 | `build.gradle.kts` | Gradle | Removed `secrets` and `google-services` plugin aliases; added `android-library` and `kotlin-jvm` plugin aliases (`apply false`). |
++| 3 | `settings.gradle.kts` | Gradle | Set `rootProject.name = "FinPilot"`; included `:domain`, `:application`, `:infrastructure`, and `:app`. |
++| 4 | `gradle.properties` | Gradle | Removed obsolete `googleServices.missing.passthrough=true` property. |
++| 5 | `gradle/libs.versions.toml` | Gradle | Removed `firebaseBom`, `secretsGradlePlugin`, `googleServices`, `firebase-*` library entries, and `secrets`/`google-services` plugins; added `android-library` and `kotlin-jvm` plugins. |
++| 6 | `app/build.gradle.kts` | Gradle | Set `namespace` and `applicationId` to `com.hungnh06tlu.finpilot`; removed `google-services`, `secrets`, `ksp`, `firebase-*`, unused `room`/`retrofit`/`okhttp`/`moshi`; added `implementation(project(":application"))` only; preserved `signingConfigs` and `buildTypes.*.signingConfig` intact. |
++| 7 | `app/src/main/AndroidManifest.xml` | Android | Updated `@style/Theme.MyApplication` references to `@style/Theme.FinPilot`. |
++| 8 | `app/src/main/res/values/strings.xml` | Android | Changed `app_name` from `My Application` to `FinPilot`. |
++| 9 | `app/src/main/res/values/themes.xml` | Android | Renamed `Theme.MyApplication` to `Theme.FinPilot`. |
++| 10 | `PROJECT_STATE/MASTER_STATE.md` | Governance | Updated phase/task status to `P01-001` `PARTIAL` (`PATCH GENERATED — SYNC PENDING`), `CONF-001`–`CONF-005`, and `461b452` history. |
++| 11 | `PROJECT_STATE/CURRENT_TASK.md` | Governance | Updated `P01-001` status to `PARTIAL`, open metadata gate, and blocked `P01-002` next-task status. |
++| 12 | `PROJECT_STATE/TASK_REGISTRY.md` | Governance | Updated `P01-001` to `PARTIAL` (`EVID-P01-001`) and `P00-008R3` to `SYNCED & VERIFIED at 95a30a5`. |
++| 13 | `PROJECT_STATE/EVIDENCE_INDEX.md` | Governance | Updated `EVID-P00-008R3R1-FINAL-SYNC` sync verification (`461b452`) and added `EVID-P01-001`. |
++| 14 | `PROJECT_STATE/CHANGELOG.md` | Governance | Added `P01-001` changelog entry while preserving `P00` history. |
++| 15 | `PROJECT_STATE/DETAILED_PLAN.md` | Governance | Updated `P01-001` tag to `PARTIAL` (`PATCH GENERATED — SYNC PENDING`, metadata `OPEN / DEFERRED`). |
++
++---
++
++## 3. Added Files (`23`)
++
++### 3.1 Four-Layer Module Foundation & Migrated `com.hungnh06tlu.finpilot` Files (`18`)
++1. `domain/build.gradle.kts` — Pure Kotlin JVM build file (`org.jetbrains.kotlin.jvm`, zero Android/Google/Firebase/storage deps).
++2. `domain/src/main/kotlin/com/hungnh06tlu/finpilot/domain/DomainLayerMarker.kt` — Minimal `:domain` layer boundary marker.
++3. `domain/src/test/kotlin/com/hungnh06tlu/finpilot/domain/DomainLayerBoundaryTest.kt` — Pure JVM unit test for `:domain`.
++4. `application/build.gradle.kts` — Pure Kotlin JVM build file (`implementation(project(":domain"))` only).
++5. `application/src/main/kotlin/com/hungnh06tlu/finpilot/application/ApplicationBoundaryContract.kt` — Minimal `ApplicationContract` & `ApplicationLayerMarker`.
++6. `application/src/test/kotlin/com/hungnh06tlu/finpilot/application/ApplicationLayerBoundaryTest.kt` — Pure JVM unit test for `:application`.
++7. `infrastructure/build.gradle.kts` — Android library build file depending on `:application` and `:domain` (no Firebase/Room/DataStore).
++8. `infrastructure/consumer-rules.pro` — ProGuard consumer rules placeholder for `:infrastructure`.
++9. `infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/InfrastructureLayerMarker.kt` — Minimal `:infrastructure` boundary marker implementing `ApplicationContract`.
++10. `infrastructure/src/test/kotlin/com/hungnh06tlu/finpilot/infrastructure/InfrastructureLayerBoundaryTest.kt` — Unit test for `:infrastructure`.
++11. `app/src/main/java/com/hungnh06tlu/finpilot/MainActivity.kt` — Minimal presentation entry point wired only to `:application` (`FinPilotTheme`).
++12. `app/src/main/java/com/hungnh06tlu/finpilot/presentation/ui/theme/Color.kt` — Theme colors under FinPilot presentation package.
++13. `app/src/main/java/com/hungnh06tlu/finpilot/presentation/ui/theme/Theme.kt` — Renamed `FinPilotTheme` composable.
++14. `app/src/main/java/com/hungnh06tlu/finpilot/presentation/ui/theme/Type.kt` — Material 3 typography under FinPilot presentation package.
++15. `app/src/test/java/com/hungnh06tlu/finpilot/ExampleUnitTest.kt` — Migrated JUnit test.
++16. `app/src/test/java/com/hungnh06tlu/finpilot/ExampleRobolectricTest.kt` — Migrated Robolectric test asserting `R.string.app_name == "FinPilot"`.
++17. `app/src/test/java/com/hungnh06tlu/finpilot/ArchitectureBoundaryTest.kt` — Automated 4-layer import isolation & Firebase/Gemini exclusion verification tests (`4` test cases).
++18. `app/src/androidTest/java/com/hungnh06tlu/finpilot/ExampleInstrumentedTest.kt` — Migrated instrumented test template.
++
++### 3.2 Governance & Audit Deliverables under `/PROJECT_STATE/` (`5` total files: `3` included in `P01-001.patch` + `P01-001.patch` + `P01-001-SHA256-MANIFEST.txt`)
++1. `PROJECT_STATE/P01-001-METADATA-AUDIT.md` — Read-only metadata rules audit (`OPEN / DEFERRED`). *(in `.patch`)*
++2. `PROJECT_STATE/P01-001-CHANGED-FILES.md` — This file inventory. *(in `.patch`)*
++3. `PROJECT_STATE/P01-001-EXECUTION-REPORT.md` — 10-section execution report per `AI_GOVERNANCE.md`. *(in `.patch`)*
++4. `PROJECT_STATE/P01-001.patch` — Unified Git patch against `461b45279f91868cb789b0526d1cc5674cda81cb`. *(patch artifact itself)*
++5. `PROJECT_STATE/P01-001-SHA256-MANIFEST.txt` — SHA-256 manifest covering all changed/added files and `P01-001.patch`. *(manifest artifact itself)*
++
++---
++
++## 4. Deleted Files (`7`)
++
++Legacy `com.example` template files replaced by `com.hungnh06tlu.finpilot`:
++1. `app/src/main/java/com/example/MainActivity.kt`
++2. `app/src/main/java/com/example/ui/theme/Color.kt`
++3. `app/src/main/java/com/example/ui/theme/Theme.kt`
++4. `app/src/main/java/com/example/ui/theme/Type.kt`
++5. `app/src/test/java/com/example/ExampleUnitTest.kt`
++6. `app/src/test/java/com/example/ExampleRobolectricTest.kt`
++7. `app/src/androidTest/java/com/example/ExampleInstrumentedTest.kt`
+diff --git a/PROJECT_STATE/P01-001-EXECUTION-REPORT.md b/PROJECT_STATE/P01-001-EXECUTION-REPORT.md
+new file mode 100644
+index 0000000..e372963
+--- /dev/null
++++ b/PROJECT_STATE/P01-001-EXECUTION-REPORT.md
+@@ -0,0 +1,139 @@
++# P01-001 EXECUTION REPORT — FinPilot
++
++**Task ID:** `P01-001 — Repository & 4-Layer Module Foundation (Template Cleanup)`  
++**Canonical Repository:** `https://github.com/hungnh06tlu-svg/FinPilot` (`main`)  
++**Verified Baseline Commit:** `461b45279f91868cb789b0526d1cc5674cda81cb` (`2026-12-14T16:13:07Z`)  
++**Execution Date:** 2026-12-14  
++**Mode:** `STRICT GOVERNANCE / MINIMAL IMPLEMENTATION / EVIDENCE-DRIVEN`  
++
++---
++
++## 1. Scope
++
++Execute all authorized `P01-001` work that does **not** depend on modifying `/metadata.json` or its `MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API` flag:
++- Pre-execution verification against live `GitHub/main` HEAD (`461b45279f91868cb789b0526d1cc5674cda81cb`) and workspace inspection.
++- Read-only audit of Google AI Studio `metadata.json` rules (`PROJECT_STATE/P01-001-METADATA-AUDIT.md`) without modifying `/metadata.json`.
++- FinPilot Android identity alignment (`rootProject.name`, `app_name`, `applicationId`, `namespace`, package migration) while preserving `debug.keystore`, `debug.keystore.base64`, and `signingConfigs`.
++- Removal of prohibited Firebase, Google Services, Secrets Gradle Plugin, and `.env.example` `GEMINI_API_KEY` template references (`CONF-001`, `.env.example` part of `CONF-002`).
++- Establishment of the 4-layer Gradle module foundation (`:domain`, `:application`, `:infrastructure`, `:app`) with enforceable compile-time dependency boundaries (`ADR-013`–`ADR-018`) and minimal boundary markers only.
++- Evaluation of `CONF-004` local cache options (`Room` vs `DataStore` vs none) without pre-mature implementation.
++- Strict exclusions: zero `P01-002`–`P01-006` contracts/Drive/OAuth logic, zero `P02`/`P03` financial entities/math, zero `P04`/`P05` feature UI, and zero modifications to `FINANCIAL_RULES.md` or Space Isolation invariants.
++
++---
++
++## 2. Audit
++
++### 2.1 Baseline Synchronization Check (Before Edits)
++- Live `GitHub/main` HEAD verified at `461b45279f91868cb789b0526d1cc5674cda81cb` (`docs(governance): add P00-008R3R1 final closeout sync artifacts`, parent `d19c06b78e8e85e6737c8d9c1ee30c28d6539c2a`).
++- Recursive tree check confirmed **`84/84` GitHub blobs matched the AI Studio workspace 100%** (`mismatched = []`, `missing_in_ws = []`). Workspace contained only un-tracked build/signing files (`.build-outputs/app-debug.apk`, `debug.keystore`, `debug.keystore.base64`).
++- AI Studio container verified as having no `.git` directory, no `origin` remote, and no push credentials (`FIND-002`).
++
++### 2.2 Workspace vs Documentation Reconciliation (`CONF-001`–`CONF-004`)
++- `settings.gradle.kts` (`My Application`), `strings.xml` (`My Application`), `themes.xml` (`Theme.MyApplication`), and `app/build.gradle.kts` (`com.example`) conflicted with canonical **FinPilot** identity (`CONF-003`).
++- `app/build.gradle.kts`, `build.gradle.kts`, `gradle/libs.versions.toml`, and `gradle.properties` included `firebase-bom`, `firebase-ai`, `firebase-appcheck-*`, `google-services`, `secrets`, `googleServices.missing.passthrough=true`, and commented `firebase-firestore`/`firebase-auth` (`CONF-001`), plus unused `androidx.room.*`, `ksp`, `retrofit`, `okhttp`, and `moshi` inside `:app`.
++- `.env.example` contained `GEMINI_API_KEY` template instructions (`CONF-002`).
++- `metadata.json` (`139` bytes, SHA-256 `eef286e56b9aeff4edc0221fd2ee252874fd1d8e5ea79e83c3c04026ba55b5b2`) contained empty `name`/`description` and `MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API`. Per `PROJECT_STATE/P01-001-METADATA-AUDIT.md`, public AI Studio docs confirm `metadata.json` (`name`, `requestFramePermissions`) for Web frames (`aistudio.google.com/docs/aistudio-build-mode`), Gradle/Android APKs completely ignore `metadata.json`, and `MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API` is undocumented publicly (`NOT DOCUMENTED / UNVERIFIED`) while flagged internally by AI Studio instructions. Decision remains **`OPEN / DEFERRED`**.
++
++### 2.3 Local Cache Evaluation (`CONF-004` vs `ADR-009` & `ADR-018`)
++1. **No Local Cache (In-Memory Session Cache Only):** Zero split-brain risk vs Drive `AppDataFolder`, zero schema/KSP overhead; cold start requires Drive read.
++2. **Jetpack DataStore (Preferences / JSON Snapshot Cache):** Lightweight Infrastructure cache for `(spaceId, cachedRevision, driveModifiedTime, driveMd5Checksum, payload)` (`DATA_STORAGE_CONTRACT.md` §5) and atomic purge on sign-out/account mismatch without SQLite migration overhead.
++3. **Room Database (Non-Authoritative Local Cache):** Supports indexed queries inside `:infrastructure`, but introduces SQLite schema versioning, KSP `room-compiler`, and higher risk of split-brain truth (`ADR-009`).
++- **Action Taken:** Removed pre-bundled `androidx.room.*` and KSP `room-compiler` from `:app` (Presentation must never depend on storage libraries); left both `Room` and `DataStore` **unimplemented** in `:infrastructure` pending explicit choice in `P01-003`/`P01-006`.
++
++---
++
++## 3. Implementation
++
++1. **FinPilot Android Identity:**
++   - Updated `settings.gradle.kts` (`rootProject.name = "FinPilot"`), `app/src/main/res/values/strings.xml` (`FinPilot`), `app/src/main/res/values/themes.xml` (`Theme.FinPilot`), `app/src/main/AndroidManifest.xml`, and `app/build.gradle.kts` (`namespace = "com.hungnh06tlu.finpilot"`, `applicationId = "com.hungnh06tlu.finpilot"`).
++   - Migrated all source, unit test, Robolectric test, and instrumented test files from `com.example` to `com.hungnh06tlu.finpilot` and deleted the 7 legacy `com/example/*` files.
++   - Preserved `debug.keystore`, `debug.keystore.base64`, `signingConfigs` (`release`, `debugConfig`), and `buildTypes.*.signingConfig` byte-for-byte.
++2. **Removed Prohibited Firebase/Gemini/Secrets Artifacts:**
++   - Removed `google-services`, `secrets`, `google.devtools.ksp`, `firebase-bom`, `firebase-ai`, `firebase-appcheck-*`, commented Firestore/Auth placeholders, `googleServices { ... }`, `secrets { ... }`, `MissingGoogleServicesStrategy`, and `googleServices.missing.passthrough=true` from `build.gradle.kts`, `app/build.gradle.kts`, `gradle/libs.versions.toml`, and `gradle.properties`.
++   - Removed unused `androidx.room.*`, `retrofit`, `okhttp`, `logging-interceptor`, and `moshi` from `:app`.
++   - Cleaned `/.env.example` of `GEMINI_API_KEY` instructions.
++3. **Established 4-Layer Gradle Module Skeleton (`ADR-013`–`ADR-018`):**
++   - `:domain` (`org.jetbrains.kotlin.jvm`, zero Android/Compose/Google/Firebase/storage deps): `DomainLayerMarker.kt`.
++   - `:application` (`org.jetbrains.kotlin.jvm`, `implementation(project(":domain"))` only): `ApplicationBoundaryContract.kt` (`ApplicationContract`, `ApplicationLayerMarker`).
++   - `:infrastructure` (`com.android.library`, `implementation(project(":application"))` + `implementation(project(":domain"))`): `InfrastructureLayerMarker.kt`.
++   - `:app` (`presentation`, `implementation(project(":application"))` only — cannot compile against `:domain` or `:infrastructure` directly): `MainActivity.kt` (`FinPilotTheme`, `FinPilotFoundationShell`).
++4. **Governance & Audit Artifacts:**
++   - Created `P01-001-METADATA-AUDIT.md`, `P01-001-CHANGED-FILES.md`, `P01-001-EXECUTION-REPORT.md`, `P01-001.patch`, and `P01-001-SHA256-MANIFEST.txt`.
++   - Updated `MASTER_STATE.md`, `CURRENT_TASK.md`, `TASK_REGISTRY.md`, `EVIDENCE_INDEX.md`, `CHANGELOG.md`, and `DETAILED_PLAN.md` reflecting `PARTIAL` / `PATCH GENERATED — SYNC PENDING` status.
++
++---
++
++## 4. Tests
++
++All 4 Gradle modules compiled and passed **`9/9` local tests (`0` failures, `0` errors, `0` skipped)**:
++
++| Module | Test Suite / Command | Result | Notes |
++|---|---|---|---|
++| **All Modules** | `compile_applet` | **PASS** (`Build succeeded - the applet is compiled`) | Executed after final Kotlin edits. |
++| `:domain` | `:domain:test` (`DomainLayerBoundaryTest`) | **1/1 PASS** | Pure JVM test verifying `:domain` marker. |
++| `:application` | `:application:test` (`ApplicationLayerBoundaryTest`) | **1/1 PASS** | Pure JVM test verifying `:application` -> `:domain`. |
++| `:infrastructure` | `:infrastructure:testDebugUnitTest` (`InfrastructureLayerBoundaryTest`) | **1/1 PASS** | Verifies `InfrastructureLayerMarker` implements `ApplicationContract`. |
++| `:app` | `:app:testDebugUnitTest` (`ArchitectureBoundaryTest`) | **4/4 PASS** | Verifies `:domain`, `:application`, `:app` import boundaries and zero active Firebase/Google Services/Secrets/`GEMINI_API_KEY` references across Gradle/TOML/properties/`.env.example`. |
++| `:app` | `:app:testDebugUnitTest` (`ExampleUnitTest`) | **1/1 PASS** | Migrated JUnit test in `com.hungnh06tlu.finpilot`. |
++| `:app` | `:app:testDebugUnitTest` (`ExampleRobolectricTest`) | **1/1 PASS** | Asserts `R.string.app_name == "FinPilot"` via Robolectric SDK 36 (`JAVA_TOOL_OPTIONS="-Duser.home=/home/appuser"` resolved pre-cached offline Robolectric JAR at `/home/appuser/.m2/repository`). |
++
++*(Note: Android instrumented test `ExampleInstrumentedTest.kt` was migrated and compiled cleanly, and was not executed because no Android Emulator/ADB is available in this container.)*
++
++---
++
++## 5. Regression
++
++- **Unmodified Protected Artifacts Verified by SHA-256:**
++  - `/metadata.json`: `eef286e56b9aeff4edc0221fd2ee252874fd1d8e5ea79e83c3c04026ba55b5b2` (0 bytes changed).
++  - `/debug.keystore`: `f9aa0dd662b4a6552f37cf974c9a7330c2c3d5c228c35290dc1593295ad58113` (0 bytes changed).
++  - `/debug.keystore.base64`: `d1576e578e022c40f028fd60f52ad474a94a8e8312aaaa27710d501ec2404321` (0 bytes changed).
++  - `app/build.gradle.kts` `signingConfigs` (`release`, `debugConfig`) and `buildTypes.*.signingConfig` remain byte-for-byte intact.
++- **No Unwanted Leakage Scan (`grep`):** `0` remaining occurrences of `com.example`, `My Application`, `MyApplicationTheme`, `firebase`, `google-services`, `google.services`, `GEMINI_API_KEY`, or `FIREBASE_APPCHECK` outside `/PROJECT_STATE/` and `ArchitectureBoundaryTest.kt` assertions.
++- **Historical & Financial Governance Preserved:** `FINANCIAL_RULES.md`, frozen `ADR-001`–`ADR-018`, Space Isolation invariants, and all `P00` historical artifacts remain untouched.
++
++---
++
++## 6. Final Status
++
++**`PARTIAL`** *(Sync Status: **`PATCH GENERATED — SYNC PENDING`**)*
++
++Rationale per `AI_GOVERNANCE.md` §3.6, §4, §5 and `CURRENT_TASK.md` §2.4:
++1. All authorized Android code, identity cleanup, Firebase/Gemini dependency removal, and 4-layer Gradle module foundation items completed and verified (`compile_applet` PASS, `9/9` tests PASS).
++2. **`/metadata.json` remains `OPEN / DEFERRED`** per explicit Owner instruction (`CONF-002` / `CONF-003` metadata fields unresolved).
++3. **`GitHub/main` synchronization is pending** (`FIND-002` — patch generated against `461b45279f91868cb789b0526d1cc5674cda81cb`, external push and live remote verification still required).
++
++---
++
++## 7. Changed Files
++
++See `PROJECT_STATE/P01-001-CHANGED-FILES.md` for the complete inventory (`15` modified, `23` added [`21` in `P01-001.patch` + `P01-001.patch` + `P01-001-SHA256-MANIFEST.txt`], `7` deleted; `43` paths in `P01-001.patch`) and `PROJECT_STATE/P01-001-SHA256-MANIFEST.txt` for exact cryptographic digests.
++
++---
++
++## 8. Evidence
++
++- **Live `GitHub/main` Pre-Check:** `GET https://api.github.com/repos/hungnh06tlu-svg/FinPilot/git/ref/heads/main` -> `461b45279f91868cb789b0526d1cc5674cda81cb` (`84/84` blobs matched workspace prior to edits).
++- **Official Docs Audited:** `https://aistudio.google.com/docs/aistudio-build-mode`, `https://aistudio.google.com/docs/aistudio-android`, `https://developers.googleblog.com/build-full-stack-android-apps-with-gemini-in-google-ai-studio/`.
++- **Gradle Compile Classpath Verification (`./gradlew :domain:dependencies ... :application:dependencies ... :app:dependencies`):**
++  - `:domain` `compileClasspath` -> `org.jetbrains.kotlin:kotlin-stdlib:2.4.21` ONLY.
++  - `:application` `compileClasspath` -> `kotlin-stdlib:2.4.21` + `project :domain` ONLY.
++  - `:app` `debugCompileClasspath` -> includes `project :application` (transitively hides `:domain` via `implementation`, zero `:infrastructure`, zero Firebase).
++- **Test Execution (`JAVA_TOOL_OPTIONS="-Duser.home=/home/appuser" ./gradlew :domain:test :application:test :infrastructure:testDebugUnitTest :app:testDebugUnitTest --no-daemon --console=plain`):** `BUILD SUCCESSFUL`, `9/9` tests passed (`0` failures, `0` errors, `0` skipped).
++- **Applet Build (`compile_applet`):** `Build succeeded - the applet is compiled`.
++- **Unified Patch Validation (`git apply --check`):** Verified cleanly against `461b45279f91868cb789b0526d1cc5674cda81cb`.
++
++---
++
++## 9. Unresolved Findings
++
++1. **`CONF-002` / `CONF-003` (`/metadata.json` `OPEN / DEFERRED`):** Owner decision required on whether to populate `"name": "FinPilot"` / `"description"` and keep or clear `"MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"` (`PROJECT_STATE/P01-001-METADATA-AUDIT.md`).
++2. **`CONF-004` (Local Cache Technology Unimplemented):** `Room` vs `DataStore` vs no local cache evaluated and intentionally deferred to `P01-003`/`P01-006` (`ADR-009`, `ADR-018`).
++3. **`CONF-005` (`FIND-002` Sync Pending):** Changes exist locally and in `PROJECT_STATE/P01-001.patch`; external application to `GitHub/main` (`461b45279f91868cb789b0526d1cc5674cda81cb`) and live verification are still pending.
++4. **Container Robolectric Default `user.home`:** Running `./gradlew :app:testDebugUnitTest` as `uid=0(root)` defaults Java `user.home` to `/root` while pre-cached Robolectric SDK 36 artifacts reside in `/home/appuser/.m2/repository`; running as `root` without `JAVA_TOOL_OPTIONS="-Duser.home=/home/appuser"` attempts Maven Central download and hits HTTP `429`.
++
++---
++
++## 10. Next Task
++
++1. Owner reviews `PROJECT_STATE/P01-001-METADATA-AUDIT.md` and decides `/metadata.json`, then applies `PROJECT_STATE/P01-001.patch` to `GitHub/main` (`461b45279f91868cb789b0526d1cc5674cda81cb`) and verifies live remote sync.
++2. Next implementation task in `TASK_REGISTRY.md` (currently **`NOT STARTED`** — do NOT begin without explicit owner authorization): **`P01-002 — Domain & Application Contracts (UI Contract & DTOs)`**.
+diff --git a/PROJECT_STATE/P01-001-METADATA-AUDIT.md b/PROJECT_STATE/P01-001-METADATA-AUDIT.md
+new file mode 100644
+index 0000000..28e1fe3
+--- /dev/null
++++ b/PROJECT_STATE/P01-001-METADATA-AUDIT.md
+@@ -0,0 +1,99 @@
++# P01-001 METADATA AUDIT — Google AI Studio `metadata.json` & Capability Flags
++
++**Project:** FinPilot  
++**Task:** `P01-001` (Metadata Audit Sub-Deliverable)  
++**Verified Baseline:** `https://github.com/hungnh06tlu-svg/FinPilot` (`main`), commit `461b45279f91868cb789b0526d1cc5674cda81cb`  
++**Audit Date:** 2026-12-14  
++**Metadata Modification Status:** **UNMODIFIED** (`/metadata.json` kept byte-for-byte identical at SHA-256 `eef286e56b9aeff4edc0221fd2ee252874fd1d8e5ea79e83c3c04026ba55b5b2`)  
++**Decision Status:** **`OPEN / DEFERRED`** *(Requires explicit Owner Decision before any modification to `/metadata.json`)*
++
++---
++
++## 1. Audit Mandate & Scope
++
++Per the Project Owner's explicit `P01-001` directive:
++> *"Audit Google AI Studio metadata rules first. Do NOT modify `metadata.json` or its Gemini capability flag during this execution."*
++
++This audit examines:
++1. Official public Google AI Studio documentation regarding `metadata.json`, `name`, `description`, `requestFramePermissions`, `majorCapabilities`, and `MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API`.
++2. Direct platform/workspace evidence observed in the Google AI Studio Android container.
++3. Tension between AI Studio platform conventions and FinPilot `ADR-012` / `ADR-018` (strict exclusion of AI financial advisory & Gemini runtime APIs in MVP).
++4. Classification of every conclusion into the mandatory verification taxonomy:
++   - `CONFIRMED BY OFFICIAL DOCUMENTATION`
++   - `CONFIRMED BY DIRECT PLATFORM TEST`
++   - `NOT DOCUMENTED / UNVERIFIED`
++   - `REQUIRES OWNER DECISION`
++
++---
++
++## 2. Observed Workspace Baseline (`/metadata.json`)
++
++- **File path:** `/metadata.json`
++- **Size:** `139` bytes
++- **SHA-256:** `eef286e56b9aeff4edc0221fd2ee252874fd1d8e5ea79e83c3c04026ba55b5b2`
++- **Exact content:**
++```json
++{
++  "name": "",
++  "description": "",
++  "requestFramePermissions": [],
++  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
++}
++```
++- **Workspace code references:** `grep -rnI` across the entire codebase outside `/PROJECT_STATE/` shows **0** references to `metadata.json`, `majorCapabilities`, or `MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API` in Gradle files (`settings.gradle.kts`, `build.gradle.kts`, `app/build.gradle.kts`, `gradle/libs.versions.toml`, `gradle.properties`), `AndroidManifest.xml`, Kotlin sources, or Android resources.
++
++---
++
++## 3. Official Documentation & Platform Evidence Reviewed
++
++### 3.1 Public Official Google Documentation Checked
++1. **Google AI Studio Build Mode Docs:** `https://aistudio.google.com/docs/aistudio-build-mode` (HTTP `200`, accessed `2026-12-14`)
++   - Explicitly documents `metadata.json` for `"name"` and `"requestFramePermissions"` (to request sandboxed browser permissions such as `"microphone"`, `"camera"`, `"display-capture"`, `"geolocation"`, `"bluetooth"`, etc., mapped to Web `Navigator` / W3C policy-controlled features).
++   - Does **not** document `"description"`, `"majorCapabilities"`, or `"MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"`.
++2. **Google AI Studio Android Docs:** `https://aistudio.google.com/docs/aistudio-android` (HTTP `200`, accessed `2026-12-14`)
++   - Documents AI Studio Android Build Mode (Kotlin + Jetpack Compose, browser-based Android emulator, Firebase AI Logic/Firestore/Auth provisioning, Play testing).
++   - Contains **zero** mentions of `metadata.json`, `majorCapabilities`, or `MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API`.
++3. **Google Developers Blog — Build Full-Stack Android Apps in AI Studio:** `https://developers.googleblog.com/build-full-stack-android-apps-with-gemini-in-google-ai-studio/` (HTTP `200`, accessed `2026-12-14`)
++   - Contains **zero** mentions of `metadata.json`, `majorCapabilities`, or `MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API`.
++4. **Web Search Across `ai.google.dev` & `support.google.com`:**
++   - Queries for `site:ai.google.dev "metadata.json" "Build" OR "majorCapabilities"` and `"MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"` returned **0** official Google documentation pages explaining `majorCapabilities` or `MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API`; public occurrences of `MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API` appear only in exported/template GitHub repositories created by AI Studio.
++
++### 3.2 Direct Platform & Container Observations
++1. **Android Build System Independence (`CONFIRMED BY DIRECT PLATFORM TEST`):**
++   - `metadata.json` is not included in `settings.gradle.kts`, `app/build.gradle.kts`, `AndroidManifest.xml`, or any Android resource/asset directory (`app/src/main/assets` does not exist).
++   - Therefore, `metadata.json` is ignored by Gradle and is NOT compiled into the Android APK (`app-debug.apk`).
++2. **AI Studio Platform Environment Contract (`CONFIRMED BY DIRECT PLATFORM TEST` / Environment Inspection):**
++   - Within the AI Studio Build agent container instructions, `metadata.json` is described as a Google AI Studio platform control file (ignored by Android OS) used for AI Studio sidebar display, project lists, and sharing (`"name"`, `"description"`), alongside an explicit platform warning stating:
++     - Keep `"name"` synced with `app_name` in `res/values/strings.xml`.
++     - Do **NOT** remove `MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API` from `majorCapabilities` in `metadata.json` (*"It is critical for the proper functioning of the app."*).
++   - **Important Evidentiary Limitation:** Because modifying `metadata.json` was prohibited during this task and AI Studio's server-side control plane (sidebar, project export, streaming emulator wrapper, GitHub sync panel) is external to the container shell, it is **NOT** independently testable from inside the container what exact AI Studio UI or container failure—if any—occurs when `MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API` is removed or when `"name"`/`"description"` are populated.
++
++---
++
++## 4. Classified Audit Findings
++
++| # | Question / Assertion | Classification | Evidence & Rationale |
++| :--- | :--- | :--- | :--- |
++| **M-01** | `metadata.json` is an AI Studio Build file supporting `"name"` and `"requestFramePermissions"` (primarily documented for Web sandboxed frames). | **`CONFIRMED BY OFFICIAL DOCUMENTATION`** | `https://aistudio.google.com/docs/aistudio-build-mode` shows `"name"` and `"requestFramePermissions"` in `metadata.json`. |
++| **M-02** | Android OS, Gradle (`AGP 9.1.1`), and the compiled FinPilot APK do **not** read, bundle, or execute `/metadata.json`. | **`CONFIRMED BY DIRECT PLATFORM TEST`** | Workspace `grep` confirms 0 references outside `/PROJECT_STATE/`; `app/build.gradle.kts` and `settings.gradle.kts` do not reference `metadata.json`; APK builds without reading it. |
++| **M-03** | Removing `MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API` from `metadata.json` has any effect on Android runtime execution (when no Gemini SDK/Firebase dependencies exist). | **`CONFIRMED BY DIRECT PLATFORM TEST`** *(Zero Android runtime impact)* / **`NOT DOCUMENTED / UNVERIFIED`** *(AI Studio host behavior)* | Confirmed it is unused by Android Gradle/APK; however, AI Studio's server-side host handling of `majorCapabilities` is undocumented publicly and cannot be tested inside the container without violating the no-edit rule. |
++| **M-04** | What exact Google AI Studio platform services depend on `"majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]` (e.g., server-side API proxy, Secrets injection, emulator boot, project export, or sharing)? | **`NOT DOCUMENTED / UNVERIFIED`** | Zero public documentation exists on `ai.google.dev`, `aistudio.google.com/docs`, or `support.google.com` specifying the runtime semantics of `MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API`. Internal AI Studio container instructions assert it is critical for platform functioning, without public specification. |
++| **M-05** | Does keeping `"MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"` in `/metadata.json` introduce any Gemini SDK, API key, network call, or AI advisory code into the Android APK? | **`CONFIRMED BY DIRECT PLATFORM TEST`** | No. Removing Firebase/Gemini Gradle plugins and dependencies ensures zero AI SDKs, zero `GEMINI_API_KEY` BuildConfig fields, and zero AI network calls exist in the Android binary regardless of `/metadata.json` contents. |
++| **M-06** | Whether `/metadata.json` `"name"` and `"description"` should be updated to `"FinPilot"` (and description text) while keeping `"majorCapabilities"`, OR whether `"majorCapabilities"` should be emptied (`[]`) or left untouched. | **`REQUIRES OWNER DECISION`** | Updating `"name"`/`"description"` aligns AI Studio sidebar metadata with FinPilot (`CONF-003`), whereas keeping or removing `"MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"` trades off strict governance purity (`ADR-012`) against an unverified internal AI Studio platform warning. |
++
++---
++
++## 5. Honest Assessment of Uncertainties
++
++1. **No Public Specification of `majorCapabilities`:** Google's public documentation for AI Studio Build (`aistudio.google.com/docs/aistudio-build-mode` and `aistudio-android`) does not mention `majorCapabilities` or `MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API` at all.
++2. **Untestable Server-Side Platform Dependency:** Even if removing the flag has zero effect on Gradle compilation (`./gradlew :app:assembleDebug`), we cannot verify from inside the container whether AI Studio's web IDE, streaming emulator harness, Secrets/proxy layer, or Publish/Export UI inspects `majorCapabilities` on the project record.
++3. **Zero APK Security/Compliance Impact from Leaving Flag Untouched Temporarily:** Because `/metadata.json` never enters the Android build graph or APK, leaving `MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API` untouched during `P01-001` does **not** violate FinPilot runtime isolation, zero-backend storage (`ADR-005`/`ADR-006`), or AI exclusion (`ADR-012`) inside the Android application binary.
++
++---
++
++## 6. Recommendation (`OPEN / DEFERRED`)
++
++1. **Status for `P01-001`:** Keep `CONF-002` (`metadata.json` portion) **`OPEN / DEFERRED`** and `/metadata.json` **100% unmodified** in `P01-001`, strictly obeying the Owner's directive.
++2. **Recommended Owner Decision for Future Turn (Two Safe Options):**
++   - **Option A (Lowest Platform Risk — Recommended for AI Studio Stability):** Update ONLY `"name": "FinPilot"` and `"description": "Personal multi-space finance tracker backed by Google Drive AppDataFolder"` in `/metadata.json` (syncing AI Studio sidebar identity with `strings.xml`), while keeping `"majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]` intact as a harmless AI Studio platform template marker (since the Android APK has zero Gemini/Firebase code).
++   - **Option B (Strict Repo Purity — Controlled Test Required):** Update `"name"`/`"description"` AND set `"majorCapabilities": []`, then explicitly verify in the Google AI Studio UI that project loading, Streaming Android Emulator preview, GitHub export, and APK build continue working cleanly without platform errors.
+diff --git a/PROJECT_STATE/TASK_REGISTRY.md b/PROJECT_STATE/TASK_REGISTRY.md
+index 7aeb92e..7897ee4 100644
+--- a/PROJECT_STATE/TASK_REGISTRY.md
++++ b/PROJECT_STATE/TASK_REGISTRY.md
+@@ -1,8 +1,8 @@
+ # TASK REGISTRY — FinPilot
+ 
+ **Document ID:** P00-TASKS  
+-**Phase:** P00 — Foundation  
+-**Task:** P00-008R3 (Post-Sync State Reconciliation)  
++**Phase:** P01 — Project and Storage Foundation  
++**Task:** P01-001 (Executed — `PARTIAL`, `PATCH GENERATED — SYNC PENDING`)  
+ **Last Updated:** 2026-12-14  
+ 
+ ---
+@@ -28,7 +28,7 @@
+ | `P00-008` | Foundation Audit & Approval | Governance | `P00-DOC-002` + GitHub sync | `COMPLETE & APPROVED` | `EVID-P00-008` |
+ | `P00-008R1` | GitHub Audit Artifact Reconciliation | Governance | `P00-008` GitHub sync | `COMPLETE` (`3/3 VERIFIED`) | `EVID-P00-008R1` |
+ | `P00-008R2` | Governance Closure & State Reconciliation | Governance | Owner approval + `P00-008R1` | `COMPLETE` *(SYNCED & VERIFIED at `e997620`)* | `EVID-P00-008R2` |
+-| `P00-008R3` | Post-Sync State Reconciliation | Governance | `P00-008R2` GitHub sync (`e997620`) | `COMPLETE` *(on delivery)* | `EVID-P00-008R3` |
++| `P00-008R3` | Post-Sync State Reconciliation | Governance | `P00-008R2` GitHub sync (`e997620`) | `COMPLETE` *(SYNCED & VERIFIED at `95a30a5`)* | `EVID-P00-008R3` |
+ 
+ ---
+ 
+@@ -36,7 +36,7 @@
+ 
+ | Task ID | Title | Workstream | Dependencies | Status |
+ | :--- | :--- | :--- | :--- | :--- |
+-| `P01-001` | Repository & 4-Layer Module Foundation (Template Cleanup) | Core + Config | `P00-008` (`COMPLETE & APPROVED`) + explicit owner authorization | `READY / UNLOCKED` *(NOT STARTED)* |
++| `P01-001` | Repository & 4-Layer Module Foundation (Template Cleanup) | Core + Config | `P00-008` (`COMPLETE & APPROVED`) + explicit owner authorization | `PARTIAL` *(`PATCH GENERATED — SYNC PENDING`; `metadata.json` `OPEN / DEFERRED`; ref `EVID-P01-001`)* |
+ | `P01-002` | Domain & Application Contracts (UI Contract & DTOs) | Core | `P01-001` | `NOT STARTED` |
+ | `P01-003` | Repository Interfaces & Space Isolation Guard | Core | `P01-002` | `NOT STARTED` |
+ | `P01-004` | Google Identity Services & Separate Drive OAuth | Infra | `P01-003` | `NOT STARTED` |
+diff --git a/app/build.gradle.kts b/app/build.gradle.kts
+index 02b9a2d..f2f645e 100644
+--- a/app/build.gradle.kts
++++ b/app/build.gradle.kts
+@@ -1,19 +1,14 @@
+-import com.google.gms.googleservices.GoogleServicesPlugin.MissingGoogleServicesStrategy
+-
+ plugins {
+   alias(libs.plugins.android.application)
+   alias(libs.plugins.kotlin.compose)
+-  alias(libs.plugins.google.devtools.ksp)
+-  alias(libs.plugins.secrets)
+-  alias(libs.plugins.google.services)
+ }
+ 
+ android {
+-  namespace = "com.example"
++  namespace = "com.hungnh06tlu.finpilot"
+   compileSdk { version = release(36) { minorApiLevel = 1 } }
+ 
+   defaultConfig {
+-    applicationId = "com.example"
++    applicationId = "com.hungnh06tlu.finpilot"
+     minSdk = 24
+     targetSdk = 36
+     versionCode = 1
+@@ -70,27 +65,13 @@ android {
+   }
+ }
+ 
+-// Configure the Secrets Gradle Plugin to use .env and .env.example files
+-// to match the convention used in Web projects.
+-secrets {
+-  propertiesFileName = ".env"
+-  defaultPropertiesFileName = ".env.example"
+-  ignoreList.add("FIREBASE_APPCHECK_DEBUG_TOKEN")
+-}
+-
+-googleServices { missingGoogleServicesStrategy = MissingGoogleServicesStrategy.WARN }
+-
+-// Some unused dependencies are commented out below instead of being removed.
+-// This makes it easy to add them back in the future if needed.
++// Presentation layer (:app) depends exclusively on :application (ADR-013, ADR-014, ADR-015).
++// Firebase, Firestore, Gemini AI, and unapproved local DBs are excluded per ADR-006 & ADR-012.
+ dependencies {
++  implementation(project(":application"))
++
+   implementation(platform(libs.androidx.compose.bom))
+-  implementation(platform(libs.firebase.bom))
+-  // implementation(libs.accompanist.permissions)
+   implementation(libs.androidx.activity.compose)
+-  // implementation(libs.androidx.camera.camera2)
+-  // implementation(libs.androidx.camera.core)
+-  // implementation(libs.androidx.camera.lifecycle)
+-  // implementation(libs.androidx.camera.view)
+   implementation(libs.androidx.compose.material.icons.core)
+   implementation(libs.androidx.compose.material.icons.extended)
+   implementation(libs.androidx.compose.material3)
+@@ -98,47 +79,25 @@ dependencies {
+   implementation(libs.androidx.compose.ui.graphics)
+   implementation(libs.androidx.compose.ui.tooling.preview)
+   implementation(libs.androidx.core.ktx)
+-  // implementation(libs.androidx.datastore.preferences)
+   implementation(libs.androidx.lifecycle.runtime.compose)
+   implementation(libs.androidx.lifecycle.runtime.ktx)
+   implementation(libs.androidx.lifecycle.viewmodel.compose)
+-  // implementation(libs.androidx.navigation.compose)
+-  implementation(libs.androidx.room.ktx)
+-  implementation(libs.androidx.room.runtime)
+-  // implementation(libs.coil.compose)
+-  implementation(libs.converter.moshi)
+-  implementation(libs.firebase.ai)
+-  // Uncomment to use Firestore:
+-  // implementation(libs.firebase.firestore)
+-
+-  // Uncomment ALL FOUR of the following dependencies together to use Firebase Auth and Google
+-  // Sign-In via Credential Manager:
+-  // implementation(libs.firebase.auth)
+-  // implementation(libs.androidx.credentials)
+-  // implementation(libs.androidx.credentials.play.services)
+-  // implementation(libs.googleid)
+-  implementation(libs.firebase.appcheck.recaptcha)
+-  implementation(libs.firebase.appcheck.debug)
+   implementation(libs.kotlinx.coroutines.android)
+   implementation(libs.kotlinx.coroutines.core)
+-  implementation(libs.logging.interceptor)
+-  implementation(libs.moshi.kotlin)
+-  implementation(libs.okhttp)
+-  // implementation(libs.play.services.location)
+-  implementation(libs.retrofit)
++
+   testImplementation(libs.androidx.compose.ui.test.junit4)
+   testImplementation(libs.androidx.core)
+   testImplementation(libs.androidx.junit)
+   testImplementation(libs.junit)
+   testImplementation(libs.kotlinx.coroutines.test)
+   testImplementation(libs.robolectric)
++
+   androidTestImplementation(platform(libs.androidx.compose.bom))
+   androidTestImplementation(libs.androidx.compose.ui.test.junit4)
+   androidTestImplementation(libs.androidx.espresso.core)
+   androidTestImplementation(libs.androidx.junit)
+   androidTestImplementation(libs.androidx.runner)
++
+   debugImplementation(libs.androidx.compose.ui.test.manifest)
+   debugImplementation(libs.androidx.compose.ui.tooling)
+-  "ksp"(libs.androidx.room.compiler)
+-  "ksp"(libs.moshi.kotlin.codegen)
+ }
+diff --git a/app/src/androidTest/java/com/example/ExampleInstrumentedTest.kt b/app/src/androidTest/java/com/example/ExampleInstrumentedTest.kt
+deleted file mode 100644
+index 5e4660c..0000000
+--- a/app/src/androidTest/java/com/example/ExampleInstrumentedTest.kt
++++ /dev/null
+@@ -1,22 +0,0 @@
+-package com.example
+-
+-import androidx.test.ext.junit.runners.AndroidJUnit4
+-import androidx.test.platform.app.InstrumentationRegistry
+-import org.junit.Assert.*
+-import org.junit.Test
+-import org.junit.runner.RunWith
+-
+-/**
+- * Instrumented test, which will execute on an Android device.
+- *
+- * See [testing documentation](http://d.android.com/tools/testing).
+- */
+-@RunWith(AndroidJUnit4::class)
+-class ExampleInstrumentedTest {
+-  @Test
+-  fun useAppContext() {
+-    // Context of the app under test.
+-    val appContext = InstrumentationRegistry.getInstrumentation().targetContext
+-    assertEquals(BuildConfig.APPLICATION_ID, appContext.packageName)
+-  }
+-}
+diff --git a/app/src/androidTest/java/com/hungnh06tlu/finpilot/ExampleInstrumentedTest.kt b/app/src/androidTest/java/com/hungnh06tlu/finpilot/ExampleInstrumentedTest.kt
+new file mode 100644
+index 0000000..04e6984
+--- /dev/null
++++ b/app/src/androidTest/java/com/hungnh06tlu/finpilot/ExampleInstrumentedTest.kt
+@@ -0,0 +1,16 @@
++package com.hungnh06tlu.finpilot
++
++import androidx.test.ext.junit.runners.AndroidJUnit4
++import androidx.test.platform.app.InstrumentationRegistry
++import org.junit.Assert.assertEquals
++import org.junit.Test
++import org.junit.runner.RunWith
++
++@RunWith(AndroidJUnit4::class)
++class ExampleInstrumentedTest {
++  @Test
++  fun useAppContext() {
++    val appContext = InstrumentationRegistry.getInstrumentation().targetContext
++    assertEquals(BuildConfig.APPLICATION_ID, appContext.packageName)
++  }
++}
+diff --git a/app/src/main/AndroidManifest.xml b/app/src/main/AndroidManifest.xml
+index 5927aac..541a6b6 100644
+--- a/app/src/main/AndroidManifest.xml
++++ b/app/src/main/AndroidManifest.xml
+@@ -10,12 +10,12 @@
+         android:label="@string/app_name"
+         android:roundIcon="@mipmap/ic_launcher_round"
+         android:supportsRtl="true"
+-        android:theme="@style/Theme.MyApplication">
++        android:theme="@style/Theme.FinPilot">
+         <activity
+             android:name=".MainActivity"
+             android:exported="true"
+             android:label="@string/app_name"
+-            android:theme="@style/Theme.MyApplication">
++            android:theme="@style/Theme.FinPilot">
+             <intent-filter>
+                 <action android:name="android.intent.action.MAIN" />
+ 
+diff --git a/app/src/main/java/com/example/MainActivity.kt b/app/src/main/java/com/example/MainActivity.kt
+deleted file mode 100644
+index 16da9d3..0000000
+--- a/app/src/main/java/com/example/MainActivity.kt
++++ /dev/null
+@@ -1,39 +0,0 @@
+-package com.example
+-
+-import android.os.Bundle
+-import androidx.activity.ComponentActivity
+-import androidx.activity.compose.setContent
+-import androidx.activity.enableEdgeToEdge
+-import androidx.compose.foundation.layout.fillMaxSize
+-import androidx.compose.foundation.layout.padding
+-import androidx.compose.material3.Scaffold
+-import androidx.compose.material3.Text
+-import androidx.compose.runtime.Composable
+-import androidx.compose.ui.Modifier
+-import androidx.compose.ui.tooling.preview.Preview
+-import com.example.ui.theme.MyApplicationTheme
+-
+-class MainActivity : ComponentActivity() {
+-  override fun onCreate(savedInstanceState: Bundle?) {
+-    super.onCreate(savedInstanceState)
+-    enableEdgeToEdge()
+-    setContent {
+-      MyApplicationTheme {
+-        Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+-          Greeting(name = "Android", modifier = Modifier.padding(innerPadding))
+-        }
+-      }
+-    }
+-  }
+-}
+-
+-@Composable
+-fun Greeting(name: String, modifier: Modifier = Modifier) {
+-  Text(text = "Hello $name!", modifier = modifier)
+-}
+-
+-@Preview(showBackground = true)
+-@Composable
+-fun GreetingPreview() {
+-  MyApplicationTheme { Greeting("Android") }
+-}
+diff --git a/app/src/main/java/com/example/ui/theme/Color.kt b/app/src/main/java/com/example/ui/theme/Color.kt
+deleted file mode 100644
+index 708c773..0000000
+--- a/app/src/main/java/com/example/ui/theme/Color.kt
++++ /dev/null
+@@ -1,11 +0,0 @@
+-package com.example.ui.theme
+-
+-import androidx.compose.ui.graphics.Color
+-
+-val Purple80 = Color(0xFFD0BCFF)
+-val PurpleGrey80 = Color(0xFFCCC2DC)
+-val Pink80 = Color(0xFFEFB8C8)
+-
+-val Purple40 = Color(0xFF6650a4)
+-val PurpleGrey40 = Color(0xFF625b71)
+-val Pink40 = Color(0xFF7D5260)
+diff --git a/app/src/main/java/com/example/ui/theme/Theme.kt b/app/src/main/java/com/example/ui/theme/Theme.kt
+deleted file mode 100644
+index 89f7370..0000000
+--- a/app/src/main/java/com/example/ui/theme/Theme.kt
++++ /dev/null
+@@ -1,52 +0,0 @@
+-package com.example.ui.theme
+-
+-import android.os.Build
+-import androidx.compose.foundation.isSystemInDarkTheme
+-import androidx.compose.material3.MaterialTheme
+-import androidx.compose.material3.darkColorScheme
+-import androidx.compose.material3.dynamicDarkColorScheme
+-import androidx.compose.material3.dynamicLightColorScheme
+-import androidx.compose.material3.lightColorScheme
+-import androidx.compose.runtime.Composable
+-import androidx.compose.ui.platform.LocalContext
+-
+-private val DarkColorScheme =
+-  darkColorScheme(primary = Purple80, secondary = PurpleGrey80, tertiary = Pink80)
+-
+-private val LightColorScheme =
+-  lightColorScheme(
+-    primary = Purple40,
+-    secondary = PurpleGrey40,
+-    tertiary = Pink40,
+-
+-    /* Other default colors to override
+-    background = Color(0xFFFFFBFE),
+-    surface = Color(0xFFFFFBFE),
+-    onPrimary = Color.White,
+-    onSecondary = Color.White,
+-    onTertiary = Color.White,
+-    onBackground = Color(0xFF1C1B1F),
+-    onSurface = Color(0xFF1C1B1F),
+-    */
+-  )
+-
+-@Composable
+-fun MyApplicationTheme(
+-  darkTheme: Boolean = isSystemInDarkTheme(),
+-  // Dynamic color is available on Android 12+
+-  dynamicColor: Boolean = true,
+-  content: @Composable () -> Unit,
+-) {
+-  val colorScheme =
+-    when {
+-      dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
+-        val context = LocalContext.current
+-        if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+-      }
+-
+-      darkTheme -> DarkColorScheme
+-      else -> LightColorScheme
+-    }
+-
+-  MaterialTheme(colorScheme = colorScheme, typography = Typography, content = content)
+-}
+diff --git a/app/src/main/java/com/example/ui/theme/Type.kt b/app/src/main/java/com/example/ui/theme/Type.kt
+deleted file mode 100644
+index b631a6b..0000000
+--- a/app/src/main/java/com/example/ui/theme/Type.kt
++++ /dev/null
+@@ -1,36 +0,0 @@
+-package com.example.ui.theme
+-
+-import androidx.compose.material3.Typography
+-import androidx.compose.ui.text.TextStyle
+-import androidx.compose.ui.text.font.FontFamily
+-import androidx.compose.ui.text.font.FontWeight
+-import androidx.compose.ui.unit.sp
+-
+-// Set of Material typography styles to start with
+-val Typography =
+-  Typography(
+-    bodyLarge =
+-      TextStyle(
+-        fontFamily = FontFamily.Default,
+-        fontWeight = FontWeight.Normal,
+-        fontSize = 16.sp,
+-        lineHeight = 24.sp,
+-        letterSpacing = 0.5.sp,
+-      )
+-    /* Other default text styles to override
+-    titleLarge = TextStyle(
+-        fontFamily = FontFamily.Default,
+-        fontWeight = FontWeight.Normal,
+-        fontSize = 22.sp,
+-        lineHeight = 28.sp,
+-        letterSpacing = 0.sp
+-    ),
+-    labelSmall = TextStyle(
+-        fontFamily = FontFamily.Default,
+-        fontWeight = FontWeight.Medium,
+-        fontSize = 11.sp,
+-        lineHeight = 16.sp,
+-        letterSpacing = 0.5.sp
+-    )
+-    */
+-  )
+diff --git a/app/src/main/java/com/hungnh06tlu/finpilot/MainActivity.kt b/app/src/main/java/com/hungnh06tlu/finpilot/MainActivity.kt
+new file mode 100644
+index 0000000..35f9090
+--- /dev/null
++++ b/app/src/main/java/com/hungnh06tlu/finpilot/MainActivity.kt
+@@ -0,0 +1,56 @@
++package com.hungnh06tlu.finpilot
++
++import android.os.Bundle
++import androidx.activity.ComponentActivity
++import androidx.activity.compose.setContent
++import androidx.activity.enableEdgeToEdge
++import androidx.compose.foundation.layout.fillMaxSize
++import androidx.compose.foundation.layout.padding
++import androidx.compose.material3.Scaffold
++import androidx.compose.material3.Text
++import androidx.compose.runtime.Composable
++import androidx.compose.ui.Modifier
++import androidx.compose.ui.platform.testTag
++import androidx.compose.ui.res.stringResource
++import androidx.compose.ui.tooling.preview.Preview
++import androidx.compose.ui.unit.dp
++import com.hungnh06tlu.finpilot.application.ApplicationLayerMarker
++import com.hungnh06tlu.finpilot.presentation.ui.theme.FinPilotTheme
++
++class MainActivity : ComponentActivity() {
++  override fun onCreate(savedInstanceState: Bundle?) {
++    super.onCreate(savedInstanceState)
++    enableEdgeToEdge()
++    setContent {
++      FinPilotTheme {
++        Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
++          FinPilotFoundationShell(
++            appName = stringResource(R.string.app_name),
++            applicationLayer = ApplicationLayerMarker.LAYER_NAME,
++            modifier = Modifier.padding(innerPadding).padding(16.dp),
++          )
++        }
++      }
++    }
++  }
++}
++
++@Composable
++fun FinPilotFoundationShell(
++  appName: String,
++  applicationLayer: String,
++  modifier: Modifier = Modifier,
++) {
++  Text(
++    text = "$appName ($applicationLayer)",
++    modifier = modifier.testTag("finpilot_foundation_title"),
++  )
++}
++
++@Preview(showBackground = true)
++@Composable
++fun FinPilotFoundationShellPreview() {
++  FinPilotTheme {
++    FinPilotFoundationShell(appName = "FinPilot", applicationLayer = ApplicationLayerMarker.LAYER_NAME)
++  }
++}
+diff --git a/app/src/main/java/com/hungnh06tlu/finpilot/presentation/ui/theme/Color.kt b/app/src/main/java/com/hungnh06tlu/finpilot/presentation/ui/theme/Color.kt
+new file mode 100644
+index 0000000..49d147e
+--- /dev/null
++++ b/app/src/main/java/com/hungnh06tlu/finpilot/presentation/ui/theme/Color.kt
+@@ -0,0 +1,11 @@
++package com.hungnh06tlu.finpilot.presentation.ui.theme
++
++import androidx.compose.ui.graphics.Color
++
++val Purple80 = Color(0xFFD0BCFF)
++val PurpleGrey80 = Color(0xFFCCC2DC)
++val Pink80 = Color(0xFFEFB8C8)
++
++val Purple40 = Color(0xFF6650a4)
++val PurpleGrey40 = Color(0xFF625b71)
++val Pink40 = Color(0xFF7D5260)
+diff --git a/app/src/main/java/com/hungnh06tlu/finpilot/presentation/ui/theme/Theme.kt b/app/src/main/java/com/hungnh06tlu/finpilot/presentation/ui/theme/Theme.kt
+new file mode 100644
+index 0000000..92a8dc5
+--- /dev/null
++++ b/app/src/main/java/com/hungnh06tlu/finpilot/presentation/ui/theme/Theme.kt
+@@ -0,0 +1,41 @@
++package com.hungnh06tlu.finpilot.presentation.ui.theme
++
++import android.os.Build
++import androidx.compose.foundation.isSystemInDarkTheme
++import androidx.compose.material3.MaterialTheme
++import androidx.compose.material3.darkColorScheme
++import androidx.compose.material3.dynamicDarkColorScheme
++import androidx.compose.material3.dynamicLightColorScheme
++import androidx.compose.material3.lightColorScheme
++import androidx.compose.runtime.Composable
++import androidx.compose.ui.platform.LocalContext
++
++private val DarkColorScheme =
++  darkColorScheme(primary = Purple80, secondary = PurpleGrey80, tertiary = Pink80)
++
++private val LightColorScheme =
++  lightColorScheme(
++    primary = Purple40,
++    secondary = PurpleGrey40,
++    tertiary = Pink40,
++  )
++
++@Composable
++fun FinPilotTheme(
++  darkTheme: Boolean = isSystemInDarkTheme(),
++  dynamicColor: Boolean = true,
++  content: @Composable () -> Unit,
++) {
++  val colorScheme =
++    when {
++      dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
++        val context = LocalContext.current
++        if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
++      }
++
++      darkTheme -> DarkColorScheme
++      else -> LightColorScheme
++    }
++
++  MaterialTheme(colorScheme = colorScheme, typography = Typography, content = content)
++}
+diff --git a/app/src/main/java/com/hungnh06tlu/finpilot/presentation/ui/theme/Type.kt b/app/src/main/java/com/hungnh06tlu/finpilot/presentation/ui/theme/Type.kt
+new file mode 100644
+index 0000000..05981d0
+--- /dev/null
++++ b/app/src/main/java/com/hungnh06tlu/finpilot/presentation/ui/theme/Type.kt
+@@ -0,0 +1,19 @@
++package com.hungnh06tlu.finpilot.presentation.ui.theme
++
++import androidx.compose.material3.Typography
++import androidx.compose.ui.text.TextStyle
++import androidx.compose.ui.text.font.FontFamily
++import androidx.compose.ui.text.font.FontWeight
++import androidx.compose.ui.unit.sp
++
++val Typography =
++  Typography(
++    bodyLarge =
++      TextStyle(
++        fontFamily = FontFamily.Default,
++        fontWeight = FontWeight.Normal,
++        fontSize = 16.sp,
++        lineHeight = 24.sp,
++        letterSpacing = 0.5.sp,
++      )
++  )
+diff --git a/app/src/main/res/values/strings.xml b/app/src/main/res/values/strings.xml
+index efd3073..c9b94b8 100644
+--- a/app/src/main/res/values/strings.xml
++++ b/app/src/main/res/values/strings.xml
+@@ -1,3 +1,3 @@
+ <resources>
+-    <string name="app_name">My Application</string>
++    <string name="app_name">FinPilot</string>
+ </resources>
+diff --git a/app/src/main/res/values/themes.xml b/app/src/main/res/values/themes.xml
+index 839cd48..9484e53 100644
+--- a/app/src/main/res/values/themes.xml
++++ b/app/src/main/res/values/themes.xml
+@@ -1,5 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+ 
+-    <style name="Theme.MyApplication" parent="android:Theme.DeviceDefault.NoActionBar" />
++    <style name="Theme.FinPilot" parent="android:Theme.DeviceDefault.NoActionBar" />
+ </resources>
+diff --git a/app/src/test/java/com/example/ExampleRobolectricTest.kt b/app/src/test/java/com/example/ExampleRobolectricTest.kt
+deleted file mode 100644
+index 1f0e609..0000000
+--- a/app/src/test/java/com/example/ExampleRobolectricTest.kt
++++ /dev/null
+@@ -1,21 +0,0 @@
+-package com.example
+-
+-import android.content.Context
+-import androidx.test.core.app.ApplicationProvider
+-import org.junit.Assert.assertEquals
+-import org.junit.Test
+-import org.junit.runner.RunWith
+-import org.robolectric.RobolectricTestRunner
+-import org.robolectric.annotation.Config
+-
+-@RunWith(RobolectricTestRunner::class)
+-@Config(sdk = [36])
+-class ExampleRobolectricTest {
+-
+-  @Test
+-  fun `read string from context`() {
+-    val context = ApplicationProvider.getApplicationContext<Context>()
+-    val appName = context.getString(R.string.app_name)
+-    assertEquals("My Application", appName)
+-  }
+-}
+diff --git a/app/src/test/java/com/example/ExampleUnitTest.kt b/app/src/test/java/com/example/ExampleUnitTest.kt
+deleted file mode 100644
+index e8edd2c..0000000
+--- a/app/src/test/java/com/example/ExampleUnitTest.kt
++++ /dev/null
+@@ -1,16 +0,0 @@
+-package com.example
+-
+-import org.junit.Assert.*
+-import org.junit.Test
+-
+-/**
+- * Example local unit test, which will execute on the development machine (host).
+- *
+- * See [testing documentation](http://d.android.com/tools/testing).
+- */
+-class ExampleUnitTest {
+-  @Test
+-  fun addition_isCorrect() {
+-    assertEquals(4, 2 + 2)
+-  }
+-}
+diff --git a/app/src/test/java/com/hungnh06tlu/finpilot/ArchitectureBoundaryTest.kt b/app/src/test/java/com/hungnh06tlu/finpilot/ArchitectureBoundaryTest.kt
+new file mode 100644
+index 0000000..710fae5
+--- /dev/null
++++ b/app/src/test/java/com/hungnh06tlu/finpilot/ArchitectureBoundaryTest.kt
+@@ -0,0 +1,161 @@
++package com.hungnh06tlu.finpilot
++
++import java.io.File
++import org.junit.Assert.assertTrue
++import org.junit.Test
++
++/**
++ * Verifies 4-layer Gradle and source import boundaries (ADR-013 to ADR-017)
++ * and zero excluded Firebase/Gemini artifacts in module build files.
++ */
++class ArchitectureBoundaryTest {
++
++  private fun projectRoot(): File {
++    var current: File? = File(".").canonicalFile
++    while (current != null) {
++      if (File(current, "settings.gradle.kts").exists()) {
++        return current
++      }
++      current = current.parentFile
++    }
++    error("Unable to locate project root containing settings.gradle.kts")
++  }
++
++  private fun kotlinSources(moduleDir: File): List<File> {
++    val srcDir = File(moduleDir, "src/main")
++    if (!srcDir.exists()) return emptyList()
++    return srcDir.walkTopDown().filter { it.isFile && it.extension == "kt" }.toList()
++  }
++
++  @Test
++  fun domainModuleHasNoAndroidUiGoogleOrStorageImports() {
++    val root = projectRoot()
++    val domainSources = kotlinSources(File(root, "domain"))
++    assertTrue("Expected at least one Kotlin source in :domain", domainSources.isNotEmpty())
++
++    val forbiddenPrefixes =
++      listOf(
++        "import android.",
++        "import androidx.",
++        "import com.google.",
++        "import java.io.",
++        "import okhttp3.",
++        "import retrofit2.",
++        "import com.hungnh06tlu.finpilot.application.",
++        "import com.hungnh06tlu.finpilot.infrastructure.",
++        "import com.hungnh06tlu.finpilot.presentation.",
++      )
++
++    for (file in domainSources) {
++      val lines = file.readLines()
++      for (prefix in forbiddenPrefixes) {
++        assertTrue(
++          "Forbidden import ($prefix) in ${file.path}",
++          lines.none { it.trim().startsWith(prefix) },
++        )
++      }
++    }
++  }
++
++  @Test
++  fun applicationModuleHasNoUiAndroidOrGoogleImports() {
++    val root = projectRoot()
++    val appLayerSources = kotlinSources(File(root, "application"))
++    assertTrue("Expected at least one Kotlin source in :application", appLayerSources.isNotEmpty())
++
++    val forbiddenPrefixes =
++      listOf(
++        "import android.",
++        "import androidx.",
++        "import com.google.",
++        "import okhttp3.",
++        "import retrofit2.",
++        "import com.hungnh06tlu.finpilot.infrastructure.",
++        "import com.hungnh06tlu.finpilot.presentation.",
++      )
++
++    for (file in appLayerSources) {
++      val lines = file.readLines()
++      for (prefix in forbiddenPrefixes) {
++        assertTrue(
++          "Forbidden import ($prefix) in ${file.path}",
++          lines.none { it.trim().startsWith(prefix) },
++        )
++      }
++    }
++  }
++
++  @Test
++  fun presentationModuleDoesNotImportDomainOrInfrastructureDirectly() {
++    val root = projectRoot()
++    val presentationSources = kotlinSources(File(root, "app"))
++    assertTrue("Expected at least one Kotlin source in :app", presentationSources.isNotEmpty())
++
++    val forbiddenPrefixes =
++      listOf(
++        "import com.hungnh06tlu.finpilot.domain.",
++        "import com.hungnh06tlu.finpilot.infrastructure.",
++        "import com.google.firebase.",
++        "import com.google.api.services.drive.",
++      )
++
++    for (file in presentationSources) {
++      val lines = file.readLines()
++      for (prefix in forbiddenPrefixes) {
++        assertTrue(
++          "Forbidden import ($prefix) in ${file.path}",
++          lines.none { it.trim().startsWith(prefix) },
++        )
++      }
++    }
++  }
++
++  @Test
++  fun gradleBuildFilesExcludeFirebaseAndGeminiPlugins() {
++    val root = projectRoot()
++    val buildFiles =
++      listOf(
++        File(root, "build.gradle.kts"),
++        File(root, "settings.gradle.kts"),
++        File(root, "gradle.properties"),
++        File(root, "gradle/libs.versions.toml"),
++        File(root, "app/build.gradle.kts"),
++        File(root, "domain/build.gradle.kts"),
++        File(root, "application/build.gradle.kts"),
++        File(root, "infrastructure/build.gradle.kts"),
++      )
++
++    for (file in buildFiles) {
++      assertTrue("Missing Gradle file: ${file.path}", file.exists())
++      val uncommented =
++        file
++          .readLines()
++          .filterNot { line ->
++            val trimmed = line.trim()
++            trimmed.startsWith("//") || trimmed.startsWith("#")
++          }
++          .joinToString("\n")
++      assertTrue(
++        "Firebase reference found in ${file.path}",
++        !uncommented.contains("firebase", ignoreCase = true),
++      )
++      assertTrue(
++        "google-services reference found in ${file.path}",
++        !uncommented.contains("google-services", ignoreCase = true) &&
++          !uncommented.contains("google.services", ignoreCase = true),
++      )
++      assertTrue(
++        "secrets-gradle-plugin reference found in ${file.path}",
++        !uncommented.contains("secrets-gradle-plugin", ignoreCase = true) &&
++          !uncommented.contains("libs.plugins.secrets", ignoreCase = true),
++      )
++    }
++
++    val envExample = File(root, ".env.example")
++    assertTrue("Missing .env.example", envExample.exists())
++    assertTrue(
++      "GEMINI_API_KEY instruction should be removed from .env.example",
++      !envExample.readText().contains("GEMINI_API_KEY", ignoreCase = true),
++    )
++  }
++}
+diff --git a/app/src/test/java/com/hungnh06tlu/finpilot/ExampleRobolectricTest.kt b/app/src/test/java/com/hungnh06tlu/finpilot/ExampleRobolectricTest.kt
+new file mode 100644
+index 0000000..04f89c5
+--- /dev/null
++++ b/app/src/test/java/com/hungnh06tlu/finpilot/ExampleRobolectricTest.kt
+@@ -0,0 +1,21 @@
++package com.hungnh06tlu.finpilot
++
++import android.content.Context
++import androidx.test.core.app.ApplicationProvider
++import org.junit.Assert.assertEquals
++import org.junit.Test
++import org.junit.runner.RunWith
++import org.robolectric.RobolectricTestRunner
++import org.robolectric.annotation.Config
++
++@RunWith(RobolectricTestRunner::class)
++@Config(sdk = [36])
++class ExampleRobolectricTest {
++
++  @Test
++  fun `read FinPilot app_name from context`() {
++    val context = ApplicationProvider.getApplicationContext<Context>()
++    val appName = context.getString(R.string.app_name)
++    assertEquals("FinPilot", appName)
++  }
++}
+diff --git a/app/src/test/java/com/hungnh06tlu/finpilot/ExampleUnitTest.kt b/app/src/test/java/com/hungnh06tlu/finpilot/ExampleUnitTest.kt
+new file mode 100644
+index 0000000..eb37110
+--- /dev/null
++++ b/app/src/test/java/com/hungnh06tlu/finpilot/ExampleUnitTest.kt
+@@ -0,0 +1,11 @@
++package com.hungnh06tlu.finpilot
++
++import org.junit.Assert.assertEquals
++import org.junit.Test
++
++class ExampleUnitTest {
++  @Test
++  fun addition_isCorrect() {
++    assertEquals(4, 2 + 2)
++  }
++}
+diff --git a/application/build.gradle.kts b/application/build.gradle.kts
+new file mode 100644
+index 0000000..50e7867
+--- /dev/null
++++ b/application/build.gradle.kts
+@@ -0,0 +1,12 @@
++plugins {
++  alias(libs.plugins.kotlin.jvm)
++}
++
++kotlin {
++  jvmToolchain(11)
++}
++
++dependencies {
++  implementation(project(":domain"))
++  testImplementation(libs.junit)
++}
+diff --git a/application/src/main/kotlin/com/hungnh06tlu/finpilot/application/ApplicationBoundaryContract.kt b/application/src/main/kotlin/com/hungnh06tlu/finpilot/application/ApplicationBoundaryContract.kt
+new file mode 100644
+index 0000000..40552b0
+--- /dev/null
++++ b/application/src/main/kotlin/com/hungnh06tlu/finpilot/application/ApplicationBoundaryContract.kt
+@@ -0,0 +1,15 @@
++package com.hungnh06tlu.finpilot.application
++
++import com.hungnh06tlu.finpilot.domain.DomainLayerMarker
++
++/**
++ * Application API / UI Contract boundary marker (ADR-014).
++ * Presentation communicates exclusively through this layer.
++ * DTOs, ports, and Use Case contracts are deferred to P01-002+.
++ */
++interface ApplicationContract
++
++object ApplicationLayerMarker {
++  const val LAYER_NAME: String = "application"
++  val domainLayer: String = DomainLayerMarker.LAYER_NAME
++}
+diff --git a/application/src/test/kotlin/com/hungnh06tlu/finpilot/application/ApplicationLayerBoundaryTest.kt b/application/src/test/kotlin/com/hungnh06tlu/finpilot/application/ApplicationLayerBoundaryTest.kt
+new file mode 100644
+index 0000000..a0a2aae
+--- /dev/null
++++ b/application/src/test/kotlin/com/hungnh06tlu/finpilot/application/ApplicationLayerBoundaryTest.kt
+@@ -0,0 +1,12 @@
++package com.hungnh06tlu.finpilot.application
++
++import org.junit.Assert.assertEquals
++import org.junit.Test
++
++class ApplicationLayerBoundaryTest {
++  @Test
++  fun applicationMarkerLinksToDomainLayer() {
++    assertEquals("application", ApplicationLayerMarker.LAYER_NAME)
++    assertEquals("domain", ApplicationLayerMarker.domainLayer)
++  }
++}
+diff --git a/build.gradle.kts b/build.gradle.kts
+index a0be215..a92b563 100644
+--- a/build.gradle.kts
++++ b/build.gradle.kts
+@@ -1,8 +1,8 @@
+ // Top-level build file where you can add configuration options common to all sub-projects/modules.
+ plugins {
+   alias(libs.plugins.android.application) apply false
++  alias(libs.plugins.android.library) apply false
+   alias(libs.plugins.kotlin.compose) apply false
++  alias(libs.plugins.kotlin.jvm) apply false
+   alias(libs.plugins.google.devtools.ksp) apply false
+-  alias(libs.plugins.secrets) apply false
+-  alias(libs.plugins.google.services) apply false
+ }
+diff --git a/domain/build.gradle.kts b/domain/build.gradle.kts
+new file mode 100644
+index 0000000..fe4628d
+--- /dev/null
++++ b/domain/build.gradle.kts
+@@ -0,0 +1,11 @@
++plugins {
++  alias(libs.plugins.kotlin.jvm)
++}
++
++kotlin {
++  jvmToolchain(11)
++}
++
++dependencies {
++  testImplementation(libs.junit)
++}
+diff --git a/domain/src/main/kotlin/com/hungnh06tlu/finpilot/domain/DomainLayerMarker.kt b/domain/src/main/kotlin/com/hungnh06tlu/finpilot/domain/DomainLayerMarker.kt
+new file mode 100644
+index 0000000..7072b4f
+--- /dev/null
++++ b/domain/src/main/kotlin/com/hungnh06tlu/finpilot/domain/DomainLayerMarker.kt
+@@ -0,0 +1,9 @@
++package com.hungnh06tlu.finpilot.domain
++
++/**
++ * Pure Kotlin Domain Core layer boundary marker (ADR-017).
++ * Financial models, Money arithmetic, and invariants are deferred to P01-002+ and P02.
++ */
++object DomainLayerMarker {
++  const val LAYER_NAME: String = "domain"
++}
+diff --git a/domain/src/test/kotlin/com/hungnh06tlu/finpilot/domain/DomainLayerBoundaryTest.kt b/domain/src/test/kotlin/com/hungnh06tlu/finpilot/domain/DomainLayerBoundaryTest.kt
+new file mode 100644
+index 0000000..b9f6a17
+--- /dev/null
++++ b/domain/src/test/kotlin/com/hungnh06tlu/finpilot/domain/DomainLayerBoundaryTest.kt
+@@ -0,0 +1,11 @@
++package com.hungnh06tlu.finpilot.domain
++
++import org.junit.Assert.assertEquals
++import org.junit.Test
++
++class DomainLayerBoundaryTest {
++  @Test
++  fun domainMarkerIdentifiesPureDomainLayer() {
++    assertEquals("domain", DomainLayerMarker.LAYER_NAME)
++  }
++}
+diff --git a/gradle.properties b/gradle.properties
+index bf26ee5..5325414 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -24,5 +24,3 @@ org.gradle.workers.max=4
+ # Set the Kotlin compiler execution strategy to in-process to avoid "Could not
+ # connect to Kotlin compile daemon" error.
+ kotlin.compiler.execution.strategy=in-process
+-# Allow the google-services plugin to work even if the google-services.json is not present.
+-googleServices.missing.passthrough=true
+diff --git a/gradle/libs.versions.toml b/gradle/libs.versions.toml
+index 556be83..4a2267c 100644
+--- a/gradle/libs.versions.toml
++++ b/gradle/libs.versions.toml
+@@ -35,9 +35,6 @@ moshiKotlin = "1.15.2"
+ moshiKotlinCodegen = "1.15.2"
+ datastorePreferences = "1.1.7"
+ robolectric = "4.16.1"
+-firebaseBom = "35.1.0"
+-secretsGradlePlugin = "2.0.1"
+-googleServices = "4.5.0"
+ credentials = "1.5.0"
+ googleid = "1.1.1"
+ 
+@@ -85,12 +82,6 @@ moshi-kotlin = { group = "com.squareup.moshi", name = "moshi-kotlin", version.re
+ moshi-kotlin-codegen = { group = "com.squareup.moshi", name = "moshi-kotlin-codegen", version.ref = "moshiKotlinCodegen" }
+ androidx-datastore-preferences = { group = "androidx.datastore", name = "datastore-preferences", version.ref = "datastorePreferences" }
+ robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
+-firebase-bom = { group = "com.google.firebase", name = "firebase-bom", version.ref = "firebaseBom" }
+-firebase-ai = { group = "com.google.firebase", name = "firebase-ai" }
+-firebase-appcheck-recaptcha = { group = "com.google.firebase", name = "firebase-appcheck-recaptcha" }
+-firebase-appcheck-debug = { group = "com.google.firebase", name = "firebase-appcheck-debug" }
+-firebase-firestore = { group = "com.google.firebase", name = "firebase-firestore" }
+-firebase-auth = { group = "com.google.firebase", name = "firebase-auth" }
+ androidx-credentials = { group = "androidx.credentials", name = "credentials", version.ref = "credentials" }
+ androidx-credentials-play-services = { group = "androidx.credentials", name = "credentials-play-services-auth", version.ref = "credentials" }
+ googleid = { group = "com.google.android.libraries.identity.googleid", name = "googleid", version.ref = "googleid" }
+@@ -98,7 +89,7 @@ googleid = { group = "com.google.android.libraries.identity.googleid", name = "g
+ 
+ [plugins]
+ android-application = { id = "com.android.application", version.ref = "agp" }
++android-library = { id = "com.android.library", version.ref = "agp" }
+ kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
++kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+ google-devtools-ksp = { id = "com.google.devtools.ksp", version.ref = "googleDevtoolsKsp" }
+-secrets = { id = "com.google.android.libraries.mapsplatform.secrets-gradle-plugin", version.ref = "secretsGradlePlugin" }
+-google-services = { id = "com.google.gms.google-services", version.ref = "googleServices" }
+diff --git a/infrastructure/build.gradle.kts b/infrastructure/build.gradle.kts
+new file mode 100644
+index 0000000..c61b87f
+--- /dev/null
++++ b/infrastructure/build.gradle.kts
+@@ -0,0 +1,24 @@
++plugins {
++  alias(libs.plugins.android.library)
++}
++
++android {
++  namespace = "com.hungnh06tlu.finpilot.infrastructure"
++  compileSdk { version = release(36) { minorApiLevel = 1 } }
++
++  defaultConfig {
++    minSdk = 24
++    consumerProguardFiles("consumer-rules.pro")
++  }
++
++  compileOptions {
++    sourceCompatibility = JavaVersion.VERSION_11
++    targetCompatibility = JavaVersion.VERSION_11
++  }
++}
++
++dependencies {
++  implementation(project(":application"))
++  implementation(project(":domain"))
++  testImplementation(libs.junit)
++}
+diff --git a/infrastructure/consumer-rules.pro b/infrastructure/consumer-rules.pro
+new file mode 100644
+index 0000000..40ec59d
+--- /dev/null
++++ b/infrastructure/consumer-rules.pro
+@@ -0,0 +1 @@
++# Consumer ProGuard rules for :infrastructure module.
+diff --git a/infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/InfrastructureLayerMarker.kt b/infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/InfrastructureLayerMarker.kt
+new file mode 100644
+index 0000000..f800375
+--- /dev/null
++++ b/infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/InfrastructureLayerMarker.kt
+@@ -0,0 +1,12 @@
++package com.hungnh06tlu.finpilot.infrastructure
++
++import com.hungnh06tlu.finpilot.application.ApplicationContract
++
++/**
++ * Infrastructure layer boundary marker (ADR-015, ADR-017).
++ * GIS, Drive AppDataFolder, and optional non-authoritative cache adapters
++ * are deferred to P01-004+.
++ */
++object InfrastructureLayerMarker : ApplicationContract {
++  const val LAYER_NAME: String = "infrastructure"
++}
+diff --git a/infrastructure/src/test/kotlin/com/hungnh06tlu/finpilot/infrastructure/InfrastructureLayerBoundaryTest.kt b/infrastructure/src/test/kotlin/com/hungnh06tlu/finpilot/infrastructure/InfrastructureLayerBoundaryTest.kt
+new file mode 100644
+index 0000000..1695b41
+--- /dev/null
++++ b/infrastructure/src/test/kotlin/com/hungnh06tlu/finpilot/infrastructure/InfrastructureLayerBoundaryTest.kt
+@@ -0,0 +1,14 @@
++package com.hungnh06tlu.finpilot.infrastructure
++
++import com.hungnh06tlu.finpilot.application.ApplicationContract
++import org.junit.Assert.assertEquals
++import org.junit.Assert.assertTrue
++import org.junit.Test
++
++class InfrastructureLayerBoundaryTest {
++  @Test
++  fun infrastructureMarkerImplementsApplicationContract() {
++    assertEquals("infrastructure", InfrastructureLayerMarker.LAYER_NAME)
++    assertTrue(ApplicationContract::class.java.isAssignableFrom(InfrastructureLayerMarker::class.java))
++  }
++}
+diff --git a/settings.gradle.kts b/settings.gradle.kts
+index 4a3e87f..f696d52 100644
+--- a/settings.gradle.kts
++++ b/settings.gradle.kts
+@@ -22,6 +22,9 @@ dependencyResolutionManagement {
+   }
+ }
+ 
+-rootProject.name = "My Application"
++rootProject.name = "FinPilot"
+ 
++include(":domain")
++include(":application")
++include(":infrastructure")
+ include(":app")
