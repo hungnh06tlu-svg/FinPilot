@@ -1,9 +1,9 @@
 # MASTER STATE — FinPilot
 
 **Document ID:** P00-MASTER-STATE  
-**Last Updated:** 2026-12-14  
-**Current Phase:** `P01 — Project and Storage Foundation` *(Stage: `P01-001` `PARTIAL` — `PATCH GENERATED — SYNC PENDING`; metadata decision `OPEN / DEFERRED`)*  
-**Phase P00 Status:** `COMPLETE & APPROVED` *(Owner approved `P00-008` closure; `P00-008R2` `e997620`, `P00-008R3` `95a30a5`, `P00-008R3R1` `530722c`, `P00-008R3R1 CLOSEOUT` `d19c06b`, and final sync artifacts `461b45279f91868cb789b0526d1cc5674cda81cb` are `SYNCED & VERIFIED ON GITHUB/MAIN`)*  
+**Last Updated:** 2026-12-15  
+**Current Phase:** `P01 — Project and Storage Foundation` *(Stage: `P01-001` `SYNCED & VERIFIED ON GITHUB/MAIN` at `737d6ed`; `P01-001R2` metadata Option B + post-sync reconciliation `PARTIAL` — `PATCH GENERATED — SYNC PENDING`)*  
+**Phase P00 Status:** `COMPLETE & APPROVED` *(Owner approved `P00-008` closure; `P00-008R2` `e997620`, `P00-008R3` `95a30a5`, `P00-008R3R1` `530722c`, `d19c06b`, and `461b452` are `SYNCED & VERIFIED ON GITHUB/MAIN`)*  
 
 ---
 
@@ -11,8 +11,8 @@
 
 | Phase | Name | Status | Gate Note |
 | :--- | :--- | :--- | :--- |
-| **P00** | Foundation | `COMPLETE` | `P00-DOC-001`, `GOV-REPO-002`, `P00-DOC-002`, `P00-008` (`COMPLETE & APPROVED`), `P00-008R1` (`3/3 VERIFIED`), `P00-008R2` (`e997620`), `P00-008R3` (`95a30a5`), `P00-008R3R1` (`530722c`), `d19c06b`, and `461b452` (`SYNCED & VERIFIED`) |
-| **P01** | Project and Storage Foundation | `IN PROGRESS` | `P01-001` executed as `PARTIAL` (`PATCH GENERATED — SYNC PENDING` beyond `461b452`; `metadata.json` remains `OPEN / DEFERRED` per owner instruction); `P01-002` `NOT STARTED` |
+| **P00** | Foundation | `COMPLETE` | `P00-DOC-001` through `461b452` (`COMPLETE & APPROVED`, `SYNCED & VERIFIED ON GITHUB/MAIN`) |
+| **P01** | Project and Storage Foundation | `IN PROGRESS` | `P01-001` code/4-layer foundation **`SYNCED & VERIFIED ON GITHUB/MAIN`** (`737d6ed`); `P01-001R2` (`metadata.json` Option B + reconciliation) `PARTIAL` (`PATCH GENERATED — SYNC PENDING`); `P01-002` `NOT STARTED` |
 | **P02** | Financial Core | `NOT STARTED` | Blocked until `P01` COMPLETE |
 | **P03** | Accounts and Transfers | `NOT STARTED` | Blocked until `P02` COMPLETE |
 | **P04** | UI Foundation and Transaction UX | `NOT STARTED` | Blocked until `P03` COMPLETE |
@@ -32,28 +32,29 @@
   - `1aa21f947cb1d41f3837d562579c5725cc3855d5` (`2026-12-14T08:49:29Z`): `P00-008R1` verification & manifest synchronized (`65/65` blobs matched).
   - `e997620c72bf17d4589ebf7a149f07f16a0b55d6` (`2026-12-14T09:20:20Z`): `P00-008R2` governance closure & 4 artifacts synchronized (`21` changed paths in `/PROJECT_STATE/`; `69/69` blobs matched).
   - `95a30a5044855b45a8cb7b157e9723a860385a43` (`2026-12-14T15:35:56Z`): `P00-008R3` post-sync state reconciliation & 4 artifacts synchronized (`11` changed paths in `/PROJECT_STATE/`; `73/73` blobs matched).
-  - `530722c65f85e3c9f93c3b120d9d454a50732891` (`2026-12-14T15:48:07Z`): `P00-008R3R1` final sync reconciliation (`6` changed paths in `/PROJECT_STATE/`: `2` modified, `4` added; `77/77` blobs matched).
-  - `d19c06b78e8e85e6737c8d9c1ee30c28d6539c2a` (`2026-12-14T16:09:25Z`, parent `530722c65f85e3c9f93c3b120d9d454a50732891`): `P00-008R3R1 FINAL CLOSEOUT & AI HANDOFF PROTOCOL` (`7` changed paths in `/PROJECT_STATE/`; `81/81` blobs matched).
-  - `461b45279f91868cb789b0526d1cc5674cda81cb` (`2026-12-14T16:13:07Z`, parent `d19c06b78e8e85e6737c8d9c1ee30c28d6539c2a`): `docs(governance): add P00-008R3R1 final closeout sync artifacts` (`84/84` blobs matched AI Studio workspace 100% prior to `P01-001` execution).
+  - `530722c65f85e3c9f93c3b120d9d454a50732891` (`2026-12-14T15:48:07Z`): `P00-008R3R1` final sync reconciliation (`6` changed paths in `/PROJECT_STATE/`; `77/77` blobs matched).
+  - `d19c06b78e8e85e6737c8d9c1ee30c28d6539c2a` (`2026-12-14T16:09:25Z`): `P00-008R3R1 FINAL CLOSEOUT & AI HANDOFF PROTOCOL` (`7` changed paths in `/PROJECT_STATE/`; `81/81` blobs matched).
+  - `461b45279f91868cb789b0526d1cc5674cda81cb` (`2026-12-14T16:13:07Z`): `P00-008R3R1` final closeout sync artifacts (`84/84` blobs matched).
+  - `737d6ed12036222e1c38e4fb480e9b3323b7130e` (`2026-12-15T05:31:15Z`, parent `461b45279f91868cb789b0526d1cc5674cda81cb`): `P01-001` FinPilot rebrand, Firebase/Gemini dependency removal, 4-layer Gradle modules (`:domain`, `:application`, `:infrastructure`, `:app`), and `P01-001` deliverables (`41` commit entries / `100/100` GitHub blobs matched AI Studio workspace prior to `P01-001R2`).
 - **Development Environment & Target Platform:** Google AI Studio -> **Android application (Kotlin + Jetpack Compose)** (`ADR-018`).
-- **Workspace Git Connectivity (`FIND-002` Operational Limitation Retained):** The AI Studio container has **no `.git` directory, no `origin` remote, and no GitHub push credentials** (all remote commits were synchronized externally). `P01-001` changes are exported as `PROJECT_STATE/P01-001.patch` + `PROJECT_STATE/P01-001-SHA256-MANIFEST.txt` against `461b45279f91868cb789b0526d1cc5674cda81cb` and remain **`PATCH GENERATED — SYNC PENDING`**.
-- **Application Code Status (`P01-001` Foundation Applied Locally):** Android template aligned to **FinPilot** (`rootProject.name = "FinPilot"`, `app_name = "FinPilot"`, `applicationId = "com.hungnh06tlu.finpilot"`, `namespace = "com.hungnh06tlu.finpilot"`), Firebase/Google Services/Secrets plugins & dependencies removed, `.env.example` cleaned of `GEMINI_API_KEY` instructions, and 4 Gradle modules (`:domain`, `:application`, `:infrastructure`, `:app`) established with passing compilation and boundary tests. `/metadata.json`, `debug.keystore`, `debug.keystore.base64`, and `signingConfigs` remain byte-for-byte unchanged.
+- **Workspace Git Connectivity (`FIND-002` Operational Environment Constraint):** `P01-001` (`737d6ed12036222e1c38e4fb480e9b3323b7130e`) is **`SYNCED & VERIFIED ON GITHUB/MAIN`**. The AI Studio container still has **no `.git` directory, no `origin` remote, and no GitHub push credentials**; therefore, the subsequent `P01-001R2` delta (`metadata.json` Option B + governance reconciliation) is exported as `PROJECT_STATE/P01-001R2.patch` + `PROJECT_STATE/P01-001R2-SHA256-MANIFEST.txt` against `737d6ed12036222e1c38e4fb480e9b3323b7130e` and remains **`PATCH GENERATED — SYNC PENDING`**.
+- **Application Code & Metadata Status:** Android template and 4-layer module skeleton (`:domain`, `:application`, `:infrastructure`, `:app`) are `SYNCED & VERIFIED ON GITHUB/MAIN` at `737d6ed`. Under `P01-001R2` (Owner-approved Option B), `/metadata.json` has been updated locally ONLY on `"name"` (`"FinPilot"`) and `"description"` (`"Personal finance management Android application."`), while keeping `"requestFramePermissions": []` and `"majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]` intact. Source code, `debug.keystore`, `debug.keystore.base64`, and `signingConfigs` remain unchanged.
 
 ---
 
-## 3. Open Conflicts & Pending Actions (`P01-001` Status & Carried Items)
+## 3. Open Conflicts & Pending Actions (`P01-001R2` Status & Carried Items)
 
 | Conflict / Finding ID | Observed Workspace Reality | Approved FinPilot Baseline | Status / Required Action |
 | :--- | :--- | :--- | :--- |
-| `CONF-001` (`FIND-003`) | Removed `firebase-bom`, `firebase-ai`, `firebase-appcheck-*`, `google-services`, `secrets` plugin, `googleServices.missing.passthrough`, and commented `firebase-firestore` / `firebase-auth` from Gradle/TOML/properties | Firestore, Firebase Auth, Firebase RTDB, Cloud SQL, and AI advisory strictly excluded (`ADR-006`, `ADR-012`) | **Resolved in workspace (`PATCH GENERATED — SYNC PENDING`)** |
-| `CONF-002` (`FIND-003`) | `.env.example` cleaned of `GEMINI_API_KEY`; `/metadata.json` remains byte-for-byte unmodified (`name: ""`, `description: ""`, `MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API`) per Owner instruction | AI financial advisory excluded from MVP (`ADR-012`); `metadata.json` requires Owner decision (`P01-001-METADATA-AUDIT.md`) | **`.env.example` resolved; `metadata.json` `OPEN / DEFERRED`** |
-| `CONF-003` (`FIND-003`) | `strings.xml`, `settings.gradle.kts`, `themes.xml`, `AndroidManifest.xml`, `app/build.gradle.kts`, and `com.hungnh06tlu.finpilot` packages updated to **FinPilot**; `metadata.json` `name`/`description` still empty (`""`) | Canonical product identity is **FinPilot** | **Android project resolved; `metadata.json` `OPEN / DEFERRED`** |
-| `CONF-004` (`FIND-003`) | Unused `androidx.room.*` / KSP `room-compiler` removed from `:app`; neither `Room` nor `DataStore` implemented in `:infrastructure` or `:domain` | Optional **Android non-authoritative local cache** only (`ADR-009`, `ADR-018`); Drive `AppDataFolder` is source of truth | **Evaluated (`Room` vs `DataStore` vs none) & intentionally unimplemented in `P01-001`** |
-| `CONF-005` (`FIND-002`) | `P01-001` changes exist in workspace and verified patch against `461b45279f91868cb789b0526d1cc5674cda81cb`, not yet pushed to `GitHub/main` | `hungnh06tlu-svg/FinPilot` (`main`) is canonical repository truth (`AI_GOVERNANCE.md` §5) | **`PATCH GENERATED — SYNC PENDING`** (apply `P01-001.patch` externally & verify live `GitHub/main`) |
+| `CONF-001` (`FIND-003`) | Removed `firebase-bom`, `firebase-ai`, `firebase-appcheck-*`, `google-services`, `secrets` plugin, `googleServices.missing.passthrough`, and commented `firebase-firestore` / `firebase-auth` | Firestore, Firebase Auth, Firebase RTDB, Cloud SQL, and AI advisory strictly excluded (`ADR-006`, `ADR-012`) | **Resolved & `SYNCED & VERIFIED ON GITHUB/MAIN` (`737d6ed`)** |
+| `CONF-002` (`FIND-003`) | `.env.example` cleaned (`737d6ed`). Owner approved **Option B**: `metadata.json` updated locally with `"name": "FinPilot"` and `"description": "Personal finance management Android application."`, retaining `MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API` and `requestFramePermissions: []` | AI financial advisory excluded from MVP (`ADR-012`); Option B explicitly approved by Owner for `metadata.json` | **Owner decision executed locally (`PATCH GENERATED — SYNC PENDING` beyond `737d6ed`)** |
+| `CONF-003` (`FIND-003`) | Android project identity (`737d6ed`) and `metadata.json` `"name"` / `"description"` (`P01-001R2`) aligned to **FinPilot** | Canonical product identity is **FinPilot** | **Resolved locally (`737d6ed` synced; `metadata.json` pending `P01-001R2` sync)** |
+| `CONF-004` (`FIND-003`) | Unused `androidx.room.*` / KSP `room-compiler` removed (`737d6ed`); neither `Room` nor `DataStore` implemented in `:infrastructure` or `:domain` | Optional **Android non-authoritative local cache** only (`ADR-009`, `ADR-018`); Drive `AppDataFolder` is source of truth | **Evaluated & intentionally unimplemented (`DEFERRED` to `P01-003`/`P01-006`)** |
+| `CONF-005` (`FIND-002`) | `P01-001` (`737d6ed`) is **`SYNCED & VERIFIED ON GITHUB/MAIN`** (`CONF-005` cleared for `P01-001`). Only the `P01-001R2` delta (`metadata.json` + reconciliation) is **`PATCH GENERATED — SYNC PENDING`** beyond `737d6ed` | `hungnh06tlu-svg/FinPilot` (`main`) is canonical repository truth (`AI_GOVERNANCE.md` §5) | **Apply `PROJECT_STATE/P01-001R2.patch` externally to `737d6ed` & verify live `GitHub/main`** |
 
 ---
 
 ## 4. Next Authorized Step
 
-1. **External Sync & Metadata Owner Decision:** Review `PROJECT_STATE/P01-001-METADATA-AUDIT.md` and `PROJECT_STATE/P01-001-EXECUTION-REPORT.md`, decide `/metadata.json` (`OPEN / DEFERRED`), and synchronize `PROJECT_STATE/P01-001.patch` to `GitHub/main` (`461b45279f91868cb789b0526d1cc5674cda81cb` parent).
-2. **Next Task (`NOT STARTED`):** **`P01-002 — Domain & Application Contracts (UI Contract & DTOs)`** remains **`NOT STARTED`** and MUST NOT begin without explicit owner authorization and `P01-001` closure/sync verification.
+1. **External Sync of `P01-001R2`:** Apply `PROJECT_STATE/P01-001R2.patch` cleanly on top of `GitHub/main` commit `737d6ed12036222e1c38e4fb480e9b3323b7130e` and verify live `GitHub/main` so `P01-001` / `P01-001R2` reaches full `SYNCED & VERIFIED ON GITHUB/MAIN` closure.
+2. **Next Task (`NOT STARTED`):** **`P01-002 — Domain & Application Contracts (UI Contract & DTOs)`** MUST REMAIN **`NOT STARTED`** until explicit separate owner authorization is given.

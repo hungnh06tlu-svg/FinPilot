@@ -2,7 +2,22 @@
 
 **Document ID:** P00-CHANGELOG  
 **Phase:** P01 — Project and Storage Foundation  
-**Last Updated:** 2026-12-14  
+**Last Updated:** 2026-12-15  
+
+---
+
+## [2026-12-15] — P01-001R2: Metadata Finalization (Option B) & Post-Sync Governance Reconciliation (`PARTIAL` / `PATCH GENERATED — SYNC PENDING`)
+
+### Changed & Added
+- Verified live `GitHub/main` HEAD `737d6ed12036222e1c38e4fb480e9b3323b7130e` (`2026-12-15T05:31:15Z`, parent `461b45279f91868cb789b0526d1cc5674cda81cb`, `100/100` blobs matched workspace).
+- Updated `/metadata.json` strictly per Owner Option B (`"name": "FinPilot"`, `"description": "Personal finance management Android application."`), leaving `"requestFramePermissions": []` and `"majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]` unchanged.
+- Reconciled current-state governance docs (`MASTER_STATE.md`, `CURRENT_TASK.md`, `TASK_REGISTRY.md`, `EVIDENCE_INDEX.md`, `DETAILED_PLAN.md`, `CHANGELOG.md`) to reflect `P01-001` (`737d6ed`) as `SYNCED & VERIFIED ON GITHUB/MAIN` and `P01-001R2` as `PATCH GENERATED — SYNC PENDING`.
+- Added `PROJECT_STATE/P01-001R2-POST-SYNC-RECONCILIATION.md`, `PROJECT_STATE/P01-001R2.patch`, and `PROJECT_STATE/P01-001R2-SHA256-MANIFEST.txt`.
+- Re-verified `compile_applet` and `9/9` Gradle module unit/boundary/Robolectric tests without altering source code or tests.
+
+### Unchanged
+- Preserved all 4 module sources (`:domain`, `:application`, `:infrastructure`, `:app`), `debug.keystore`, `debug.keystore.base64`, `signingConfigs`, historical `P01-001*` artifacts, `FINANCIAL_RULES.md`, and frozen ADRs untouched.
+- `P01-002` remains `NOT STARTED`.
 
 ---
 
