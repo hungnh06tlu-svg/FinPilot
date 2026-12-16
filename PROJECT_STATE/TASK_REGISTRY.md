@@ -2,7 +2,7 @@
 
 **Document ID:** P00-TASKS  
 **Phase:** P01 — Project and Storage Foundation  
-**Task:** P01-001R3 (Final GitHub Sync Status Reconciliation — `PATCH GENERATED — SYNC PENDING` beyond `7bedb18`)  
+**Task:** P01-001R3-FINAL (One-Time Post-Sync Governance Reconciliation — `PATCH GENERATED — SYNC PENDING` beyond `d843568`)  
 **Last Updated:** 2026-12-15  
 
 ---
@@ -36,7 +36,7 @@
 
 | Task ID | Title | Workstream | Dependencies | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| `P01-001` | Repository & 4-Layer Module Foundation (Template Cleanup) | Core + Config | `P00-008` (`COMPLETE & APPROVED`) + explicit owner authorization | `COMPLETE` *(`P01-001` [`737d6ed`] & `P01-001R2` [`7bedb18`] `SYNCED & VERIFIED`; `CONF-004` `DEFERRED`; `P01-001R3` doc reconciliation `PATCH GENERATED — SYNC PENDING`; refs `EVID-P01-001`, `EVID-P01-001R2`, `EVID-P01-001R3`)* |
+| `P01-001` | Repository & 4-Layer Module Foundation (Template Cleanup) | Core + Config | `P00-008` (`COMPLETE & APPROVED`) + explicit owner authorization | `COMPLETE` *(`P01-001` [`737d6ed`], `P01-001R2` [`7bedb18`], & `P01-001R3` [`d843568`] `COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`; `CONF-004` `DEFERRED`; one-time `P01-001R3-FINAL` 6-file update `PATCH GENERATED — SYNC PENDING` beyond `d843568`; refs `EVID-P01-001`, `EVID-P01-001R2`, `EVID-P01-001R3`, `EVID-P01-001R3-FINAL`)* |
 | `P01-002` | Domain & Application Contracts (UI Contract & DTOs) | Core | `P01-001` | `NOT STARTED` |
 | `P01-003` | Repository Interfaces & Space Isolation Guard | Core | `P01-002` | `NOT STARTED` |
 | `P01-004` | Google Identity Services & Separate Drive OAuth | Infra | `P01-003` | `NOT STARTED` |

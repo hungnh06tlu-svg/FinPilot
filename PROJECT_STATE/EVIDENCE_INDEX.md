@@ -1,8 +1,8 @@
 # EVIDENCE INDEX — FinPilot
 
 **Document ID:** P00-EVIDENCE  
-**Phase:** P00 — Foundation  
-**Last Updated:** 2026-12-14  
+**Phase:** P01 — Project and Storage Foundation  
+**Last Updated:** 2026-12-15  
 
 ---
 
@@ -133,5 +133,15 @@
 - **Verified `GitHub/main` Baseline:** `7bedb18f4db8e113abd8a86b59edc4c50fa50bde` (`2026-12-15T05:40:22Z`, parent `737d6ed12036222e1c38e4fb480e9b3323b7130e`, `103/103` blobs matched workspace; live `metadata.json` Option B verified byte-for-byte at SHA-256 `43422300a76f65bbc47c81d2f1598f5685ec9b0f944ee27f3bf2aab220b87af2`).
 - **Acceptance Criteria Audit:** Original `P01-001` acceptance criteria audited (`CONF-001` `PASS`, `CONF-002` `PASS`, `CONF-003` `PASS`, 4-layer foundation & `compile_applet`/`9/9` tests `PASS`, `CONF-004` local cache `NOT APPLICABLE / DEFERRED`, `P01-001` [`737d6ed`] & `P01-001R2` [`7bedb18`] `SYNCED & VERIFIED ON GITHUB/MAIN`).
 - **Non-Modification Verification:** Zero edits to `metadata.json`, source code, Gradle modules, dependencies, tests, keystores/`signingConfigs`, `FINANCIAL_RULES.md`, frozen ADRs, or historical `P01-001` / `P01-001R2` artifacts; `P01-002` remains `NOT STARTED`.
-- **Deliverables Generated (inside `/PROJECT_STATE/`):** `P01-001R3-FINAL-SYNC-RECONCILIATION.md`, `P01-001R3.patch`, `P01-001R3-SHA256-MANIFEST.txt`.
-- **Sync Status (`EVID-P01-001R3`):** **`PATCH GENERATED — SYNC PENDING`** beyond verified `GitHub/main` HEAD `7bedb18f4db8e113abd8a86b59edc4c50fa50bde`.
+- **Deliverables Generated (inside `/PROJECT_STATE/`, preserved unaltered as historical synced artifacts):** `P01-001R3-FINAL-SYNC-RECONCILIATION.md`, `P01-001R3.patch`, `P01-001R3-SHA256-MANIFEST.txt`.
+- **GitHub Sync Status (`EVID-P01-001R3`):** **`COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`**
+  - **Commit:** `d843568b418ca16ba54303c43c123707ca2c23ce` (`2026-12-16T01:20:05Z`)
+  - **Parent:** `7bedb18f4db8e113abd8a86b59edc4c50fa50bde`
+  - **Commit Message:** `chore(state): complete P01-001 task and reconcile governance docs`
+  - **Verification:** Direct GitHub REST API commit and tree inspection (`9` changed paths, all inside `/PROJECT_STATE/`: `6` modified docs `MASTER_STATE.md`, `CURRENT_TASK.md`, `TASK_REGISTRY.md`, `EVIDENCE_INDEX.md`, `DETAILED_PLAN.md`, `CHANGELOG.md` + `3` added `P01-001R3` artifacts; `106/106` blobs matched AI Studio workspace prior to `P01-001R3-FINAL`).
+
+### `EVID-P01-001R3-FINAL` — One-Time Post-Sync Governance Reconciliation (2026-12-15)
+- **Task:** `P01-001R3-FINAL` (Strict Governance / Documentation-Only / Minimal Final Reconciliation)
+- **Verified `GitHub/main` Baseline:** `d843568b418ca16ba54303c43c123707ca2c23ce` (`2026-12-16T01:20:05Z`, direct child of `7bedb18f4db8e113abd8a86b59edc4c50fa50bde`, `9` changed paths verified, `106/106` workspace blobs matched prior to edits).
+- **Exact Authorized Scope:** Updated ONLY the `6` permitted `/PROJECT_STATE/` governance documents (`MASTER_STATE.md`, `CURRENT_TASK.md`, `TASK_REGISTRY.md`, `EVIDENCE_INDEX.md`, `DETAILED_PLAN.md`, `CHANGELOG.md`) to remove obsolete `P01-001R3` pending-sync statements and record `d843568` verification; created `0` new files in the repository; preserved `P01-001R3-FINAL-SYNC-RECONCILIATION.md`, `P01-001R3.patch`, `P01-001R3-SHA256-MANIFEST.txt`, all historical `P00`/`P01-001`/`P01-001R2` artifacts, `metadata.json`, source code, Gradle, tests, keystores/`signingConfigs`, `FINANCIAL_RULES.md`, and frozen ADRs untouched; `P01-002` remains `NOT STARTED`.
+- **Sync Status (`EVID-P01-001R3-FINAL`):** **`PATCH GENERATED — SYNC PENDING`** beyond `d843568b418ca16ba54303c43c123707ca2c23ce` (external unified patch + SHA-256 manifest + execution report handed over outside the repository).
