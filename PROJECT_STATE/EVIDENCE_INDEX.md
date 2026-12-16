@@ -2,7 +2,7 @@
 
 **Document ID:** P00-EVIDENCE  
 **Phase:** P01 — Project and Storage Foundation  
-**Last Updated:** 2026-12-15  
+**Last Updated:** 2026-12-16  
 
 ---
 
@@ -184,6 +184,14 @@
   - Gradle `compileClasspath`: `:domain` depends only on `kotlin-stdlib:2.4.21`; `:application` depends only on `:domain` and `kotlin-stdlib:2.4.21`; `:app` `debugCompileClasspath` depends only on `:application`.
 - **Non-Modification Verification:** Zero edits to `:infrastructure/**`, `:app/**`, Gradle build scripts, `metadata.json`, `debug.keystore*`, `signingConfigs`, `FINANCIAL_RULES.md`, frozen ADRs, or historical `P00`/`P01-001*`/`P01-002*` artifacts; `P01-004`–`P01-007` remain `NOT STARTED`.
 - **Deliverables Generated (inside `/PROJECT_STATE/`):** `P01-003-EXECUTION-REPORT.md`, `P01-003-CHANGED-FILES.md`, `P01-003-SHA256-MANIFEST.txt`, `P01-003.patch`.
-- **GitHub Sync Status (`EVID-P01-003`):** **`PATCH GENERATED — SYNC PENDING`** beyond verified `GitHub/main` HEAD `567d15f1f6da4147266fc8af817d2b508bc40b79`.
+- **GitHub Sync Status (`EVID-P01-003`):** **`COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`** at commit `f0acb3e72fa1b272a4f49b52c270a6147c1531b5` (direct child of baseline `567d15f1f6da4147266fc8af817d2b508bc40b79`; 20 changed paths, all expected P01-003 implementation/test/governance/deliverables).
 
 
+
+### `EVID-P01-003-FINAL-SYNC` — One-Time Final GitHub Sync Reconciliation (2026-12-16)
+- **Owner Authorization:** Project owner explicitly approved a narrow final reconciliation of current-state governance records after P01-003 appeared on GitHub/main.
+- **Verified Pre-Reconciliation HEAD:** `f0acb3e72fa1b272a4f49b52c270a6147c1531b5`, direct child of P01-003 baseline `567d15f1f6da4147266fc8af817d2b508bc40b79`.
+- **Independent GitHub Verification:** Confirmed the P01-003 implementation, tests, six governance files, and four P01-003 deliverables are present in the commit; compare reports one commit ahead and zero behind the baseline. Current-state documents had retained pre-sync wording and were reconciled in this closeout.
+- **Test Evidence Boundary:** The `29/29` test result, `compile_applet`, build, and dependency-boundary results are from the AI Studio P01-003 execution report. They were not rerun by this documentation-only closeout and are not represented as independently re-executed.
+- **Scope:** Documentation-only. No source, tests, Gradle/configuration, metadata, keystores, Financial Rules, frozen ADRs, or historical task artifacts were modified.
+- **Status:** P01-003 is `COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`. P01-004 through P01-007 remain `NOT STARTED`; separate owner authorization remains required.

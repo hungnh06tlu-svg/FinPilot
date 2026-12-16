@@ -2,7 +2,16 @@
 
 **Document ID:** P00-CHANGELOG  
 **Phase:** P01 — Project and Storage Foundation  
-**Last Updated:** 2026-12-15  
+**Last Updated:** 2026-12-16  
+
+---
+
+## [2026-12-16] — P01-003 Final GitHub Sync Reconciliation
+
+- Independently verified P01-003 commit `f0acb3e72fa1b272a4f49b52c270a6147c1531b5` on `GitHub/main`, a direct child of baseline `567d15f1f6da4147266fc8af817d2b508bc40b79`.
+- Confirmed P01-003 source, tests, six governance updates, and four task deliverables are included in the synchronized commit; the prior pending-sync wording was stale.
+- Updated current-state governance records to `COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`. The reported `29/29` tests remain AI Studio execution evidence and were not rerun during this documentation-only closeout.
+- No implementation, test, Gradle/configuration, metadata, keystore, Financial Rules, frozen ADR, or historical task artifact was changed. P01-004 remains `NOT STARTED` pending separate owner authorization.
 
 ---
 
