@@ -125,6 +125,26 @@ class RepositoryPortsAndIsolationTest {
         accountMatchStatus = AccountMatchStatus.DRIVE_SCOPE_MISSING,
       )
     assertFalse(missingScope.isReadyForDriveIo)
+
+    val matchedByVerifiedEmail =
+      AuthSessionSnapshot(
+        signedInAccount = AuthenticatedAccount("sub-123", "owner@example.com", "Owner"),
+        driveScopeStatus = DriveScopeStatus.GRANTED,
+        driveAccountId = "perm-xyz",
+        accountMatchStatus = AccountMatchStatus.MATCHED,
+        driveAccountEmail = "OWNER@example.com",
+      )
+    assertTrue(matchedByVerifiedEmail.isReadyForDriveIo)
+
+    val mismatchedEmailEvenIfFlagged =
+      AuthSessionSnapshot(
+        signedInAccount = AuthenticatedAccount("sub-123", "owner@example.com", "Owner"),
+        driveScopeStatus = DriveScopeStatus.GRANTED,
+        driveAccountId = "perm-xyz",
+        accountMatchStatus = AccountMatchStatus.MATCHED,
+        driveAccountEmail = "other@example.com",
+      )
+    assertFalse(mismatchedEmailEvenIfFlagged.isReadyForDriveIo)
   }
 
   @Test

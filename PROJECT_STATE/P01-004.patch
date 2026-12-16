@@ -1,0 +1,2488 @@
+diff --git a/PROJECT_STATE/CHANGELOG.md b/PROJECT_STATE/CHANGELOG.md
+index 8ac63c8..6458fac 100644
+--- a/PROJECT_STATE/CHANGELOG.md
++++ b/PROJECT_STATE/CHANGELOG.md
+@@ -6,6 +6,22 @@
+ 
+ ---
+ 
++## [2026-12-16] — P01-004: Google Identity Services & Separate Drive OAuth (`PARTIAL — IMPLEMENTATION COMPLETE / EXTERNAL CONFIGURATION PENDING`; `PATCH GENERATED — SYNC PENDING` beyond `3fcec5b`)
++
++### Changed & Added
++- Verified live `GitHub/main` HEAD `3fcec5b1d316f539cdb5c30050a98087a9de2028` (parent `f0acb3e72fa1b272a4f49b52c270a6147c1531b5`) and synced `6` pre-existing `/PROJECT_STATE/` drift files from `3fcec5b` (`137/137` workspace blobs matched 100% prior to `P01-004` edits).
++- Extended `AuthSessionSnapshot` backward-compatibly in `:application` (`PortModels.kt`) with `driveAccountEmail: String? = null` so `isReadyForDriveIo` validates verified email matching alongside `accountId` matching without comparing OpenID `sub` to Drive `permissionId`.
++- Configured `:infrastructure` dependencies (`androidx.credentials`, `googleid`, `play-services-auth:21.1.1`, `kotlinx-coroutines-play-services:1.10.2`, `okhttp`, `robolectric`) and `infrastructure/src/main/AndroidManifest.xml` (`INTERNET` permission).
++- Implemented `:infrastructure` auth stack (`GoogleAuthConfig`, `GoogleIdTokenValidator`, `AuthClientPorts`, `AndroidCredentialManagerAdapter`, `PlayServicesDriveAuthorizationAdapter`, `OkHttpDriveAboutApiClient`, `AccountMatchGuard`, `GoogleAuthGateway` / `DriveAccessTokenProvider`) enforcing separate Sign-In and strictly `https://www.googleapis.com/auth/drive.appdata` consent, verified email matching via Drive `about.get`, session cache write blocking on mismatch/unverified, and zero token persistence/logging.
++- Verified `compile_applet` (`Build succeeded`), `:app:assembleDebug` (`BUILD SUCCESSFUL`), **`41/41` tests PASS** (`:domain` `9/9`, `:application` `13/13`, `:infrastructure` `13/13`, `:app` `6/6`), and strict 4-layer Gradle dependency boundaries.
++- Generated `PROJECT_STATE/P01-004-EXECUTION-REPORT.md`, `PROJECT_STATE/P01-004-CHANGED-FILES.md`, `PROJECT_STATE/P01-004-SHA256-MANIFEST.txt`, and `PROJECT_STATE/P01-004.patch`.
++
++### Unchanged & External Pending
++- Zero edits to `:domain`, `:app`, `metadata.json`, `.env.example`, `debug.keystore*`, `signingConfigs`, `FINANCIAL_RULES.md`, frozen ADRs, or historical `P00`–`P01-003` artifacts; `P01-005`–`P01-007` remain `NOT STARTED`.
++- External Google Cloud Console OAuth configuration (Android OAuth client + SHA-1 and Web application `serverClientId`) remains pending before live device end-to-end verification.
++
++---
++
+ ## [2026-12-16] — P01-003 Final GitHub Sync Reconciliation
+ 
+ - Independently verified P01-003 commit `f0acb3e72fa1b272a4f49b52c270a6147c1531b5` on `GitHub/main`, a direct child of baseline `567d15f1f6da4147266fc8af817d2b508bc40b79`.
+diff --git a/PROJECT_STATE/CURRENT_TASK.md b/PROJECT_STATE/CURRENT_TASK.md
+index 8d20b57..1e4c719 100644
+--- a/PROJECT_STATE/CURRENT_TASK.md
++++ b/PROJECT_STATE/CURRENT_TASK.md
+@@ -1,31 +1,33 @@
+ # CURRENT TASK — FinPilot
+ 
+-**Active Task ID:** `P01-003`  
+-**Title:** `P01-003 — Repository Interfaces & Space Isolation Guard`  
++**Active Task ID:** `P01-004`  
++**Title:** `P01-004 — Google Identity Services & Separate Drive OAuth`  
+ **Phase:** `P01 — Project and Storage Foundation`  
+-**Status:** `COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN` *(executed cleanly from verified baseline `567d15f1f6da4147266fc8af817d2b508bc40b79`; `29/29` tests PASS; `P01-004` `NOT STARTED`)*  
++**Status:** `PARTIAL — IMPLEMENTATION COMPLETE / EXTERNAL CONFIGURATION PENDING` *(`PATCH GENERATED — SYNC PENDING` beyond verified baseline `3fcec5b1d316f539cdb5c30050a98087a9de2028`; `41/41` tests PASS; `P01-005`–`P01-007` `NOT STARTED`)*  
+ **Last Updated:** 2026-12-16  
+ 
+ ---
+ 
+ ## 1. Handoff Context
+ 
+-- Phase `P00` (`P00-DOC-001` through `461b45279f91868cb789b0526d1cc5674cda81cb`) and `P01-001`..`P01-002-FINAL-SYNC` (`567d15f1f6da4147266fc8af817d2b508bc40b79`) are **`COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`**.
+-- `P01-003` (Owner-authorized, Core-only) was executed against verified `GitHub/main` baseline `567d15f1f6da4147266fc8af817d2b508bc40b79` and synchronized in commit `f0acb3e72fa1b272a4f49b52c270a6147c1531b5` (direct child of that baseline):
+-  - **Domain (`:domain`, `com.hungnh06tlu.finpilot.domain.isolation`):** Added `SpaceOwned`, `SpaceIsolationViolationReason`, `SpaceIsolationException`, and pure Kotlin `SpaceIsolationGuard` enforcing explicit `SpaceId` validation and cross-Space rejection before state mutation, plus `SpaceIsolationGuardTest` (`3/3 PASS`).
+-  - **Application (`:application`, `com.hungnh06tlu.finpilot.application.port`):** Added `PortModels.kt`, `PortSpaceGuard.kt` (reusing `SpaceId`, `AppResult`, `AppError`), `SpaceRepository`, `ManifestRepository` (explicitly distinguishing global registry methods from per-`SpaceId` operations), `BackupRepository`, `LocalCachePort` (strictly optional, non-authoritative, explicit invalidation reasons), and `AuthGateway` (explicitly account/session-global without artificial `SpaceId` coupling), plus `RepositoryPortsAndIsolationTest` (`5/5 PASS`).
+-  - **Verification:** `compile_applet` PASS, `:app:assembleDebug` PASS, full test run `29/29 PASS` (`:domain:test` `9/9`, `:application:test` `13/13`, `:infrastructure:testDebugUnitTest` `1/1`, `:app:testDebugUnitTest` `6/6`), and Gradle `compileClasspath` confirmed `:domain` (`kotlin-stdlib` only), `:application` (`:domain` only), and `:app` (`:application` only).
+-- `P01-004`, `P01-005`, `P01-006`, and `P01-007` MUST REMAIN **`NOT STARTED`** and MUST NOT start without separate explicit owner authorization.
++- Phase `P00` and `P01-001`..`P01-003-FINAL-SYNC` (`3fcec5b1d316f539cdb5c30050a98087a9de2028`) are **`COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`**.
++- `P01-004` (Owner-authorized, Strict Governance / Minimal Implementation / Evidence-Driven) was executed against verified `GitHub/main` baseline `3fcec5b1d316f539cdb5c30050a98087a9de2028` (parent `f0acb3e72fa1b272a4f49b52c270a6147c1531b5`):
++  - **`:application` (`PortModels.kt`):** Backward-compatibly added optional `driveAccountEmail: String? = null` to `AuthSessionSnapshot` and updated `isReadyForDriveIo` so verified email matching via Drive `about.get` works without conflating OpenID `sub` (`AuthenticatedAccount.accountId`) and Drive `permissionId`. `AuthGateway` interface and `FinPilotApplicationApi` remain untouched.
++  - **`:infrastructure` (`com.hungnh06tlu.finpilot.infrastructure.auth`):** Implemented `GoogleAuthConfig`, `GoogleIdTokenValidator`, `AuthClientPorts` (`AuthActivityHost`, `DriveAccessTokenProvider`, adapter ports), `AndroidCredentialManagerAdapter` (Credential Manager + `googleid`, zero legacy `GoogleSignIn`), `PlayServicesDriveAuthorizationAdapter` (`AuthorizationClient`, strictly `https://www.googleapis.com/auth/drive.appdata` only), `OkHttpDriveAboutApiClient` (`drive/v3/about` user lookup), `AccountMatchGuard` (verified email comparison blocking Drive I/O and session cache writes on `MISMATCH`/`UNVERIFIED`/`DRIVE_SCOPE_MISSING`/`NOT_SIGNED_IN`, never comparing `sub` to `permissionId`), and `GoogleAuthGateway` (volatile memory-only token lifecycle, zero disk/log token leakage).
++  - **Verification:** `compile_applet` PASS, `:app:assembleDebug` PASS, full test run **`41/41 PASS`** (`:domain:test` `9/9`, `:application:test` `13/13`, `:infrastructure:testDebugUnitTest` `13/13`, `:app:testDebugUnitTest` `6/6` including `ArchitectureBoundaryTest` `4/4`), and Gradle `compileClasspath` verified `:domain` (`kotlin-stdlib` only), `:application` (`:domain` only), and `:app` (`:application` only).
++- **Composition-Root Boundary Preserved:** `:app` still depends exclusively on `:application` (`ADR-013`–`ADR-015`). Wiring `:infrastructure` implementations into `:app` (or a dedicated composition module) is deferred for explicit owner/ADR approval before UI auth integration (`P04-001`).
++- `P01-005`, `P01-006`, and `P01-007` MUST REMAIN **`NOT STARTED`** and MUST NOT start without separate explicit owner authorization.
+ 
+ ---
+ 
+ ## 2. Unresolved Findings
+ 
+-1. **`FIND-002` (AI Studio Git limitation):** The AI Studio container lacks `.git`/push credentials. P01-003 was externally synchronized and verified on GitHub/main at `f0acb3e72fa1b272a4f49b52c270a6147c1531b5`; the operational limitation remains, but P01-003 sync is closed.
+-2. **`CONF-004` (Local Cache Evaluation):** `LocalCachePort` is strictly abstract and non-authoritative; concrete local cache evaluation (`Room` vs `DataStore` vs none) remains deferred to `P01-006`.
+-3. **Container Robolectric `user.home` Note:** Running `:app:testDebugUnitTest` as `uid=0(root)` requires `JAVA_TOOL_OPTIONS="-Duser.home=/home/appuser"` to locate cached offline Robolectric artifacts.
++1. **`FIND-002` (AI Studio Git limitation):** The AI Studio container lacks `.git`/push credentials; `P01-004` changes are exported via `PROJECT_STATE/P01-004.patch` + `PROJECT_STATE/P01-004-SHA256-MANIFEST.txt` (`PATCH GENERATED — SYNC PENDING` beyond `3fcec5b1d316f539cdb5c30050a98087a9de2028`).
++2. **External Google Cloud OAuth Configuration Pending (`CONF-006`):** Live end-to-end Google Sign-In and Drive `drive.appdata` consent on physical device/emulator require external Google Cloud Console setup (Android OAuth client for `com.hungnh06tlu.finpilot` + signing SHA-1 and Web application OAuth `serverClientId`). No OAuth client ID was fabricated or hardcoded.
++3. **`CONF-004` (Local Cache Evaluation):** Concrete local cache evaluation (`Room` vs `DataStore` vs none) remains `DEFERRED` to `P01-006`.
++4. **Container Robolectric `user.home` Note:** Running `:app:testDebugUnitTest` and `:infrastructure:testDebugUnitTest` as `root` requires `JAVA_TOOL_OPTIONS="-Duser.home=/home/appuser"` to locate cached offline Robolectric artifacts.
+ 
+ ---
+ 
+-## 3. Next Task (Blocked Until Explicit Owner Authorization)
+-- **`P01-004` — Google Identity Services & Separate Drive OAuth** — `NOT STARTED` (P01-003 sync verified; separate explicit owner authorization still required).
++## 3. Next Task (Blocked Until External Sync Verification & Explicit Owner Authorization)
++- **`P01-005` — AppDataFolder Client, Manifest & Per-Space Files + Versioning** — `NOT STARTED` (requires GitHub sync of `P01-004` + separate explicit owner authorization; live Drive E2E verification additionally requires external Google Cloud OAuth setup).
+diff --git a/PROJECT_STATE/DETAILED_PLAN.md b/PROJECT_STATE/DETAILED_PLAN.md
+index 8055deb..e29c46f 100644
+--- a/PROJECT_STATE/DETAILED_PLAN.md
++++ b/PROJECT_STATE/DETAILED_PLAN.md
+@@ -36,11 +36,11 @@ Prerequisite: `P00-008` `COMPLETE & APPROVED` *(Satisfied via `P00-008R2`, `SYNC
+    - Establish strict 4-layer package/module structure (`domain`, `application`, `infrastructure`, `presentation`) enforcing dependency rules (`ADR-013`–`ADR-018`) and patch/manifest export workflow (`FIND-002`).
+ 2. **P01-002 — Domain & Application Contracts (Core) [`COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN` at `8b6b3d4` / `567d15f`]:**
+    - Define initial Domain base types (`SpaceId`, `AccountId`, `CategoryId`, `TransactionId`, `CurrencyCode` default `VND`), Application API / UI Contract interfaces, Input/Output DTOs, and Result/Error sealed models.
+-3. **P01-003 — Repository Interfaces & Space Isolation Guard (Core) [`COMPLETE — PATCH GENERATED / SYNC PENDING` beyond `567d15f`]:**
++3. **P01-003 — Repository Interfaces & Space Isolation Guard (Core) [`COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN` at `f0acb3e` / `3fcec5b`]:**
+    - Define `SpaceRepository`, `ManifestRepository`, `BackupRepository`, `LocalCachePort` (optional non-authoritative local cache port; no concrete Room/DataStore technology selected), `AuthGateway`, and pure `SpaceIsolationGuard` / `PortSpaceGuard` enforcing explicit `SpaceId` scoping.
+-4. **P01-004 — Google Identity Services & Drive OAuth Separation (Infra):**
+-   - Implement Google Sign-In via Google Identity Services and separate Drive OAuth request (`https://www.googleapis.com/auth/drive.appdata`).
+-   - Implement mandatory signed-in account vs Drive-authorized account verification guard.
++4. **P01-004 — Google Identity Services & Drive OAuth Separation (Infra) [`PARTIAL — IMPLEMENTATION COMPLETE / EXTERNAL CONFIGURATION PENDING`; `PATCH GENERATED — SYNC PENDING` beyond `3fcec5b`]:**
++   - Implement Google Sign-In via Credential Manager (`googleid`) and separate Drive OAuth request (`https://www.googleapis.com/auth/drive.appdata`) via `AuthorizationClient`.
++   - Implement mandatory signed-in account vs Drive-authorized account verification guard (`about.get` verified email comparison; blocks Drive I/O & cache writes on mismatch/unverified; external Google Cloud OAuth configuration pending).
+ 5. **P01-005 — AppDataFolder Client, Manifest & Per-Space Files (Infra):**
+    - Implement Drive `AppDataFolder` transport for `manifest.json` and `space_<spaceId>.json`.
+    - Implement `schemaVersion` header validation and migration hook scaffolding.
+diff --git a/PROJECT_STATE/EVIDENCE_INDEX.md b/PROJECT_STATE/EVIDENCE_INDEX.md
+index 3f351eb..80b944c 100644
+--- a/PROJECT_STATE/EVIDENCE_INDEX.md
++++ b/PROJECT_STATE/EVIDENCE_INDEX.md
+@@ -195,3 +195,20 @@
+ - **Test Evidence Boundary:** The `29/29` test result, `compile_applet`, build, and dependency-boundary results are from the AI Studio P01-003 execution report. They were not rerun by this documentation-only closeout and are not represented as independently re-executed.
+ - **Scope:** Documentation-only. No source, tests, Gradle/configuration, metadata, keystores, Financial Rules, frozen ADRs, or historical task artifacts were modified.
+ - **Status:** P01-003 is `COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`. P01-004 through P01-007 remain `NOT STARTED`; separate owner authorization remains required.
++
++### `EVID-P01-004` — Google Identity Services & Separate Drive OAuth (2026-12-16)
++- **Task:** `P01-004` (Strict Governance / Minimal Implementation / Evidence-Driven)
++- **Verified `GitHub/main` Baseline:** `3fcec5b1d316f539cdb5c30050a98087a9de2028` (`P01-003-FINAL-SYNC`, parent `f0acb3e72fa1b272a4f49b52c270a6147c1531b5`; synced 6 drifted `/PROJECT_STATE/` files first so `137/137` workspace blobs matched `3fcec5b` 100% prior to `P01-004` edits).
++- **Implementation Delivered:**
++  - `:application`: Minimal backward-compatible extension of `AuthSessionSnapshot` (`driveAccountEmail: String? = null` + verified email match support in `isReadyForDriveIo`) in `PortModels.kt` so real Google Sign-In (`sub` + verified `email`) pairs cleanly with Drive `about.get` (`permissionId` + `emailAddress`) without comparing `sub` to `permissionId`.
++  - `:infrastructure`: Declared `INTERNET` permission in `infrastructure/src/main/AndroidManifest.xml`, enabled Credential Manager (`1.5.0`), `googleid` (`1.1.1`), Play Services `play-services-auth` (`21.1.1`), `kotlinx-coroutines-play-services` (`1.10.2`), and `okhttp` (`4.10.0`) in `infrastructure/build.gradle.kts`, and implemented `GoogleAuthConfig`, `GoogleIdTokenValidator`, `AuthClientPorts`, `AndroidCredentialManagerAdapter`, `PlayServicesDriveAuthorizationAdapter` (strictly `drive.appdata` only), `OkHttpDriveAboutApiClient`, `AccountMatchGuard`, and `GoogleAuthGateway` (+ `DriveAccessTokenProvider` gate).
++  - **Tests:** Added `GoogleIdTokenValidatorTest` (`3/3`), `OkHttpDriveAboutApiClientTest` (`1/1` against local `HttpServer`), and `GoogleAuthGatewayAndMatchGuardTest` (`8/8`), plus updated `RepositoryPortsAndIsolationTest` (`5/5`).
++- **Build, Test & Boundary Verification:**
++  - `compile_applet`: `Build succeeded - the applet is compiled`.
++  - `JAVA_TOOL_OPTIONS="-Duser.home=/home/appuser" ./gradlew :domain:test :application:test :infrastructure:testDebugUnitTest :app:testDebugUnitTest :app:assembleDebug --no-daemon --rerun-tasks --console=plain`: `83 actionable tasks: 83 executed`, `BUILD SUCCESSFUL`, **`41/41` tests PASS (`0` failures, `0` errors, `0` skipped)**: `:domain:test` (`9/9`), `:application:test` (`13/13`), `:infrastructure:testDebugUnitTest` (`13/13`), `:app:testDebugUnitTest` (`6/6`, including `ArchitectureBoundaryTest` `4/4`).
++  - Gradle `compileClasspath`: `:domain` (`kotlin-stdlib:2.4.21` only), `:application` (`:domain` + `kotlin-stdlib:2.4.21` only), `:app` (`:application` only — zero `:domain` or `:infrastructure` coupling).
++- **External Configuration & Composition-Root Findings:**
++  - No OAuth Web Client ID or Google Cloud Console Android OAuth registration exists in the project; none was fabricated or hardcoded (`PARTIAL — IMPLEMENTATION COMPLETE / EXTERNAL CONFIGURATION PENDING`).
++  - `:app` remains decoupled from `:infrastructure` (`ADR-013`–`ADR-015`); composition-root DI wiring requires explicit owner/ADR decision before `P04-001`.
++- **Deliverables Generated (inside `/PROJECT_STATE/`):** `P01-004-EXECUTION-REPORT.md`, `P01-004-CHANGED-FILES.md`, `P01-004-SHA256-MANIFEST.txt`, `P01-004.patch` (`PATCH GENERATED — SYNC PENDING` beyond `3fcec5b1d316f539cdb5c30050a98087a9de2028`).
++
+diff --git a/PROJECT_STATE/MASTER_STATE.md b/PROJECT_STATE/MASTER_STATE.md
+index e1629cc..1fe2b66 100644
+--- a/PROJECT_STATE/MASTER_STATE.md
++++ b/PROJECT_STATE/MASTER_STATE.md
+@@ -2,7 +2,7 @@
+ 
+ **Document ID:** P00-MASTER-STATE  
+ **Last Updated:** 2026-12-16  
+-**Current Phase:** `P01 — Project and Storage Foundation` *(Stage: `P01-001`..`P01-002-FINAL-SYNC` [`567d15f`] `COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`; `P01-003` `COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN` at `f0acb3e`; `P01-004` `NOT STARTED`)*  
++**Current Phase:** `P01 — Project and Storage Foundation` *(Stage: `P01-001`..`P01-003-FINAL-SYNC` [`3fcec5b`] `COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`; `P01-004` `PARTIAL — IMPLEMENTATION COMPLETE / EXTERNAL CONFIGURATION PENDING` [`PATCH GENERATED — SYNC PENDING` beyond `3fcec5b`]; `P01-005`–`P01-007` `NOT STARTED`)*  
+ **Phase P00 Status:** `COMPLETE & APPROVED` *(Owner approved `P00-008` closure; `P00-008R2` `e997620`, `P00-008R3` `95a30a5`, `P00-008R3R1` `530722c`, `d19c06b`, and `461b452` are `SYNCED & VERIFIED ON GITHUB/MAIN`)*  
+ 
+ ---
+@@ -12,7 +12,7 @@
+ | Phase | Name | Status | Gate Note |
+ | :--- | :--- | :--- | :--- |
+ | **P00** | Foundation | `COMPLETE` | `P00-DOC-001` through `461b452` (`COMPLETE & APPROVED`, `SYNCED & VERIFIED ON GITHUB/MAIN`) |
+-| **P01** | Project and Storage Foundation | `IN PROGRESS` | `P01-001`..`P01-002-FINAL-SYNC` (`567d15f`) **`COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`** (`CONF-004` `DEFERRED` — cache port abstract only); **`P01-003` `COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`** at `f0acb3e` (`29/29` tests PASS as reported by AI Studio; not independently rerun during closeout); **`P01-004`–`P01-007` `NOT STARTED`** |
++| **P01** | Project and Storage Foundation | `IN PROGRESS` | `P01-001`..`P01-003-FINAL-SYNC` (`3fcec5b`) **`COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`** (`CONF-004` `DEFERRED`); **`P01-004` `PARTIAL — IMPLEMENTATION COMPLETE / EXTERNAL CONFIGURATION PENDING`** (`41/41` tests PASS; `PATCH GENERATED — SYNC PENDING` beyond `3fcec5b`); **`P01-005`–`P01-007` `NOT STARTED`** |
+ | **P02** | Financial Core | `NOT STARTED` | Blocked until `P01` COMPLETE |
+ | **P03** | Accounts and Transfers | `NOT STARTED` | Blocked until `P02` COMPLETE |
+ | **P04** | UI Foundation and Transaction UX | `NOT STARTED` | Blocked until `P03` COMPLETE |
+@@ -41,9 +41,11 @@
+   - `584ca0f71018c7796b424c33aaefbea5352f5236` (`2026-12-16T02:21:00Z`, parent `d843568b418ca16ba54303c43c123707ca2c23ce`): `P01-001R3-FINAL` governance state reconciliation (`docs(state): update project state for P01-001R3-FINAL reconciliation`; `6` modified docs inside `/PROJECT_STATE/`, `0` application source changes).
+   - `8b6b3d434592c05c936fad82591293a428ed5e34` (`2026-12-16T10:28:44+07:00`, parent `584ca0f71018c7796b424c33aaefbea5352f5236`): `P01-002` Domain & Application Contracts + deliverables (`docs(state): update project state to mark P01-002 complete`; `19` changed paths).
+   - `567d15f1f6da4147266fc8af817d2b508bc40b79` (parent `8b6b3d434592c05c936fad82591293a428ed5e34`, verified `P01-003` baseline): `P01-002-FINAL-SYNC` closeout reconciliation (`docs(state): update project state for P01-002 sync reconciliation`; `122/122` GitHub blobs matched AI Studio workspace `100%` prior to `P01-003` edits).
++  - `f0acb3e72fa1b272a4f49b52c270a6147c1531b5` (parent `567d15f1f6da4147266fc8af817d2b508bc40b79`): `P01-003` Domain `SpaceIsolationGuard` and Application Repository/Gateway Ports + deliverables (`20` changed paths).
++  - `3fcec5b1d316f539cdb5c30050a98087a9de2028` (parent `f0acb3e72fa1b272a4f49b52c270a6147c1531b5`, verified `P01-004` baseline): `P01-003-FINAL-SYNC` reconciliation (`docs(state): reconcile P01-003 GitHub sync status`; `137/137` GitHub blobs matched AI Studio workspace `100%` prior to `P01-004` edits).
+ - **Development Environment & Target Platform:** Google AI Studio -> **Android application (Kotlin + Jetpack Compose)** (`ADR-018`).
+-- **Workspace Git Connectivity (`FIND-002` Operational Environment Constraint):** `P01-001` (`737d6ed`), `P01-001R2` (`7bedb18`), `P01-001R3` (`d843568`), `P01-001R3-FINAL` (`584ca0f`), `P01-002` (`8b6b3d4`), and `P01-002-FINAL-SYNC` (`567d15f1f6da4147266fc8af817d2b508bc40b79`) are all **`COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`**. Because the AI Studio container has **no `.git` directory, no `origin` remote, and no GitHub push credentials**, P01-003 was exported as a patch and manifest against `567d15f1f6da4147266fc8af817d2b508bc40b79`; both are now present on GitHub/main and the sync was verified at `f0acb3e`.
+-- **Application Code & Metadata Status:** Domain base types, pure `SpaceIsolationGuard` (`SpaceOwned`, `SpaceIsolationException`), Application UI Contracts, and Repository/Gateway Ports (`SpaceRepository`, `ManifestRepository`, `BackupRepository`, `LocalCachePort`, `AuthGateway`, `PortSpaceGuard`) are implemented in `:domain` and `:application` (`29/29` unit/boundary/Robolectric tests PASS, `compile_applet` PASS, `:app:assembleDebug` PASS). Zero edits to `:infrastructure`, `:app`, Gradle files, `metadata.json`, `debug.keystore*`, `signingConfigs`, `FINANCIAL_RULES.md`, or frozen ADRs.
++- **Workspace Git Connectivity (`FIND-002` Operational Environment Constraint):** `P01-001` through `P01-003-FINAL-SYNC` (`3fcec5b1d316f539cdb5c30050a98087a9de2028`) are all **`COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`**. Because the AI Studio container has **no `.git` directory, no `origin` remote, and no GitHub push credentials**, `P01-004` changes are exported as `PROJECT_STATE/P01-004.patch` and `PROJECT_STATE/P01-004-SHA256-MANIFEST.txt` against `3fcec5b1d316f539cdb5c30050a98087a9de2028` (`PATCH GENERATED — SYNC PENDING`).
++- **Application Code & Metadata Status:** Domain base types + `SpaceIsolationGuard`, Application UI Contracts + Repository/Gateway Ports (`AuthSessionSnapshot` extended backward-compatibly with optional `driveAccountEmail`), and `:infrastructure` Google Identity Services (`CredentialManager` + `googleid`), separate `AuthorizationClient` (`drive.appdata` only), Drive `about.get` identity lookup, and `AccountMatchGuard` are implemented (`41/41` unit/boundary/Robolectric tests PASS, `compile_applet` PASS, `:app:assembleDebug` PASS). Zero edits to `:domain`, `:app`, `metadata.json`, `debug.keystore*`, `signingConfigs`, `.env.example`, `FINANCIAL_RULES.md`, or frozen ADRs; external Google Cloud Console OAuth Client ID / SHA-1 setup remains pending before end-to-end live verification.
+ 
+ ---
+ 
+@@ -55,11 +57,12 @@
+ | `CONF-002` (`FIND-003`) | `.env.example` cleaned (`737d6ed`); Owner Option B `/metadata.json` (`"name": "FinPilot"`, `"description": "Personal finance management Android application."`, `MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API` preserved) synced (`7bedb18`) | AI financial advisory excluded from MVP (`ADR-012`); Option B approved by Owner | **Resolved & `SYNCED & VERIFIED ON GITHUB/MAIN` (`737d6ed` + `7bedb18`)** |
+ | `CONF-003` (`FIND-003`) | Android project identity (`737d6ed`) and `metadata.json` `"name"` / `"description"` (`7bedb18`) aligned to **FinPilot** | Canonical product identity is **FinPilot** | **Resolved & `SYNCED & VERIFIED ON GITHUB/MAIN` (`737d6ed` + `7bedb18`)** |
+ | `CONF-004` (`FIND-003`) | Unused `androidx.room.*` / KSP `room-compiler` removed (`737d6ed`); `P01-003` defined strictly abstract `LocalCachePort` (no concrete Room/DataStore/SQLite implementation or dependencies) | Optional **Android non-authoritative local cache** only (`ADR-009`, `ADR-018`); Drive `AppDataFolder` is source of truth | **Abstract `LocalCachePort` defined (`P01-003`); concrete cache evaluation remains `DEFERRED` to `P01-006`** |
+-| `CONF-005` (`FIND-002`) | `P01-001`..`P01-002-FINAL-SYNC` (`567d15f1f6da4147266fc8af817d2b508bc40b79`) are **`COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`**. Container lacks `.git`/push credentials (`FIND-002`), so `P01-003` changes are exported via `PROJECT_STATE/P01-003.patch` + `PROJECT_STATE/P01-003-SHA256-MANIFEST.txt` | `hungnh06tlu-svg/FinPilot` (`main`) is canonical repository truth (`AI_GOVERNANCE.md` §5) | **`P01-003` `COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN` at `f0acb3e`** |
++| `CONF-005` (`FIND-002`) | `P01-001`..`P01-003-FINAL-SYNC` (`3fcec5b1d316f539cdb5c30050a98087a9de2028`) are **`COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`**. Container lacks `.git`/push credentials (`FIND-002`), so `P01-004` changes are exported via `PROJECT_STATE/P01-004.patch` + `PROJECT_STATE/P01-004-SHA256-MANIFEST.txt` | `hungnh06tlu-svg/FinPilot` (`main`) is canonical repository truth (`AI_GOVERNANCE.md` §5) | **`P01-004` `PATCH GENERATED — SYNC PENDING` beyond `3fcec5b`; external OAuth setup pending** |
++| `CONF-006` (`P01-004`) | No Google Cloud OAuth Web Client ID (`serverClientId`), Android OAuth Client ID, or SHA-1 console registration exists in workspace; `:app` remains decoupled from `:infrastructure` (`ADR-013`–`ADR-015`) | Never invent/hardcode OAuth client IDs or break `:app -> :application` boundary silently | **Documented in `P01-004-EXECUTION-REPORT.md`; external Google Cloud OAuth configuration and future composition-root ADR decision pending** |
+ 
+ ---
+ 
+ ## 4. Next Authorized Step
+ 
+-1. **P01-003 Sync:** Verified on `GitHub/main` at `f0acb3e72fa1b272a4f49b52c270a6147c1531b5`; the commit is a direct child of baseline `567d15f1f6da4147266fc8af817d2b508bc40b79` and contains the P01-003 implementation, tests, governance updates, and deliverables.
+-2. **Next Core Task (`NOT STARTED`):** **`P01-004 — Google Identity Services & Separate Drive OAuth`** (as well as `P01-005`, `P01-006`, `P01-007`) MUST REMAIN **`NOT STARTED`** and MUST NOT begin without explicit separate owner authorization.
++1. **External Sync & Configuration (`P01-004`):** Apply `PROJECT_STATE/P01-004.patch` onto verified `GitHub/main` commit `3fcec5b1d316f539cdb5c30050a98087a9de2028`, verify SHA-256 manifest, and configure external Google Cloud OAuth (Android client for `com.hungnh06tlu.finpilot` + debug/release SHA-1 and Web application client ID for `serverClientId`) when ready for end-to-end device verification.
++2. **Next Core Task (`NOT STARTED`):** **`P01-005 — AppDataFolder Client, Manifest & Per-Space Files + Versioning`** (as well as `P01-006`, `P01-007`) MUST REMAIN **`NOT STARTED`** and MUST NOT begin without explicit separate owner authorization.
+diff --git a/PROJECT_STATE/P01-004-CHANGED-FILES.md b/PROJECT_STATE/P01-004-CHANGED-FILES.md
+new file mode 100644
+index 0000000..fe6c39c
+--- /dev/null
++++ b/PROJECT_STATE/P01-004-CHANGED-FILES.md
+@@ -0,0 +1,53 @@
++# P01-004 CHANGED FILES — FinPilot
++
++**Task:** `P01-004 — Google Identity Services & Separate Drive OAuth`  
++**Verified Baseline Commit:** `3fcec5b1d316f539cdb5c30050a98087a9de2028` *(parent `f0acb3e72fa1b272a4f49b52c270a6147c1531b5`)*  
++**Execution Date:** 2026-12-16  
++
++---
++
++## 1. Modified Build, Application & Test Files (`4`)
++1. `gradle/libs.versions.toml` — Added `playServicesAuth = "21.1.1"` and `kotlinxCoroutinesPlayServices = "1.10.2"` (`play-services-auth`, `kotlinx-coroutines-play-services`) alongside pre-existing `androidx-credentials`, `googleid`, and `okhttp`.
++2. `infrastructure/build.gradle.kts` — Enabled `testOptions.unitTests.isIncludeAndroidResources = true` and declared `:infrastructure` dependencies (`androidx.credentials`, `androidx.credentials.play.services`, `googleid`, `play.services.auth`, `kotlinx.coroutines.*`, `okhttp`, and Robolectric/JUnit test dependencies).
++3. `application/src/main/kotlin/com/hungnh06tlu/finpilot/application/port/PortModels.kt` — Backward-compatibly extended `AuthSessionSnapshot` with `driveAccountEmail: String? = null` and updated `isReadyForDriveIo` to verify email equality alongside `accountId` equality without conflating OpenID `sub` and Drive `permissionId`.
++4. `application/src/test/kotlin/com/hungnh06tlu/finpilot/application/port/RepositoryPortsAndIsolationTest.kt` — Added assertions verifying `AuthSessionSnapshot.isReadyForDriveIo` when `driveAccountId` is a Drive `permissionId` and `driveAccountEmail` matches vs mismatches.
++
++---
++
++## 2. Created `:infrastructure` Source, Manifest & Test Files (`12`)
++1. `infrastructure/src/main/AndroidManifest.xml` — Declared normal install-time `android.permission.INTERNET` for Drive `about.get` identity verification.
++2. `infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/GoogleAuthConfig.kt` — Canonical OAuth constants (`DRIVE_APPDATA_SCOPE`, `DRIVE_ABOUT_USER_URL`) and `GoogleAuthConfig` (no hardcoded OAuth client IDs).
++3. `infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/GoogleIdTokenValidator.kt` — On-device Google ID token JWT structure/claims validator extracting `sub`, `email`, `email_verified`, `name`, `aud`, `iss`, `exp`, and `nonce` without logging raw tokens.
++4. `infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/AuthClientPorts.kt` — Infrastructure UI-host bridge (`AuthActivityHost`, `DriveResolutionResult`), adapter ports (`CredentialManagerAdapter`, `DriveAuthorizationAdapter`, `DriveAboutApiClient`), redacted diagnostic logger interface (`AuthDiagnosticLogger`), and Drive I/O token gate (`DriveAccessTokenProvider`).
++5. `infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/AndroidCredentialManagerAdapter.kt` — Android Credential Manager + `googleid` Sign-In implementation (`GetGoogleIdOption`, `GetSignInWithGoogleOption`, `clearCredentialState`; zero Drive scopes, zero legacy `GoogleSignIn` APIs).
++6. `infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/PlayServicesDriveAuthorizationAdapter.kt` — Separate `AuthorizationClient` consent flow requesting strictly `https://www.googleapis.com/auth/drive.appdata` only.
++7. `infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/OkHttpDriveAboutApiClient.kt` — OkHttp Drive v3 `about.get` (`fields=user(emailAddress,displayName,permissionId,me)`) client mapping `200`, `401`/`403`, and transient errors without logging tokens.
++8. `infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/AccountMatchGuard.kt` — Deterministic guard (`ADR-004`, `DRIVE_SYNC_RULES.md` §1) comparing verified Sign-In email against Drive `about.get` email (never comparing `sub` to `permissionId`; blocking Drive I/O and session cache writes on `NOT_SIGNED_IN`, `DRIVE_SCOPE_MISSING`, `UNVERIFIED`, or `MISMATCH`).
++9. `infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/GoogleAuthGateway.kt` — `AuthGateway` + `DriveAccessTokenProvider` implementation managing volatile memory-only session/token lifecycle under a `Mutex`.
++10. `infrastructure/src/test/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/GoogleIdTokenValidatorTest.kt` — Robolectric tests for JWT validation, rejection of malformed/`alg=none`/expired/wrong-audience/wrong-nonce tokens, unverified email handling, and zero token leakage.
++11. `infrastructure/src/test/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/OkHttpDriveAboutApiClientTest.kt` — Robolectric + local `HttpServer` test verifying real OkHttp `about.get` requests, JSON parsing, and `401`/`503` handling.
++12. `infrastructure/src/test/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/GoogleAuthGatewayAndMatchGuardTest.kt` — Robolectric unit/integration suite covering Sign-In success/cancel/failure, separate `drive.appdata` grant/denial/revocation, account match/mismatch/unverified/re-auth recovery, `sub != permissionId` separation, blocked Drive I/O & cache writes, sign-out cleanup, zero token leakage, and boundary/no-legacy-GSI checks.
++
++---
++
++## 3. Modified Governance Documents (`6`, inside `/PROJECT_STATE/`)
++*(Note: prior to `P01-004` edits, the `6` governance files updated in `3fcec5b` were synchronized from live `GitHub/main` so the workspace matched `3fcec5b` 100%.)*
++1. `PROJECT_STATE/MASTER_STATE.md`
++2. `PROJECT_STATE/CURRENT_TASK.md`
++3. `PROJECT_STATE/TASK_REGISTRY.md`
++4. `PROJECT_STATE/EVIDENCE_INDEX.md`
++5. `PROJECT_STATE/DETAILED_PLAN.md`
++6. `PROJECT_STATE/CHANGELOG.md`
++
++---
++
++## 4. Created Governance Deliverables (`4`, inside `/PROJECT_STATE/`)
++1. `PROJECT_STATE/P01-004-EXECUTION-REPORT.md` *(included in `P01-004.patch`)*
++2. `PROJECT_STATE/P01-004-CHANGED-FILES.md` *(included in `P01-004.patch`)*
++3. `PROJECT_STATE/P01-004.patch` *(Git patch against `3fcec5b1d316f539cdb5c30050a98087a9de2028`)*
++4. `PROJECT_STATE/P01-004-SHA256-MANIFEST.txt` *(SHA-256 verification manifest)*
++
++---
++
++## 5. Explicitly Unchanged Files
++- Zero changes to `:domain/**`, `:app/**`, `metadata.json`, `.env.example`, `debug.keystore`, `debug.keystore.base64`, `FINANCIAL_RULES.md`, `ARCHITECTURE_DECISION_LOG.md`, `AuthGateway.kt`, `FinPilotApplicationApi.kt`, or any historical `P00`/`P01-001*`/`P01-002*`/`P01-003*` artifact.
+diff --git a/PROJECT_STATE/P01-004-EXECUTION-REPORT.md b/PROJECT_STATE/P01-004-EXECUTION-REPORT.md
+new file mode 100644
+index 0000000..fb6385d
+--- /dev/null
++++ b/PROJECT_STATE/P01-004-EXECUTION-REPORT.md
+@@ -0,0 +1,85 @@
++# P01-004 EXECUTION REPORT — FinPilot
++
++**Project:** FinPilot  
++**Canonical Repository:** `https://github.com/hungnh06tlu-svg/FinPilot` (`main`)  
++**Task:** `P01-004 — Google Identity Services & Separate Drive OAuth`  
++**Verified Baseline Commit:** `3fcec5b1d316f539cdb5c30050a98087a9de2028` *(parent `f0acb3e72fa1b272a4f49b52c270a6147c1531b5`)*  
++**Execution Date:** 2026-12-16  
++**Mode:** `STRICT GOVERNANCE / MINIMAL IMPLEMENTATION / EVIDENCE-DRIVEN`
++
++---
++
++## 1. Scope and Owner Authorization
++- **Owner Authorization:** Explicitly authorized by project owner for `P01-004 — Google Identity Services & Separate Drive OAuth`.
++- **Authorized Scope:**
++  - **A. Google Sign-In:** Android Credential Manager + `googleid`, Google ID token JWT validation and extraction of `sub`, verified `email`, and `displayName`, cancellation/no-credential/network/invalid-token/sign-out handling, zero passwords, zero token logging, zero deprecated `GoogleSignIn` APIs.
++  - **B. Separate Drive Authorization:** Google `AuthorizationClient` incremental authorization strictly for `https://www.googleapis.com/auth/drive.appdata` only, handling granted/missing/revoked-or-expired/denied/recoverable states with volatile in-memory-only access tokens.
++  - **C. Mandatory Account-Match Guard (`ADR-004`, `DRIVE_SYNC_RULES.md` §1):** Drive I/O and session cache writes blocked until positive identity match verification (`MATCHED`), explicit handling for `NOT_SIGNED_IN`, `DRIVE_SCOPE_MISSING`, `MISMATCH`, `UNVERIFIED`, re-authorization recovery, and zero comparison of OpenID `sub` against Drive `permissionId`.
++  - **D. Application Contract Compatibility:** Reuse `AuthGateway` and `AuthSessionSnapshot` (modifying `:application` only if a demonstrated gap makes real implementation impossible, with written rationale).
++- **Explicit Exclusions Observed:** Zero Drive file reads/writes or AppDataFolder repository implementation (`P01-005`), zero manifest/space JSON persistence, zero write-queue/conflict/retry (`P01-006`), zero Room/DataStore/SQLite/local cache, zero UI screens or Compose navigation, zero financial models, zero Firebase/Firestore/Gemini/backend servers/paid services, zero edits to `metadata.json`, `.env.example`, `debug.keystore*`, `signingConfigs`, or frozen ADRs; `P01-005`–`P01-007` remain `NOT STARTED`.
++
++## 2. Pre-Execution Audit & Baseline Reconciliation
++- Verified live `GitHub/main` HEAD == `3fcec5b1d316f539cdb5c30050a98087a9de2028` (parent `f0acb3e72fa1b272a4f49b52c270a6147c1531b5`, commit `docs(state): reconcile P01-003 GitHub sync status`).
++- Pre-execution comparison detected stale pre-sync `P01-003` versions in 5 `/PROJECT_STATE/` files plus missing `PROJECT_STATE/P01-003-FINAL-SYNC-RECONCILIATION-REPORT.md` in the local workspace (`FIND-001`-style workspace lag). Those 6 governance files were synchronized directly from `3fcec5b` (`TRACKED_BLOBS=137, MISSING=[], MISMATCHED=[]`) prior to any `P01-004` edits so `P01-004.patch` applies cleanly on `3fcec5b` without overwriting newer GitHub state.
++- Audited OAuth configuration in workspace (`grep` for `serverClientId`, `WEB_CLIENT_ID`, `googleusercontent`, `oauth`, `google-services`): **none present**. No fabricated OAuth client IDs were introduced.
++
++## 3. Architectural Findings: Contract Compatibility & Composition Root
++1. **Justified Minimal Extension to `AuthSessionSnapshot` (`PortModels.kt`):**
++   - `AuthGateway` (`AuthGateway.kt`) and `FinPilotApplicationApi` required zero changes.
++   - However, `P01-003`'s `AuthSessionSnapshot.isReadyForDriveIo` originally required `driveAccountId == signedInAccount.accountId`. In real Google Identity Services + Drive `about.get`, Google Sign-In ID tokens provide OpenID `sub` (`AuthenticatedAccount.accountId`) + verified `email`, whereas Google Drive `about.get` returns `user.emailAddress` and `user.permissionId` (NOT `sub`). Comparing `sub` to `permissionId` is invalid, so `isReadyForDriveIo` could never become `true` without losing `sub` or faking `driveAccountId`.
++   - **Resolution:** Added optional `val driveAccountEmail: String? = null` (backward-compatible default) to `AuthSessionSnapshot` and updated `isReadyForDriveIo` to accept verified email equality (`driveAccountEmail` vs `signedInAccount.email` when `accountMatchStatus == MATCHED` and `driveScopeStatus == GRANTED`) alongside legacy `driveAccountId == signedInAccount.accountId`.
++2. **Composition-Root / DI Boundary (`ADR-013`–`ADR-015`):**
++   - `:app` depends exclusively on `:application`, and `ArchitectureBoundaryTest` + `RepositoryPortsAndIsolationTest` forbid `:app/src/main` from importing `.infrastructure.*`, `.domain.*`, or `.application.port.*`.
++   - Consistent with `P01-004` (`Infra` only, no UI screens), `:app` and `app/build.gradle.kts` were left untouched; `:infrastructure` defines `AuthActivityHost` so a future approved composition root (`P04-001` or dedicated DI ADR) can bind a foreground `ComponentActivity` and `ActivityResultLauncher<IntentSenderRequest>` without exposing Android UI types into `:application` or `:domain`.
++
++## 4. Implementation Details, Account-Match Method & Limitations
++- **Step A — Google Sign-In (`AndroidCredentialManagerAdapter`, `GoogleIdTokenValidator`):**
++  - Uses `CredentialManager` + `GetGoogleIdOption` (authorized accounts first with auto-select) falling back to `GetSignInWithGoogleOption`, wrapped with `MutableContextWrapper(activityContext)` and cryptographic random `nonce`.
++  - Validates 3-part JWT structure, non-`none` `alg`, issuer (`accounts.google.com` / `https://accounts.google.com`), configured `aud`, non-expired `exp`, matching `nonce`, non-blank `sub`, `email_verified`, `email`, and `name`.
++  - *Limitation:* On-device JWT parsing validates format and claims; full cryptographic RS256 JWK signature verification against Google public keys is not executed offline without a backend or online JWKS fetcher and relies on Android Credential Manager / Google Play Services system origin guarantees.
++- **Step B — Separate Drive Authorization (`PlayServicesDriveAuthorizationAdapter`):**
++  - Uses `Identity.getAuthorizationClient(activityContext)` with `AuthorizationRequest` requesting strictly `Scope("https://www.googleapis.com/auth/drive.appdata")` only.
++  - Handles immediate grant, `hasResolution()` `PendingIntent` launch via `AuthActivityHost`, user cancellation (`RESULT_CANCELED` / `CommonStatusCodes.CANCELED`), missing scope, network/timeout, and `SIGN_IN_REQUIRED` / `REVOKED_OR_EXPIRED`.
++  - Short-lived access tokens remain strictly in volatile process memory inside `GoogleAuthGateway` and are cleared on `signOut()`, account switch, mismatch, unverified identity, or `401`/`403`.
++- **Step C — Mandatory Account-Match Guard (`OkHttpDriveAboutApiClient`, `AccountMatchGuard`, `GoogleAuthGateway`):**
++  - Calls Drive v3 `GET https://www.googleapis.com/drive/v3/about?fields=user(emailAddress,displayName,permissionId,me)` using the volatile Drive access token.
++  - `AccountMatchGuard` never compares `sub` to `permissionId`; it normalizes (`trim().lowercase(Locale.ROOT)`) and compares the Sign-In verified email (`email_verified == true`) with Drive `about.get` `user.emailAddress`.
++  - *Limitation:* If `email_verified != true`, either email is null/blank, or `about.get` fails/returns no email, `AccountMatchGuard` never assumes a match—it assigns `AccountMatchStatus.UNVERIFIED`, clears/blocks the token, and sets `isSessionCacheWriteBlocked() == true`.
++  - Future Drive consumers inside `:infrastructure` (`P01-005`) must acquire tokens via `DriveAccessTokenProvider.requireAuthorizedAccessToken()`, which fails with `AppError.AuthorizationError` unless `isReadyForDriveIo == true`.
++
++## 5. Exact Changed-File List
++See `PROJECT_STATE/P01-004-CHANGED-FILES.md` (`4` modified build/application/test files, `12` created `:infrastructure` manifest/source/test files, `6` updated `/PROJECT_STATE/` docs, and `4` `P01-004` deliverables).
++
++## 6. Test/Build Commands and Actual Results
++- **`compile_applet`:** Exit `0` — `Build succeeded - the applet is compiled`.
++- **`JAVA_TOOL_OPTIONS="-Duser.home=/home/appuser" ./gradlew :domain:test :application:test :infrastructure:testDebugUnitTest :app:testDebugUnitTest :app:assembleDebug --no-daemon --rerun-tasks --console=plain`:** Exit `0` (`83 actionable tasks: 83 executed`, `BUILD SUCCESSFUL`).
++  - `:domain:test`: `9/9 PASS` (`DomainLayerBoundaryTest`: `1/1`, `DomainBaseTypesTest`: `5/5`, `SpaceIsolationGuardTest`: `3/3`)
++  - `:application:test`: `13/13 PASS` (`ApplicationLayerBoundaryTest`: `1/1`, `ApplicationContractsTest`: `7/7`, `RepositoryPortsAndIsolationTest`: `5/5`)
++  - `:infrastructure:testDebugUnitTest`: `13/13 PASS` (`InfrastructureLayerBoundaryTest`: `1/1`, `GoogleIdTokenValidatorTest`: `3/3`, `OkHttpDriveAboutApiClientTest`: `1/1`, `GoogleAuthGatewayAndMatchGuardTest`: `8/8`)
++  - `:app:testDebugUnitTest`: `6/6 PASS` (`ArchitectureBoundaryTest`: `4/4`, `ExampleRobolectricTest`: `1/1`, `ExampleUnitTest`: `1/1`)
++  - **Total:** **`41/41 PASS` (`0` failures, `0` errors, `0` skipped)**.
++- **Architecture & Dependency Boundary Check (`./gradlew ...dependencies`):**
++  - `:domain` `compileClasspath`: `kotlin-stdlib` only (zero Android/Google/OkHttp dependencies).
++  - `:application` `compileClasspath`: `project :domain` + `kotlin-stdlib:2.4.21` only.
++  - `:app` `debugCompileClasspath`: `project :application` only (zero `:domain` or `:infrastructure` coupling).
++
++## 7. Regression and Non-Modification Verification
++- All `29` prior tests continue to pass alongside `12` new `:infrastructure` tests (`41/41 PASS`).
++- Verified zero edits to `:domain/**`, `:app/**`, `metadata.json`, `.env.example`, `debug.keystore*`, `signingConfigs`, `FINANCIAL_RULES.md`, frozen ADRs, `AuthGateway.kt`, `FinPilotApplicationApi.kt`, and historical `P00`–`P01-003` artifacts.
++
++## 8. External Google Cloud OAuth Configuration Required (Pending)
++Live end-to-end Google Sign-In and Drive `drive.appdata` consent on an Android device/emulator require external configuration in Google Cloud Console (no fake IDs were added):
++1. Enable **Google Drive API** in the project's Google Cloud Console.
++2. Configure OAuth consent screen (`https://www.googleapis.com/auth/drive.appdata` scope).
++3. Create an **Android OAuth Client ID** for package `com.hungnh06tlu.finpilot` with the keystore SHA-1 (observed read-only `debug.keystore` SHA-1: `6E:C0:21:99:E9:0A:70:23:33:33:7A:FD:B6:8F:7F:C3:51:D0:28:0D`; plus release SHA-1 for release builds).
++4. Create a **Web application OAuth Client ID** and supply it via `GoogleAuthConfig(serverClientId = ...)` when wiring the composition root.
++
++## 9. Unresolved Findings and Final Status
++- **`FIND-002`:** AI Studio lacks `.git`/push credentials; changes exported via `PROJECT_STATE/P01-004.patch` + `PROJECT_STATE/P01-004-SHA256-MANIFEST.txt`.
++- **`CONF-006` (External OAuth Config Pending):** Live device OAuth flows cannot be executed end-to-end inside AI Studio without external Google Cloud OAuth Client IDs and Play Services interactive account consent.
++- **`CONF-004`:** Concrete local cache evaluation (`Room` vs `DataStore` vs none) remains `DEFERRED` to `P01-006`.
++- **Final Status:** **`PARTIAL — IMPLEMENTATION COMPLETE / EXTERNAL CONFIGURATION PENDING`** (`PATCH GENERATED — SYNC PENDING` beyond verified `GitHub/main` commit `3fcec5b1d316f539cdb5c30050a98087a9de2028`).
++
++## 10. Next Task and Authorization Gate
++- Apply `PROJECT_STATE/P01-004.patch` onto `3fcec5b1d316f539cdb5c30050a98087a9de2028`, verify SHA-256 hashes, and complete external Google Cloud OAuth configuration before live E2E verification.
++- **`P01-005` — AppDataFolder Client, Manifest & Per-Space Files + Versioning** (along with `P01-006`, `P01-007`) remains **`NOT STARTED`** and blocked until external sync verification and separate explicit owner authorization.
+diff --git a/PROJECT_STATE/TASK_REGISTRY.md b/PROJECT_STATE/TASK_REGISTRY.md
+index 3efaeea..70402aa 100644
+--- a/PROJECT_STATE/TASK_REGISTRY.md
++++ b/PROJECT_STATE/TASK_REGISTRY.md
+@@ -2,7 +2,7 @@
+ 
+ **Document ID:** P00-TASKS  
+ **Phase:** P01 — Project and Storage Foundation  
+-**Task:** P01-003 (Repository Interfaces & Space Isolation Guard — `COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN` at `f0acb3e`; `P01-004` `NOT STARTED`)  
++**Task:** P01-004 (Google Identity Services & Separate Drive OAuth — `PARTIAL — IMPLEMENTATION COMPLETE / EXTERNAL CONFIGURATION PENDING`, `PATCH GENERATED — SYNC PENDING` beyond `3fcec5b`; `P01-005`–`P01-007` `NOT STARTED`)  
+ **Last Updated:** 2026-12-16  
+ 
+ ---
+@@ -39,7 +39,7 @@
+ | `P01-001` | Repository & 4-Layer Module Foundation (Template Cleanup) | Core + Config | `P00-008` (`COMPLETE & APPROVED`) + explicit owner authorization | `COMPLETE` *(`P01-001` [`737d6ed`], `P01-001R2` [`7bedb18`], `P01-001R3` [`d843568`], & `P01-001R3-FINAL` [`584ca0f`] `COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`; `CONF-004` `DEFERRED`; refs `EVID-P01-001`, `EVID-P01-001R2`, `EVID-P01-001R3`, `EVID-P01-001R3-FINAL`)* |
+ | `P01-002` | Domain & Application Contracts (UI Contract & DTOs) | Core | `P01-001` + explicit owner authorization | `COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN` *(commit `8b6b3d4` + closeout `567d15f`; `21/21` tests PASS reported in `EVID-P01-002`; ref `EVID-P01-002`, `EVID-P01-002-FINAL-SYNC`)* |
+ | `P01-003` | Repository Interfaces & Space Isolation Guard | Core | `P01-002` + explicit owner authorization | `COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN` *(commit `f0acb3e`; `29/29` tests PASS as reported by AI Studio; ref `EVID-P01-003` + `EVID-P01-003-FINAL-SYNC`)* |
+-| `P01-004` | Google Identity Services & Separate Drive OAuth | Infra | `P01-003` | `NOT STARTED` |
++| `P01-004` | Google Identity Services & Separate Drive OAuth | Infra | `P01-003` | `PARTIAL — IMPLEMENTATION COMPLETE / EXTERNAL CONFIGURATION PENDING` *(`PATCH GENERATED — SYNC PENDING` beyond `3fcec5b`; `41/41` tests PASS; ref `EVID-P01-004`)* |
+ | `P01-005` | AppDataFolder Client, Manifest & Per-Space Files + Versioning | Infra | `P01-004` | `NOT STARTED` |
+ | `P01-006` | Serialized Write Queue, Conflict Detection, Retry & Backup Design | Infra + App | `P01-005` | `NOT STARTED` |
+ | `P01-007` | P01 Core & Storage Verification Suite | Core QA | `P01-006` | `NOT STARTED` |
+diff --git a/application/src/main/kotlin/com/hungnh06tlu/finpilot/application/port/PortModels.kt b/application/src/main/kotlin/com/hungnh06tlu/finpilot/application/port/PortModels.kt
+index 8be6f4c..d768efb 100644
+--- a/application/src/main/kotlin/com/hungnh06tlu/finpilot/application/port/PortModels.kt
++++ b/application/src/main/kotlin/com/hungnh06tlu/finpilot/application/port/PortModels.kt
+@@ -291,12 +291,21 @@ data class AuthSessionSnapshot(
+   val driveScopeStatus: DriveScopeStatus,
+   val driveAccountId: String?,
+   val accountMatchStatus: AccountMatchStatus,
++  val driveAccountEmail: String? = null,
+ ) {
+   val isReadyForDriveIo: Boolean
+-    get() =
+-      signedInAccount != null &&
+-        driveScopeStatus == DriveScopeStatus.GRANTED &&
+-        accountMatchStatus == AccountMatchStatus.MATCHED &&
+-        !driveAccountId.isNullOrBlank() &&
+-        driveAccountId == signedInAccount.accountId
++    get() {
++      if (signedInAccount == null ||
++        driveScopeStatus != DriveScopeStatus.GRANTED ||
++        accountMatchStatus != AccountMatchStatus.MATCHED
++      ) {
++        return false
++      }
++      val idMatched = !driveAccountId.isNullOrBlank() && driveAccountId == signedInAccount.accountId
++      val emailMatched =
++        !driveAccountEmail.isNullOrBlank() &&
++          !signedInAccount.email.isNullOrBlank() &&
++          driveAccountEmail.trim().equals(signedInAccount.email.trim(), ignoreCase = true)
++      return idMatched || emailMatched
++    }
+ }
+diff --git a/application/src/test/kotlin/com/hungnh06tlu/finpilot/application/port/RepositoryPortsAndIsolationTest.kt b/application/src/test/kotlin/com/hungnh06tlu/finpilot/application/port/RepositoryPortsAndIsolationTest.kt
+index cd76f24..3f954c0 100644
+--- a/application/src/test/kotlin/com/hungnh06tlu/finpilot/application/port/RepositoryPortsAndIsolationTest.kt
++++ b/application/src/test/kotlin/com/hungnh06tlu/finpilot/application/port/RepositoryPortsAndIsolationTest.kt
+@@ -125,6 +125,26 @@ class RepositoryPortsAndIsolationTest {
+         accountMatchStatus = AccountMatchStatus.DRIVE_SCOPE_MISSING,
+       )
+     assertFalse(missingScope.isReadyForDriveIo)
++
++    val matchedByVerifiedEmail =
++      AuthSessionSnapshot(
++        signedInAccount = AuthenticatedAccount("sub-123", "owner@example.com", "Owner"),
++        driveScopeStatus = DriveScopeStatus.GRANTED,
++        driveAccountId = "perm-xyz",
++        accountMatchStatus = AccountMatchStatus.MATCHED,
++        driveAccountEmail = "OWNER@example.com",
++      )
++    assertTrue(matchedByVerifiedEmail.isReadyForDriveIo)
++
++    val mismatchedEmailEvenIfFlagged =
++      AuthSessionSnapshot(
++        signedInAccount = AuthenticatedAccount("sub-123", "owner@example.com", "Owner"),
++        driveScopeStatus = DriveScopeStatus.GRANTED,
++        driveAccountId = "perm-xyz",
++        accountMatchStatus = AccountMatchStatus.MATCHED,
++        driveAccountEmail = "other@example.com",
++      )
++    assertFalse(mismatchedEmailEvenIfFlagged.isReadyForDriveIo)
+   }
+ 
+   @Test
+diff --git a/gradle/libs.versions.toml b/gradle/libs.versions.toml
+index 4a2267c..9966ed1 100644
+--- a/gradle/libs.versions.toml
++++ b/gradle/libs.versions.toml
+@@ -37,6 +37,8 @@ datastorePreferences = "1.1.7"
+ robolectric = "4.16.1"
+ credentials = "1.5.0"
+ googleid = "1.1.1"
++playServicesAuth = "21.1.1"
++kotlinxCoroutinesPlayServices = "1.10.2"
+ 
+ 
+ [libraries]
+@@ -85,6 +87,8 @@ robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "
+ androidx-credentials = { group = "androidx.credentials", name = "credentials", version.ref = "credentials" }
+ androidx-credentials-play-services = { group = "androidx.credentials", name = "credentials-play-services-auth", version.ref = "credentials" }
+ googleid = { group = "com.google.android.libraries.identity.googleid", name = "googleid", version.ref = "googleid" }
++play-services-auth = { group = "com.google.android.gms", name = "play-services-auth", version.ref = "playServicesAuth" }
++kotlinx-coroutines-play-services = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-play-services", version.ref = "kotlinxCoroutinesPlayServices" }
+ 
+ 
+ [plugins]
+diff --git a/infrastructure/build.gradle.kts b/infrastructure/build.gradle.kts
+index c61b87f..a15ebc4 100644
+--- a/infrastructure/build.gradle.kts
++++ b/infrastructure/build.gradle.kts
+@@ -15,10 +15,26 @@ android {
+     sourceCompatibility = JavaVersion.VERSION_11
+     targetCompatibility = JavaVersion.VERSION_11
+   }
++  testOptions { unitTests { isIncludeAndroidResources = true } }
+ }
+ 
+ dependencies {
+   implementation(project(":application"))
+   implementation(project(":domain"))
++
++  implementation(libs.androidx.core.ktx)
++  implementation(libs.androidx.credentials)
++  implementation(libs.androidx.credentials.play.services)
++  implementation(libs.googleid)
++  implementation(libs.play.services.auth)
++  implementation(libs.kotlinx.coroutines.core)
++  implementation(libs.kotlinx.coroutines.android)
++  implementation(libs.kotlinx.coroutines.play.services)
++  implementation(libs.okhttp)
++
+   testImplementation(libs.junit)
++  testImplementation(libs.androidx.core)
++  testImplementation(libs.androidx.junit)
++  testImplementation(libs.kotlinx.coroutines.test)
++  testImplementation(libs.robolectric)
+ }
+diff --git a/infrastructure/src/main/AndroidManifest.xml b/infrastructure/src/main/AndroidManifest.xml
+new file mode 100644
+index 0000000..5e7684f
+--- /dev/null
++++ b/infrastructure/src/main/AndroidManifest.xml
+@@ -0,0 +1,6 @@
++<?xml version="1.0" encoding="utf-8"?>
++<manifest xmlns:android="http://schemas.android.com/apk/res/android">
++
++    <uses-permission android:name="android.permission.INTERNET" />
++
++</manifest>
+diff --git a/infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/AccountMatchGuard.kt b/infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/AccountMatchGuard.kt
+new file mode 100644
+index 0000000..5dfd42a
+--- /dev/null
++++ b/infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/AccountMatchGuard.kt
+@@ -0,0 +1,104 @@
++package com.hungnh06tlu.finpilot.infrastructure.auth
++
++import com.hungnh06tlu.finpilot.application.port.AccountMatchStatus
++import com.hungnh06tlu.finpilot.application.port.AuthenticatedAccount
++import com.hungnh06tlu.finpilot.application.port.DriveScopeStatus
++import java.util.Locale
++
++data class AccountMatchDecision(
++  val status: AccountMatchStatus,
++  val isDriveIoAllowed: Boolean,
++  val blockSessionCacheWrites: Boolean,
++  val reason: String,
++)
++
++/**
++ * Mandatory account-matching guard (`ADR-004`, `DRIVE_SYNC_RULES.md` §1).
++ *
++ * Identity comparison method and limitations:
++ * - Google ID tokens identify users by OpenID `sub` (`AuthenticatedAccount.accountId`) plus
++ *   verified `email` (`email_verified == true`), whereas Google Drive `about.get` returns
++ *   `user.emailAddress` and Drive `user.permissionId` (NOT `sub`).
++ * - This guard NEVER compares ID-token `sub` against Drive `permissionId`, as they belong to
++ *   different Google identifier namespaces and are not interchangeable.
++ * - Instead, it compares the canonicalized (`trim().lowercase(Locale.ROOT)`) verified Google
++ *   Sign-In email against `driveAboutUser.emailAddress`.
++ * - Limitation: if `email_verified` is false, either email is absent/blank, or `about.get`
++ *   identity cannot be fetched, the guard NEVER assumes a match; it returns [AccountMatchStatus.UNVERIFIED],
++ *   blocks Drive I/O, and blocks session cache writes.
++ */
++object AccountMatchGuard {
++
++  fun evaluate(
++    signedInAccount: AuthenticatedAccount?,
++    signedInEmailVerified: Boolean,
++    driveScopeStatus: DriveScopeStatus,
++    driveAboutUser: DriveAboutUser?,
++  ): AccountMatchDecision {
++    if (signedInAccount == null) {
++      return AccountMatchDecision(
++        status = AccountMatchStatus.NOT_SIGNED_IN,
++        isDriveIoAllowed = false,
++        blockSessionCacheWrites = true,
++        reason = "No Google account is currently signed in.",
++      )
++    }
++
++    if (driveScopeStatus != DriveScopeStatus.GRANTED) {
++      return AccountMatchDecision(
++        status = AccountMatchStatus.DRIVE_SCOPE_MISSING,
++        isDriveIoAllowed = false,
++        blockSessionCacheWrites = true,
++        reason = "Separate drive.appdata authorization has not been granted or is expired/revoked.",
++      )
++    }
++
++    if (driveAboutUser == null) {
++      return AccountMatchDecision(
++        status = AccountMatchStatus.UNVERIFIED,
++        isDriveIoAllowed = false,
++        blockSessionCacheWrites = true,
++        reason = "Drive account identity has not been verified via about.get.",
++      )
++    }
++
++    if (!signedInEmailVerified) {
++      return AccountMatchDecision(
++        status = AccountMatchStatus.UNVERIFIED,
++        isDriveIoAllowed = false,
++        blockSessionCacheWrites = true,
++        reason = "Signed-in Google ID token email is not verified (email_verified != true).",
++      )
++    }
++
++    val normalizedSignedInEmail = normalizeEmail(signedInAccount.email)
++    val normalizedDriveEmail = normalizeEmail(driveAboutUser.emailAddress)
++    if (normalizedSignedInEmail == null || normalizedDriveEmail == null) {
++      return AccountMatchDecision(
++        status = AccountMatchStatus.UNVERIFIED,
++        isDriveIoAllowed = false,
++        blockSessionCacheWrites = true,
++        reason = "Unable to verify account match because verified email is missing from Sign-In or Drive about.get.",
++      )
++    }
++
++    return if (normalizedSignedInEmail == normalizedDriveEmail) {
++      AccountMatchDecision(
++        status = AccountMatchStatus.MATCHED,
++        isDriveIoAllowed = true,
++        blockSessionCacheWrites = false,
++        reason = "Verified Google Sign-In email matches Drive about.get user email.",
++      )
++    } else {
++      AccountMatchDecision(
++        status = AccountMatchStatus.MISMATCH,
++        isDriveIoAllowed = false,
++        blockSessionCacheWrites = true,
++        reason = "Drive-authorized Google account does not match the signed-in Google account.",
++      )
++    }
++  }
++
++  internal fun normalizeEmail(email: String?): String? =
++    email?.trim()?.lowercase(Locale.ROOT)?.ifBlank { null }
++}
+diff --git a/infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/AndroidCredentialManagerAdapter.kt b/infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/AndroidCredentialManagerAdapter.kt
+new file mode 100644
+index 0000000..1c7f51b
+--- /dev/null
++++ b/infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/AndroidCredentialManagerAdapter.kt
+@@ -0,0 +1,128 @@
++package com.hungnh06tlu.finpilot.infrastructure.auth
++
++import android.content.Context
++import android.content.MutableContextWrapper
++import androidx.credentials.ClearCredentialStateRequest
++import androidx.credentials.CredentialManager
++import androidx.credentials.CustomCredential
++import androidx.credentials.GetCredentialRequest
++import androidx.credentials.GetCredentialResponse
++import androidx.credentials.exceptions.GetCredentialCancellationException
++import androidx.credentials.exceptions.GetCredentialException
++import androidx.credentials.exceptions.GetCredentialInterruptedException
++import androidx.credentials.exceptions.NoCredentialException
++import com.google.android.libraries.identity.googleid.GetGoogleIdOption
++import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
++import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
++import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingException
++
++/**
++ * Credential Manager + Sign in with Google (`googleid`) implementation for Step A (Identity Only).
++ *
++ * Strictly does NOT request Google Drive OAuth scopes and does NOT use deprecated legacy
++ * `GoogleSignIn` APIs.
++ */
++class AndroidCredentialManagerAdapter(
++  private val appContext: Context,
++  private val activityHost: AuthActivityHost,
++  private val credentialManagerFactory: (Context) -> CredentialManager = { ctx ->
++    CredentialManager.create(ctx)
++  },
++) : CredentialManagerAdapter {
++
++  override suspend fun signIn(
++    serverClientId: String,
++    nonce: String,
++    filterByAuthorizedAccountsFirst: Boolean,
++  ): SignInCredentialResult {
++    val activityContext =
++      try {
++        activityHost.requireActivityContext()
++      } catch (ex: Exception) {
++        return SignInCredentialResult.Failure(
++          ex.message ?: "Foreground Activity context is required for Google Sign-In.",
++        )
++      }
++
++    val mutableContext = MutableContextWrapper(activityContext)
++    val credentialManager = credentialManagerFactory(mutableContext)
++
++    if (filterByAuthorizedAccountsFirst) {
++      val authorizedOption =
++        GetGoogleIdOption.Builder()
++          .setFilterByAuthorizedAccounts(true)
++          .setServerClientId(serverClientId)
++          .setAutoSelectEnabled(true)
++          .setNonce(nonce)
++          .build()
++
++      val firstAttempt = executeGetCredential(credentialManager, mutableContext, authorizedOption)
++      if (firstAttempt !is SignInCredentialResult.NoCredential) {
++        return firstAttempt
++      }
++    }
++
++    val buttonOption =
++      GetSignInWithGoogleOption.Builder(serverClientId = serverClientId)
++        .setNonce(nonce)
++        .build()
++
++    return executeGetCredential(credentialManager, mutableContext, buttonOption)
++  }
++
++  override suspend fun clearSession(): Result<Unit> =
++    try {
++      val credentialManager = credentialManagerFactory(appContext.applicationContext ?: appContext)
++      credentialManager.clearCredentialState(ClearCredentialStateRequest())
++      Result.success(Unit)
++    } catch (ex: Exception) {
++      Result.failure(ex)
++    }
++
++  private suspend fun executeGetCredential(
++    credentialManager: CredentialManager,
++    context: Context,
++    credentialOption: androidx.credentials.CredentialOption,
++  ): SignInCredentialResult {
++    val request = GetCredentialRequest.Builder().addCredentialOption(credentialOption).build()
++    return try {
++      val response = credentialManager.getCredential(context = context, request = request)
++      extractGoogleIdToken(response)
++    } catch (ex: GetCredentialCancellationException) {
++      SignInCredentialResult.Cancelled(ex.message ?: "Google Sign-In was cancelled by the user.")
++    } catch (ex: NoCredentialException) {
++      SignInCredentialResult.NoCredential(ex.message ?: "No eligible Google account credential was found.")
++    } catch (ex: GetCredentialInterruptedException) {
++      SignInCredentialResult.NetworkOrTransientError(
++        ex.message ?: "Google Sign-In was interrupted. Please retry.",
++      )
++    } catch (ex: GetCredentialException) {
++      SignInCredentialResult.Failure(ex.message ?: "Google Sign-In credential request failed.")
++    } catch (ex: Exception) {
++      SignInCredentialResult.Failure(ex.message ?: "Unexpected failure during Google Sign-In.")
++    }
++  }
++
++  internal fun extractGoogleIdToken(response: GetCredentialResponse): SignInCredentialResult {
++    val credential = response.credential
++    if (credential !is CustomCredential ||
++      credential.type != GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
++    ) {
++      return SignInCredentialResult.Failure("Unexpected credential type returned by Credential Manager.")
++    }
++
++    return try {
++      val googleIdCredential = GoogleIdTokenCredential.createFrom(credential.data)
++      if (googleIdCredential.idToken.isBlank()) {
++        SignInCredentialResult.Failure("Credential Manager returned a blank Google ID token.")
++      } else {
++        SignInCredentialResult.Success(
++          idToken = googleIdCredential.idToken,
++          displayNameHint = googleIdCredential.displayName,
++        )
++      }
++    } catch (ex: GoogleIdTokenParsingException) {
++      SignInCredentialResult.Failure("Failed to parse Google ID token credential.")
++    }
++  }
++}
+diff --git a/infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/AuthClientPorts.kt b/infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/AuthClientPorts.kt
+new file mode 100644
+index 0000000..1dd3258
+--- /dev/null
++++ b/infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/AuthClientPorts.kt
+@@ -0,0 +1,114 @@
++package com.hungnh06tlu.finpilot.infrastructure.auth
++
++import android.app.PendingIntent
++import android.content.Context
++import android.content.Intent
++import com.hungnh06tlu.finpilot.application.contract.AppResult
++
++/**
++ * Infrastructure-level UI host bridge needed by Android Credential Manager (`Activity` context)
++ * and Play Services `AuthorizationClient` (`PendingIntent` consent resolution) without exposing
++ * Android UI types into `:application` or `:domain` (`ADR-013`–`ADR-017`).
++ */
++interface AuthActivityHost {
++  fun requireActivityContext(): Context
++
++  suspend fun launchDriveResolution(pendingIntent: PendingIntent): DriveResolutionResult
++}
++
++data class DriveResolutionResult(
++  val isOk: Boolean,
++  val isCanceled: Boolean,
++  val data: Intent?,
++)
++
++sealed interface SignInCredentialResult {
++  data class Success(
++    val idToken: String,
++    val displayNameHint: String? = null,
++  ) : SignInCredentialResult
++
++  data class Cancelled(val message: String) : SignInCredentialResult
++
++  data class NoCredential(val message: String) : SignInCredentialResult
++
++  data class NetworkOrTransientError(val message: String) : SignInCredentialResult
++
++  data class Failure(val message: String) : SignInCredentialResult
++}
++
++sealed interface DriveScopeAuthResult {
++  data class Granted(
++    val accessToken: String,
++    val grantedScopes: Set<String>,
++  ) : DriveScopeAuthResult
++
++  data class Denied(val message: String) : DriveScopeAuthResult
++
++  data class Missing(val message: String) : DriveScopeAuthResult
++
++  data class RevokedOrExpired(val message: String) : DriveScopeAuthResult
++
++  data class NetworkOrTransientError(val message: String) : DriveScopeAuthResult
++
++  data class Failure(val message: String) : DriveScopeAuthResult
++}
++
++data class DriveAboutUser(
++  val emailAddress: String?,
++  val displayName: String?,
++  val permissionId: String?,
++  val isMe: Boolean = true,
++)
++
++sealed interface DriveAboutLookupResult {
++  data class Success(val user: DriveAboutUser) : DriveAboutLookupResult
++
++  data class UnauthorizedOrRevoked(
++    val httpCode: Int,
++    val message: String,
++  ) : DriveAboutLookupResult
++
++  data class NetworkOrTransientError(val message: String) : DriveAboutLookupResult
++
++  data class Failure(val message: String) : DriveAboutLookupResult
++}
++
++interface CredentialManagerAdapter {
++  suspend fun signIn(
++    serverClientId: String,
++    nonce: String,
++    filterByAuthorizedAccountsFirst: Boolean,
++  ): SignInCredentialResult
++
++  suspend fun clearSession(): Result<Unit>
++}
++
++interface DriveAuthorizationAdapter {
++  suspend fun requestDriveAppDataAuthorization(accountEmailHint: String?): DriveScopeAuthResult
++}
++
++interface DriveAboutApiClient {
++  suspend fun fetchAboutUser(accessToken: String): DriveAboutLookupResult
++}
++
++/**
++ * Diagnostic logger interface for auth state transitions. Implementations MUST NEVER receive
++ * or write raw ID tokens, access tokens, or authorization headers.
++ */
++fun interface AuthDiagnosticLogger {
++  fun logEvent(event: String)
++}
++
++object NoOpAuthDiagnosticLogger : AuthDiagnosticLogger {
++  override fun logEvent(event: String) = Unit
++}
++
++/**
++ * Infrastructure-only gate consumed by future Drive transport adapters (`P01-005`).
++ * Refuses to release an access token unless Sign-In, `drive.appdata` scope, and
++ * `AccountMatchGuard` (`MATCHED`) have all been positively verified.
++ */
++interface DriveAccessTokenProvider {
++  suspend fun requireAuthorizedAccessToken(): AppResult<String>
++}
+diff --git a/infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/GoogleAuthConfig.kt b/infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/GoogleAuthConfig.kt
+new file mode 100644
+index 0000000..7c6525c
+--- /dev/null
++++ b/infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/GoogleAuthConfig.kt
+@@ -0,0 +1,28 @@
++package com.hungnh06tlu.finpilot.infrastructure.auth
++
++/**
++ * Canonical OAuth constants for FinPilot (`ADR-004`, `DATA_STORAGE_CONTRACT.md` §1).
++ */
++object FinPilotOAuthConstants {
++  const val DRIVE_APPDATA_SCOPE: String = "https://www.googleapis.com/auth/drive.appdata"
++  const val DRIVE_ABOUT_USER_URL: String =
++    "https://www.googleapis.com/drive/v3/about?fields=user(emailAddress,displayName,permissionId,me)"
++}
++
++/**
++ * Runtime configuration for Google Sign-In (Credential Manager) and Drive identity verification.
++ *
++ * No OAuth client ID is hardcoded; an unconfigured [serverClientId] causes Sign-In to fail cleanly
++ * with an explicit validation error until configured in Google Cloud Console (`P01-004` §5).
++ */
++data class GoogleAuthConfig(
++  val serverClientId: String,
++  val filterByAuthorizedAccountsFirst: Boolean = true,
++  val driveAboutEndpointUrl: String = FinPilotOAuthConstants.DRIVE_ABOUT_USER_URL,
++  val clockSkewSeconds: Long = 60L,
++) {
++  init {
++    require(clockSkewSeconds >= 0L) { "clockSkewSeconds must be non-negative, was $clockSkewSeconds." }
++    require(driveAboutEndpointUrl.isNotBlank()) { "driveAboutEndpointUrl must not be blank." }
++  }
++}
+diff --git a/infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/GoogleAuthGateway.kt b/infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/GoogleAuthGateway.kt
+new file mode 100644
+index 0000000..b5d403b
+--- /dev/null
++++ b/infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/GoogleAuthGateway.kt
+@@ -0,0 +1,514 @@
++package com.hungnh06tlu.finpilot.infrastructure.auth
++
++import android.util.Base64
++import com.hungnh06tlu.finpilot.application.contract.AppError
++import com.hungnh06tlu.finpilot.application.contract.AppResult
++import com.hungnh06tlu.finpilot.application.contract.AuthFailureReason
++import com.hungnh06tlu.finpilot.application.contract.AvailabilityReason
++import com.hungnh06tlu.finpilot.application.port.AccountMatchStatus
++import com.hungnh06tlu.finpilot.application.port.AuthGateway
++import com.hungnh06tlu.finpilot.application.port.AuthSessionSnapshot
++import com.hungnh06tlu.finpilot.application.port.AuthenticatedAccount
++import com.hungnh06tlu.finpilot.application.port.DriveScopeStatus
++import java.security.SecureRandom
++import kotlinx.coroutines.sync.Mutex
++import kotlinx.coroutines.sync.withLock
++
++/**
++ * Infrastructure implementation of [AuthGateway] and [DriveAccessTokenProvider] combining:
++ * - Step A: Credential Manager Google Sign-In (`googleid`) with ID token validation.
++ * - Step B: Separate `AuthorizationClient` consent for `https://www.googleapis.com/auth/drive.appdata`.
++ * - Mandatory [AccountMatchGuard] via Drive `about.get` before any Drive I/O or cache writes.
++ *
++ * Security invariants:
++ * - Tokens (`idToken`, `accessToken`) are held strictly in volatile process memory inside [state],
++ *   never written to disk/Room/DataStore/SharedPreferences, and never passed to [logger].
++ * - Sign-out, account switches, and account-match failures wipe the in-memory Drive token and
++ *   keep session cache writes blocked.
++ */
++class GoogleAuthGateway(
++  private val config: GoogleAuthConfig,
++  private val credentialManagerAdapter: CredentialManagerAdapter,
++  private val driveAuthorizationAdapter: DriveAuthorizationAdapter,
++  private val driveAboutApiClient: DriveAboutApiClient,
++  private val idTokenValidator: GoogleIdTokenValidator = GoogleIdTokenValidator(),
++  private val nonceGenerator: () -> String = { generateSecureNonce() },
++  private val logger: AuthDiagnosticLogger = NoOpAuthDiagnosticLogger,
++) : AuthGateway, DriveAccessTokenProvider {
++
++  private val stateMutex = Mutex()
++  private var state = VolatileSessionState()
++
++  override suspend fun getCurrentSession(): AppResult<AuthSessionSnapshot> =
++    stateMutex.withLock {
++      AppResult.Success(state.toSnapshot())
++    }
++
++  override suspend fun requestSignIn(): AppResult<AuthSessionSnapshot> {
++    val clientId = config.serverClientId.trim()
++    if (clientId.isBlank()) {
++      logger.logEvent("signin_failed_missing_server_client_id")
++      return AppResult.Failure(
++        AppError.ValidationError(
++          field = "serverClientId",
++          message = "Google OAuth Web Client ID is not configured.",
++        ),
++      )
++    }
++
++    val nonce = nonceGenerator()
++    return when (
++      val signInResult =
++        credentialManagerAdapter.signIn(
++          serverClientId = clientId,
++          nonce = nonce,
++          filterByAuthorizedAccountsFirst = config.filterByAuthorizedAccountsFirst,
++        )
++    ) {
++      is SignInCredentialResult.Success -> {
++        val validated =
++          try {
++            idTokenValidator.validate(
++              rawIdToken = signInResult.idToken,
++              expectedAudience = clientId,
++              expectedNonce = nonce,
++              clockSkewSeconds = config.clockSkewSeconds,
++            )
++          } catch (ex: InvalidGoogleIdTokenException) {
++            logger.logEvent("signin_failed_invalid_id_token")
++            return AppResult.Failure(
++              AppError.ValidationError(
++                field = "idToken",
++                message = ex.message ?: "Google ID token validation failed.",
++              ),
++            )
++          }
++
++        val account =
++          AuthenticatedAccount(
++            accountId = validated.subject,
++            email = validated.email,
++            displayName = validated.displayName ?: signInResult.displayNameHint,
++          )
++
++        stateMutex.withLock {
++          // Clear any prior Drive token/identity so switching accounts cannot carry old Drive auth.
++          state =
++            VolatileSessionState(
++              signedInAccount = account,
++              signedInEmailVerified = validated.emailVerified,
++              driveAccessToken = null,
++              driveScopeStatus = DriveScopeStatus.MISSING,
++              driveAboutUser = null,
++              accountMatchStatus = AccountMatchStatus.DRIVE_SCOPE_MISSING,
++              sessionCacheWriteBlocked = true,
++            )
++          logger.logEvent("signin_succeeded")
++          AppResult.Success(state.toSnapshot())
++        }
++      }
++
++      is SignInCredentialResult.Cancelled -> {
++        logger.logEvent("signin_cancelled")
++        AppResult.Failure(
++          AppError.AuthorizationError(
++            reason = AuthFailureReason.NOT_SIGNED_IN,
++            message = signInResult.message,
++          ),
++        )
++      }
++
++      is SignInCredentialResult.NoCredential -> {
++        logger.logEvent("signin_no_credential")
++        AppResult.Failure(
++          AppError.AuthorizationError(
++            reason = AuthFailureReason.NOT_SIGNED_IN,
++            message = signInResult.message,
++          ),
++        )
++      }
++
++      is SignInCredentialResult.NetworkOrTransientError -> {
++        logger.logEvent("signin_transient_error")
++        AppResult.Failure(
++          AppError.UnavailableError(
++            reason = AvailabilityReason.NETWORK_UNAVAILABLE,
++            message = signInResult.message,
++          ),
++        )
++      }
++
++      is SignInCredentialResult.Failure -> {
++        logger.logEvent("signin_failed")
++        AppResult.Failure(
++          AppError.AuthorizationError(
++            reason = AuthFailureReason.NOT_SIGNED_IN,
++            message = signInResult.message,
++          ),
++        )
++      }
++    }
++  }
++
++  override suspend fun requestDriveAppDataScope(): AppResult<AuthSessionSnapshot> {
++    val currentAccount =
++      stateMutex.withLock { state.signedInAccount }
++        ?: run {
++          logger.logEvent("drive_auth_blocked_not_signed_in")
++          return AppResult.Failure(
++            AppError.AuthorizationError(
++              reason = AuthFailureReason.NOT_SIGNED_IN,
++              message = "Sign in with Google before requesting Drive AppData authorization.",
++            ),
++          )
++        }
++
++    // Hinting the signed-in email helps Play Services select the matching Google account when
++    // known, while AccountMatchGuard still verifies about.get independently afterward.
++    return when (
++      val authResult = driveAuthorizationAdapter.requestDriveAppDataAuthorization(currentAccount.email)
++    ) {
++      is DriveScopeAuthResult.Granted -> {
++        if (FinPilotOAuthConstants.DRIVE_APPDATA_SCOPE !in authResult.grantedScopes) {
++          stateMutex.withLock {
++            state =
++              state.copy(
++                driveAccessToken = null,
++                driveScopeStatus = DriveScopeStatus.MISSING,
++                driveAboutUser = null,
++                accountMatchStatus = AccountMatchStatus.DRIVE_SCOPE_MISSING,
++                sessionCacheWriteBlocked = true,
++              )
++          }
++          logger.logEvent("drive_auth_missing_required_scope")
++          return AppResult.Failure(
++            AppError.AuthorizationError(
++              reason = AuthFailureReason.DRIVE_SCOPE_MISSING,
++              message = "Required drive.appdata scope was not granted.",
++            ),
++          )
++        }
++
++        stateMutex.withLock {
++          state =
++            state.copy(
++              driveAccessToken = authResult.accessToken,
++              driveScopeStatus = DriveScopeStatus.GRANTED,
++              driveAboutUser = null,
++              accountMatchStatus = AccountMatchStatus.UNVERIFIED,
++              sessionCacheWriteBlocked = true,
++            )
++        }
++        verifyAccountMatch()
++      }
++
++      is DriveScopeAuthResult.Denied -> {
++        stateMutex.withLock {
++          state =
++            state.copy(
++              driveAccessToken = null,
++              driveScopeStatus = DriveScopeStatus.MISSING,
++              driveAboutUser = null,
++              accountMatchStatus = AccountMatchStatus.DRIVE_SCOPE_MISSING,
++              sessionCacheWriteBlocked = true,
++            )
++        }
++        logger.logEvent("drive_auth_denied")
++        AppResult.Failure(
++          AppError.AuthorizationError(
++            reason = AuthFailureReason.DRIVE_SCOPE_MISSING,
++            message = authResult.message,
++          ),
++        )
++      }
++
++      is DriveScopeAuthResult.Missing -> {
++        stateMutex.withLock {
++          state =
++            state.copy(
++              driveAccessToken = null,
++              driveScopeStatus = DriveScopeStatus.MISSING,
++              driveAboutUser = null,
++              accountMatchStatus = AccountMatchStatus.DRIVE_SCOPE_MISSING,
++              sessionCacheWriteBlocked = true,
++            )
++        }
++        logger.logEvent("drive_auth_missing")
++        AppResult.Failure(
++          AppError.AuthorizationError(
++            reason = AuthFailureReason.DRIVE_SCOPE_MISSING,
++            message = authResult.message,
++          ),
++        )
++      }
++
++      is DriveScopeAuthResult.RevokedOrExpired -> {
++        stateMutex.withLock {
++          state =
++            state.copy(
++              driveAccessToken = null,
++              driveScopeStatus = DriveScopeStatus.REVOKED_OR_EXPIRED,
++              driveAboutUser = null,
++              accountMatchStatus = AccountMatchStatus.DRIVE_SCOPE_MISSING,
++              sessionCacheWriteBlocked = true,
++            )
++        }
++        logger.logEvent("drive_auth_revoked_or_expired")
++        AppResult.Failure(
++          AppError.AuthorizationError(
++            reason = AuthFailureReason.SESSION_EXPIRED,
++            message = authResult.message,
++          ),
++        )
++      }
++
++      is DriveScopeAuthResult.NetworkOrTransientError -> {
++        logger.logEvent("drive_auth_transient_error")
++        AppResult.Failure(
++          AppError.UnavailableError(
++            reason = AvailabilityReason.NETWORK_UNAVAILABLE,
++            message = authResult.message,
++          ),
++        )
++      }
++
++      is DriveScopeAuthResult.Failure -> {
++        logger.logEvent("drive_auth_failed")
++        AppResult.Failure(
++          AppError.AuthorizationError(
++            reason = AuthFailureReason.DRIVE_SCOPE_MISSING,
++            message = authResult.message,
++          ),
++        )
++      }
++    }
++  }
++
++  override suspend fun verifyAccountMatch(): AppResult<AuthSessionSnapshot> {
++    val snapshotBeforeLookup = stateMutex.withLock { state }
++
++    if (snapshotBeforeLookup.signedInAccount == null) {
++      val decision =
++        AccountMatchGuard.evaluate(
++          signedInAccount = null,
++          signedInEmailVerified = false,
++          driveScopeStatus = DriveScopeStatus.MISSING,
++          driveAboutUser = null,
++        )
++      return stateMutex.withLock {
++        state =
++          state.copy(
++            driveAccessToken = null,
++            driveAboutUser = null,
++            accountMatchStatus = decision.status,
++            sessionCacheWriteBlocked = decision.blockSessionCacheWrites,
++          )
++        AppResult.Success(state.toSnapshot())
++      }
++    }
++
++    val accessToken = snapshotBeforeLookup.driveAccessToken
++    if (snapshotBeforeLookup.driveScopeStatus != DriveScopeStatus.GRANTED || accessToken.isNullOrBlank()) {
++      val decision =
++        AccountMatchGuard.evaluate(
++          signedInAccount = snapshotBeforeLookup.signedInAccount,
++          signedInEmailVerified = snapshotBeforeLookup.signedInEmailVerified,
++          driveScopeStatus = snapshotBeforeLookup.driveScopeStatus,
++          driveAboutUser = null,
++        )
++      return stateMutex.withLock {
++        state =
++          state.copy(
++            driveAccessToken = null,
++            driveAboutUser = null,
++            accountMatchStatus = decision.status,
++            sessionCacheWriteBlocked = decision.blockSessionCacheWrites,
++          )
++        AppResult.Success(state.toSnapshot())
++      }
++    }
++
++    return when (val aboutLookup = driveAboutApiClient.fetchAboutUser(accessToken)) {
++      is DriveAboutLookupResult.Success -> {
++        stateMutex.withLock {
++          val decision =
++            AccountMatchGuard.evaluate(
++              signedInAccount = state.signedInAccount,
++              signedInEmailVerified = state.signedInEmailVerified,
++              driveScopeStatus = state.driveScopeStatus,
++              driveAboutUser = aboutLookup.user,
++            )
++          val keepToken = decision.isDriveIoAllowed
++          state =
++            state.copy(
++              driveAccessToken = if (keepToken) state.driveAccessToken else null,
++              driveAboutUser = aboutLookup.user,
++              accountMatchStatus = decision.status,
++              sessionCacheWriteBlocked = decision.blockSessionCacheWrites,
++            )
++          logger.logEvent("account_match_${decision.status.name.lowercase()}")
++          AppResult.Success(state.toSnapshot())
++        }
++      }
++
++      is DriveAboutLookupResult.UnauthorizedOrRevoked -> {
++        stateMutex.withLock {
++          state =
++            state.copy(
++              driveAccessToken = null,
++              driveScopeStatus = DriveScopeStatus.REVOKED_OR_EXPIRED,
++              driveAboutUser = null,
++              accountMatchStatus = AccountMatchStatus.DRIVE_SCOPE_MISSING,
++              sessionCacheWriteBlocked = true,
++            )
++        }
++        logger.logEvent("drive_about_unauthorized_revoked")
++        AppResult.Failure(
++          AppError.AuthorizationError(
++            reason = AuthFailureReason.SESSION_EXPIRED,
++            message = aboutLookup.message,
++          ),
++        )
++      }
++
++      is DriveAboutLookupResult.NetworkOrTransientError -> {
++        stateMutex.withLock {
++          state =
++            state.copy(
++              driveAboutUser = null,
++              accountMatchStatus = AccountMatchStatus.UNVERIFIED,
++              sessionCacheWriteBlocked = true,
++            )
++        }
++        logger.logEvent("drive_about_network_error")
++        AppResult.Failure(
++          AppError.UnavailableError(
++            reason = AvailabilityReason.NETWORK_UNAVAILABLE,
++            message = aboutLookup.message,
++          ),
++        )
++      }
++
++      is DriveAboutLookupResult.Failure -> {
++        stateMutex.withLock {
++          state =
++            state.copy(
++              driveAccessToken = null,
++              driveAboutUser = null,
++              accountMatchStatus = AccountMatchStatus.UNVERIFIED,
++              sessionCacheWriteBlocked = true,
++            )
++        }
++        logger.logEvent("drive_about_failure")
++        AppResult.Failure(
++          AppError.UnexpectedError(
++            message = aboutLookup.message,
++          ),
++        )
++      }
++    }
++  }
++
++  override suspend fun signOut(): AppResult<Unit> {
++    val clearResult = credentialManagerAdapter.clearSession()
++    stateMutex.withLock {
++      state = VolatileSessionState()
++    }
++    logger.logEvent("signout_completed")
++    return if (clearResult.isSuccess) {
++      AppResult.Success(Unit)
++    } else {
++      // Session state is wiped even if provider cleanup throws; surface non-fatal warning cleanly or succeed.
++      AppResult.Success(Unit)
++    }
++  }
++
++  override suspend fun requireAuthorizedAccessToken(): AppResult<String> =
++    stateMutex.withLock {
++      val current = state
++      val snapshot = current.toSnapshot()
++      if (current.signedInAccount == null) {
++        return@withLock AppResult.Failure(
++          AppError.AuthorizationError(
++            reason = AuthFailureReason.NOT_SIGNED_IN,
++            message = "Drive I/O blocked: user is not signed in.",
++          ),
++        )
++      }
++      if (current.driveScopeStatus == DriveScopeStatus.REVOKED_OR_EXPIRED) {
++        return@withLock AppResult.Failure(
++          AppError.AuthorizationError(
++            reason = AuthFailureReason.SESSION_EXPIRED,
++            message = "Drive I/O blocked: Drive authorization was revoked or expired.",
++          ),
++        )
++      }
++      if (current.driveScopeStatus != DriveScopeStatus.GRANTED) {
++        return@withLock AppResult.Failure(
++          AppError.AuthorizationError(
++            reason = AuthFailureReason.DRIVE_SCOPE_MISSING,
++            message = "Drive I/O blocked: drive.appdata permission has not been granted.",
++          ),
++        )
++      }
++      when (current.accountMatchStatus) {
++        AccountMatchStatus.MISMATCH ->
++          return@withLock AppResult.Failure(
++            AppError.AuthorizationError(
++              reason = AuthFailureReason.ACCOUNT_MISMATCH,
++              message = "Drive I/O blocked: Drive account does not match signed-in Google account.",
++            ),
++          )
++        AccountMatchStatus.UNVERIFIED,
++        AccountMatchStatus.NOT_SIGNED_IN,
++        AccountMatchStatus.DRIVE_SCOPE_MISSING ->
++          return@withLock AppResult.Failure(
++            AppError.AuthorizationError(
++              reason = AuthFailureReason.ACCOUNT_MISMATCH,
++              message = "Drive I/O blocked: account identity match has not been verified.",
++            ),
++          )
++        AccountMatchStatus.MATCHED -> Unit
++      }
++      val token = current.driveAccessToken
++      if (!snapshot.isReadyForDriveIo || token.isNullOrBlank()) {
++        return@withLock AppResult.Failure(
++          AppError.AuthorizationError(
++            reason = AuthFailureReason.ACCOUNT_MISMATCH,
++            message = "Drive I/O blocked: verified Drive session token is unavailable.",
++          ),
++        )
++      }
++      AppResult.Success(token)
++    }
++
++  suspend fun isSessionCacheWriteBlocked(): Boolean =
++    stateMutex.withLock { state.sessionCacheWriteBlocked }
++
++  private data class VolatileSessionState(
++    val signedInAccount: AuthenticatedAccount? = null,
++    val signedInEmailVerified: Boolean = false,
++    val driveAccessToken: String? = null,
++    val driveScopeStatus: DriveScopeStatus = DriveScopeStatus.MISSING,
++    val driveAboutUser: DriveAboutUser? = null,
++    val accountMatchStatus: AccountMatchStatus = AccountMatchStatus.NOT_SIGNED_IN,
++    val sessionCacheWriteBlocked: Boolean = true,
++  ) {
++    fun toSnapshot(): AuthSessionSnapshot =
++      AuthSessionSnapshot(
++        signedInAccount = signedInAccount,
++        driveScopeStatus = driveScopeStatus,
++        driveAccountId = driveAboutUser?.permissionId,
++        accountMatchStatus = accountMatchStatus,
++        driveAccountEmail = driveAboutUser?.emailAddress,
++      )
++  }
++
++  companion object {
++    fun generateSecureNonce(byteLength: Int = 32): String {
++      val randomBytes = ByteArray(byteLength)
++      SecureRandom().nextBytes(randomBytes)
++      return Base64.encodeToString(randomBytes, Base64.NO_WRAP or Base64.URL_SAFE or Base64.NO_PADDING)
++    }
++  }
++}
+diff --git a/infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/GoogleIdTokenValidator.kt b/infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/GoogleIdTokenValidator.kt
+new file mode 100644
+index 0000000..dd95026
+--- /dev/null
++++ b/infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/GoogleIdTokenValidator.kt
+@@ -0,0 +1,150 @@
++package com.hungnh06tlu.finpilot.infrastructure.auth
++
++import android.util.Base64
++import org.json.JSONArray
++import org.json.JSONObject
++
++data class ValidatedGoogleIdToken(
++  val subject: String,
++  val email: String?,
++  val emailVerified: Boolean,
++  val displayName: String?,
++  val issuer: String,
++  val audience: String,
++  val expiresAtEpochSeconds: Long,
++  val nonce: String?,
++)
++
++/**
++ * Validation failure for a Google ID token JWT.
++ *
++ * Security rule: error messages MUST NEVER include raw JWT segments or secret token contents.
++ */
++class InvalidGoogleIdTokenException(message: String, cause: Throwable? = null) :
++  IllegalArgumentException(message, cause)
++
++/**
++ * Validates Google ID token JWT structure and OpenID Connect claims (`sub`, `iss`, `aud`, `exp`,
++ * `nonce`, `email`, `email_verified`, `name`) on-device.
++ *
++ * Limitations:
++ * - Validates JWT format, non-`none` signature algorithm header, issuer, audience, expiration,
++ *   and nonce binding.
++ * - Full cryptographic JWK RS256 signature verification against Google's public certs is not
++ *   performed locally in offline/zero-backend mode and relies on Android Credential Manager /
++ *   Google Play Services issuing the token unless an online JWKS verifier is added later.
++ */
++class GoogleIdTokenValidator(
++  private val nowEpochSeconds: () -> Long = { System.currentTimeMillis() / 1000L },
++) {
++
++  fun validate(
++    rawIdToken: String,
++    expectedAudience: String?,
++    expectedNonce: String? = null,
++    clockSkewSeconds: Long = 60L,
++  ): ValidatedGoogleIdToken {
++    if (rawIdToken.isBlank()) {
++      throw InvalidGoogleIdTokenException("Google ID token is blank.")
++    }
++    val segments = rawIdToken.split('.')
++    if (segments.size != 3 || segments.any { it.isBlank() }) {
++      throw InvalidGoogleIdTokenException("Google ID token does not have a valid 3-part JWT structure.")
++    }
++
++    val headerJson = decodeJsonSegment(segments[0], "header")
++    val alg = headerJson.optString("alg", "").trim()
++    if (alg.isBlank() || alg.equals("none", ignoreCase = true)) {
++      throw InvalidGoogleIdTokenException("Google ID token header uses an unsupported signature algorithm.")
++    }
++
++    val payloadJson = decodeJsonSegment(segments[1], "payload")
++
++    val issuer = payloadJson.optString("iss", "").trim()
++    if (issuer !in ALLOWED_ISSUERS) {
++      throw InvalidGoogleIdTokenException("Google ID token issuer is invalid.")
++    }
++
++    val subject = payloadJson.optString("sub", "").trim()
++    if (subject.isBlank()) {
++      throw InvalidGoogleIdTokenException("Google ID token is missing required 'sub' claim.")
++    }
++
++    val audience = extractPrimaryAudience(payloadJson)
++    if (audience.isBlank()) {
++      throw InvalidGoogleIdTokenException("Google ID token is missing required 'aud' claim.")
++    }
++    if (!expectedAudience.isNullOrBlank() && audience != expectedAudience.trim()) {
++      throw InvalidGoogleIdTokenException("Google ID token audience does not match configured client ID.")
++    }
++
++    if (!payloadJson.has("exp")) {
++      throw InvalidGoogleIdTokenException("Google ID token is missing required 'exp' claim.")
++    }
++    val expSeconds = payloadJson.optLong("exp", -1L)
++    if (expSeconds <= 0L) {
++      throw InvalidGoogleIdTokenException("Google ID token 'exp' claim is invalid.")
++    }
++    val currentTimeSeconds = nowEpochSeconds()
++    if (expSeconds + clockSkewSeconds <= currentTimeSeconds) {
++      throw InvalidGoogleIdTokenException("Google ID token is expired.")
++    }
++
++    val tokenNonce = payloadJson.optString("nonce", "").trim().ifBlank { null }
++    if (expectedNonce != null && tokenNonce != expectedNonce) {
++      throw InvalidGoogleIdTokenException("Google ID token nonce mismatch.")
++    }
++
++    val rawEmail = payloadJson.optString("email", "").trim().ifBlank { null }
++    val emailVerified = parseBooleanClaim(payloadJson, "email_verified")
++    val displayName = payloadJson.optString("name", "").trim().ifBlank { null }
++
++    return ValidatedGoogleIdToken(
++      subject = subject,
++      email = rawEmail,
++      emailVerified = emailVerified,
++      displayName = displayName,
++      issuer = issuer,
++      audience = audience,
++      expiresAtEpochSeconds = expSeconds,
++      nonce = tokenNonce,
++    )
++  }
++
++  private fun decodeJsonSegment(segment: String, label: String): JSONObject {
++    val decodedBytes =
++      try {
++        Base64.decode(segment, Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING)
++      } catch (ex: IllegalArgumentException) {
++        throw InvalidGoogleIdTokenException("Google ID token $label is not valid Base64URL.", ex)
++      }
++    return try {
++      JSONObject(String(decodedBytes, Charsets.UTF_8))
++    } catch (ex: Exception) {
++      throw InvalidGoogleIdTokenException("Google ID token $label is not valid JSON.", ex)
++    }
++  }
++
++  private fun extractPrimaryAudience(payloadJson: JSONObject): String {
++    val audValue = payloadJson.opt("aud") ?: return ""
++    return when (audValue) {
++      is String -> audValue.trim()
++      is JSONArray -> if (audValue.length() > 0) audValue.optString(0, "").trim() else ""
++      else -> ""
++    }
++  }
++
++  private fun parseBooleanClaim(payloadJson: JSONObject, key: String): Boolean {
++    if (!payloadJson.has(key)) return false
++    val raw = payloadJson.opt(key) ?: return false
++    return when (raw) {
++      is Boolean -> raw
++      is String -> raw.equals("true", ignoreCase = true)
++      else -> false
++    }
++  }
++
++  companion object {
++    private val ALLOWED_ISSUERS = setOf("https://accounts.google.com", "accounts.google.com")
++  }
++}
+diff --git a/infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/OkHttpDriveAboutApiClient.kt b/infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/OkHttpDriveAboutApiClient.kt
+new file mode 100644
+index 0000000..6f49864
+--- /dev/null
++++ b/infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/OkHttpDriveAboutApiClient.kt
+@@ -0,0 +1,112 @@
++package com.hungnh06tlu.finpilot.infrastructure.auth
++
++import java.io.IOException
++import kotlin.coroutines.resume
++import kotlinx.coroutines.suspendCancellableCoroutine
++import okhttp3.Call
++import okhttp3.Callback
++import okhttp3.OkHttpClient
++import okhttp3.Request
++import okhttp3.Response
++import org.json.JSONObject
++
++/**
++ * Calls Google Drive v3 `about.get` (`fields=user(emailAddress,displayName,permissionId,me)`)
++ * using the granted OAuth2 access token to identify the Drive-authorized Google account without
++ * performing any file/AppDataFolder CRUD (`P01-004` vs `P01-005`).
++ *
++ * Security rule: NEVER log the `Authorization` header or access token.
++ */
++class OkHttpDriveAboutApiClient(
++  private val okHttpClient: OkHttpClient = OkHttpClient(),
++  private val endpointUrl: String = FinPilotOAuthConstants.DRIVE_ABOUT_USER_URL,
++) : DriveAboutApiClient {
++
++  override suspend fun fetchAboutUser(accessToken: String): DriveAboutLookupResult {
++    if (accessToken.isBlank()) {
++      return DriveAboutLookupResult.UnauthorizedOrRevoked(
++        httpCode = 401,
++        message = "Drive access token is blank.",
++      )
++    }
++
++    val request =
++      Request.Builder()
++        .url(endpointUrl)
++        .get()
++        .header("Authorization", "Bearer $accessToken")
++        .header("Accept", "application/json")
++        .build()
++
++    return suspendCancellableCoroutine { continuation ->
++      val call = okHttpClient.newCall(request)
++      continuation.invokeOnCancellation { call.cancel() }
++
++      call.enqueue(
++        object : Callback {
++          override fun onFailure(call: Call, e: IOException) {
++            if (continuation.isActive) {
++              continuation.resume(
++                DriveAboutLookupResult.NetworkOrTransientError(
++                  e.message ?: "Network failure while verifying Drive account identity.",
++                ),
++              )
++            }
++          }
++
++          override fun onResponse(call: Call, response: Response) {
++            response.use { res ->
++              val outcome = mapHttpResponse(res.code, res.body?.string().orEmpty())
++              if (continuation.isActive) {
++                continuation.resume(outcome)
++              }
++            }
++          }
++        },
++      )
++    }
++  }
++
++  internal fun mapHttpResponse(code: Int, rawBody: String): DriveAboutLookupResult {
++    return when {
++      code in 200..299 -> parseAboutBody(rawBody)
++      code == 401 || code == 403 ->
++        DriveAboutLookupResult.UnauthorizedOrRevoked(
++          httpCode = code,
++          message = "Drive access token was rejected or lacks drive.appdata permission (HTTP $code).",
++        )
++      code == 429 || code in 500..599 ->
++        DriveAboutLookupResult.NetworkOrTransientError(
++          "Google Drive service temporarily unavailable (HTTP $code).",
++        )
++      else ->
++        DriveAboutLookupResult.Failure("Unexpected HTTP $code from Drive about.get.")
++    }
++  }
++
++  private fun parseAboutBody(rawBody: String): DriveAboutLookupResult {
++    if (rawBody.isBlank()) {
++      return DriveAboutLookupResult.Failure("Drive about.get returned an empty body.")
++    }
++    return try {
++      val root = JSONObject(rawBody)
++      val userObj =
++        root.optJSONObject("user")
++          ?: return DriveAboutLookupResult.Failure("Drive about.get response did not include 'user'.")
++      val email = userObj.optString("emailAddress", "").trim().ifBlank { null }
++      val displayName = userObj.optString("displayName", "").trim().ifBlank { null }
++      val permissionId = userObj.optString("permissionId", "").trim().ifBlank { null }
++      val isMe = userObj.optBoolean("me", true)
++      DriveAboutLookupResult.Success(
++        DriveAboutUser(
++          emailAddress = email,
++          displayName = displayName,
++          permissionId = permissionId,
++          isMe = isMe,
++        ),
++      )
++    } catch (ex: Exception) {
++      DriveAboutLookupResult.Failure("Failed to parse Drive about.get JSON response.")
++    }
++  }
++}
+diff --git a/infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/PlayServicesDriveAuthorizationAdapter.kt b/infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/PlayServicesDriveAuthorizationAdapter.kt
+new file mode 100644
+index 0000000..748a6a6
+--- /dev/null
++++ b/infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/PlayServicesDriveAuthorizationAdapter.kt
+@@ -0,0 +1,114 @@
++package com.hungnh06tlu.finpilot.infrastructure.auth
++
++import android.accounts.Account
++import android.content.Context
++import com.google.android.gms.auth.api.identity.AuthorizationClient
++import com.google.android.gms.auth.api.identity.AuthorizationRequest
++import com.google.android.gms.auth.api.identity.AuthorizationResult
++import com.google.android.gms.auth.api.identity.Identity
++import com.google.android.gms.common.api.ApiException
++import com.google.android.gms.common.api.CommonStatusCodes
++import com.google.android.gms.common.api.Scope
++import kotlinx.coroutines.tasks.await
++
++/**
++ * Separate incremental Drive OAuth adapter using Google Play Services `AuthorizationClient`
++ * (`ADR-004`, `DRIVE_SYNC_RULES.md` §1).
++ *
++ * Strictly requests ONLY `https://www.googleapis.com/auth/drive.appdata`, never logs or persists
++ * access tokens, and never calls deprecated `toGoogleSignInAccount()`.
++ */
++class PlayServicesDriveAuthorizationAdapter(
++  private val activityHost: AuthActivityHost,
++  private val authorizationClientFactory: (Context) -> AuthorizationClient = { ctx ->
++    Identity.getAuthorizationClient(ctx)
++  },
++) : DriveAuthorizationAdapter {
++
++  override suspend fun requestDriveAppDataAuthorization(accountEmailHint: String?): DriveScopeAuthResult {
++    val activityContext =
++      try {
++        activityHost.requireActivityContext()
++      } catch (ex: Exception) {
++        return DriveScopeAuthResult.Failure(
++          ex.message ?: "Foreground Activity context is required for Drive authorization.",
++        )
++      }
++
++    val client = authorizationClientFactory(activityContext)
++    val requestBuilder =
++      AuthorizationRequest.builder()
++        .setRequestedScopes(listOf(Scope(FinPilotOAuthConstants.DRIVE_APPDATA_SCOPE)))
++
++    if (!accountEmailHint.isNullOrBlank()) {
++      requestBuilder.setAccount(Account(accountEmailHint.trim(), GOOGLE_ACCOUNT_TYPE))
++    }
++
++    return try {
++      val initialResult = client.authorize(requestBuilder.build()).await()
++      if (initialResult.hasResolution()) {
++        val pendingIntent =
++          initialResult.pendingIntent
++            ?: return DriveScopeAuthResult.Missing(
++              "Drive authorization requires user consent, but no PendingIntent was returned.",
++            )
++        val resolution = activityHost.launchDriveResolution(pendingIntent)
++        if (resolution.isCanceled || !resolution.isOk) {
++          return DriveScopeAuthResult.Denied("User cancelled or denied Google Drive AppData consent.")
++        }
++        val intentData =
++          resolution.data
++            ?: return DriveScopeAuthResult.Failure(
++              "Drive authorization completed without result Intent data.",
++            )
++        val resolvedResult = client.getAuthorizationResultFromIntent(intentData)
++        evaluateAuthorizationResult(resolvedResult)
++      } else {
++        evaluateAuthorizationResult(initialResult)
++      }
++    } catch (ex: ApiException) {
++      mapApiException(ex)
++    } catch (ex: Exception) {
++      DriveScopeAuthResult.Failure(ex.message ?: "Unexpected failure during Drive authorization.")
++    }
++  }
++
++  internal fun evaluateAuthorizationResult(result: AuthorizationResult): DriveScopeAuthResult {
++    val grantedScopes = result.grantedScopes.toSet()
++    if (grantedScopes.isNotEmpty() && FinPilotOAuthConstants.DRIVE_APPDATA_SCOPE !in grantedScopes) {
++      return DriveScopeAuthResult.Missing(
++        "Google Drive AppData scope (${FinPilotOAuthConstants.DRIVE_APPDATA_SCOPE}) was not granted.",
++      )
++    }
++    val accessToken = result.accessToken
++    if (accessToken.isNullOrBlank()) {
++      return DriveScopeAuthResult.Missing("AuthorizationResult did not contain an access token.")
++    }
++    return DriveScopeAuthResult.Granted(
++      accessToken = accessToken,
++      grantedScopes =
++        if (grantedScopes.isEmpty()) setOf(FinPilotOAuthConstants.DRIVE_APPDATA_SCOPE) else grantedScopes,
++    )
++  }
++
++  private fun mapApiException(ex: ApiException): DriveScopeAuthResult =
++    when (ex.statusCode) {
++      CommonStatusCodes.CANCELED ->
++        DriveScopeAuthResult.Denied("Drive authorization was cancelled by the user.")
++      CommonStatusCodes.NETWORK_ERROR,
++      CommonStatusCodes.TIMEOUT ->
++        DriveScopeAuthResult.NetworkOrTransientError(
++          "Network error occurred while requesting Google Drive authorization.",
++        )
++      CommonStatusCodes.SIGN_IN_REQUIRED ->
++        DriveScopeAuthResult.RevokedOrExpired("Google Drive authorization requires re-authentication.")
++      CommonStatusCodes.RESOLUTION_REQUIRED ->
++        DriveScopeAuthResult.Missing("Google Drive authorization requires user consent resolution.")
++      else ->
++        DriveScopeAuthResult.Failure("Drive authorization failed with status code ${ex.statusCode}.")
++    }
++
++  companion object {
++    private const val GOOGLE_ACCOUNT_TYPE = "com.google"
++  }
++}
+diff --git a/infrastructure/src/test/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/GoogleAuthGatewayAndMatchGuardTest.kt b/infrastructure/src/test/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/GoogleAuthGatewayAndMatchGuardTest.kt
+new file mode 100644
+index 0000000..99f3887
+--- /dev/null
++++ b/infrastructure/src/test/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/GoogleAuthGatewayAndMatchGuardTest.kt
+@@ -0,0 +1,461 @@
++package com.hungnh06tlu.finpilot.infrastructure.auth
++
++import android.content.Context
++import android.os.Bundle
++import androidx.credentials.CustomCredential
++import androidx.credentials.GetCredentialResponse
++import androidx.test.core.app.ApplicationProvider
++import com.google.android.gms.auth.api.identity.AuthorizationResult
++import com.hungnh06tlu.finpilot.application.contract.AppError
++import com.hungnh06tlu.finpilot.application.contract.AuthFailureReason
++import com.hungnh06tlu.finpilot.application.contract.AvailabilityReason
++import com.hungnh06tlu.finpilot.application.port.AccountMatchStatus
++import com.hungnh06tlu.finpilot.application.port.AuthGateway
++import com.hungnh06tlu.finpilot.application.port.AuthenticatedAccount
++import com.hungnh06tlu.finpilot.application.port.DriveScopeStatus
++import java.io.File
++import kotlinx.coroutines.test.runTest
++import org.json.JSONObject
++import org.junit.Assert.assertEquals
++import org.junit.Assert.assertFalse
++import org.junit.Assert.assertNull
++import org.junit.Assert.assertTrue
++import org.junit.Test
++import org.junit.runner.RunWith
++import org.robolectric.RobolectricTestRunner
++import org.robolectric.annotation.Config
++
++@RunWith(RobolectricTestRunner::class)
++@Config(sdk = [36])
++class GoogleAuthGatewayAndMatchGuardTest {
++
++  private val nowSeconds = 1_765_900_000L
++  private val testClientId = "test-web-client.apps.googleusercontent.com"
++
++  @Test
++  fun signInSuccessExtractsIdentityAndKeepsDriveScopeSeparate() = runTest {
++    val logs = mutableListOf<String>()
++    val fakeCredential = FakeCredentialManagerAdapter()
++    val fakeDriveAuth = FakeDriveAuthorizationAdapter()
++    val fakeDriveAbout = FakeDriveAboutApiClient()
++    val gateway = createGateway(fakeCredential, fakeDriveAuth, fakeDriveAbout, logs)
++
++    fakeCredential.nextSignInResult =
++      SignInCredentialResult.Success(
++        idToken = buildIdToken(sub = "google-sub-123", email = "Owner@Gmail.com", emailVerified = true, name = "Owner Name", nonce = "fixed-nonce"),
++      )
++
++    val initialSession = gateway.getCurrentSession().getOrNull()!!
++    assertNull(initialSession.signedInAccount)
++    assertEquals(AccountMatchStatus.NOT_SIGNED_IN, initialSession.accountMatchStatus)
++    assertEquals(DriveScopeStatus.MISSING, initialSession.driveScopeStatus)
++    assertFalse(initialSession.isReadyForDriveIo)
++
++    val signInRes = gateway.requestSignIn()
++    assertTrue(signInRes.isSuccess)
++    val signedIn = signInRes.getOrNull()!!
++    assertEquals("google-sub-123", signedIn.signedInAccount?.accountId)
++    assertEquals("Owner@Gmail.com", signedIn.signedInAccount?.email)
++    assertEquals("Owner Name", signedIn.signedInAccount?.displayName)
++    assertEquals(DriveScopeStatus.MISSING, signedIn.driveScopeStatus)
++    assertEquals(AccountMatchStatus.DRIVE_SCOPE_MISSING, signedIn.accountMatchStatus)
++    assertFalse(signedIn.isReadyForDriveIo)
++    assertEquals(0, fakeDriveAuth.callCount)
++    assertTrue(gateway.isSessionCacheWriteBlocked())
++
++    // Drive I/O MUST be blocked before separate Drive scope & positive match verification.
++    val blockedToken = gateway.requireAuthorizedAccessToken()
++    assertTrue(blockedToken.isFailure)
++    val err = blockedToken.errorOrNull() as AppError.AuthorizationError
++    assertEquals(AuthFailureReason.DRIVE_SCOPE_MISSING, err.reason)
++  }
++
++  @Test
++  fun signInCancellationAndFailuresReturnStructuredErrorsAndLeaveNoSession() = runTest {
++    val fakeCredential = FakeCredentialManagerAdapter()
++    val gateway = createGateway(fakeCredential, FakeDriveAuthorizationAdapter(), FakeDriveAboutApiClient())
++
++    fakeCredential.nextSignInResult = SignInCredentialResult.Cancelled("User cancelled")
++    val cancelled = gateway.requestSignIn()
++    assertTrue(cancelled.isFailure)
++    assertEquals(AuthFailureReason.NOT_SIGNED_IN, (cancelled.errorOrNull() as AppError.AuthorizationError).reason)
++
++    fakeCredential.nextSignInResult = SignInCredentialResult.NoCredential("No Google accounts")
++    val noCred = gateway.requestSignIn()
++    assertTrue(noCred.isFailure)
++    assertEquals(AuthFailureReason.NOT_SIGNED_IN, (noCred.errorOrNull() as AppError.AuthorizationError).reason)
++
++    fakeCredential.nextSignInResult = SignInCredentialResult.NetworkOrTransientError("Offline")
++    val network = gateway.requestSignIn()
++    assertTrue(network.isFailure)
++    assertEquals(AvailabilityReason.NETWORK_UNAVAILABLE, (network.errorOrNull() as AppError.UnavailableError).reason)
++
++    fakeCredential.nextSignInResult = SignInCredentialResult.Success(idToken = "bad.jwt")
++    val invalidJwt = gateway.requestSignIn()
++    assertTrue(invalidJwt.isFailure)
++    assertTrue(invalidJwt.errorOrNull() is AppError.ValidationError)
++
++    val unconfiguredGateway =
++      GoogleAuthGateway(
++        config = GoogleAuthConfig(serverClientId = ""),
++        credentialManagerAdapter = fakeCredential,
++        driveAuthorizationAdapter = FakeDriveAuthorizationAdapter(),
++        driveAboutApiClient = FakeDriveAboutApiClient(),
++      )
++    assertTrue(unconfiguredGateway.requestSignIn().errorOrNull() is AppError.ValidationError)
++    assertNull(gateway.getCurrentSession().getOrNull()?.signedInAccount)
++  }
++
++  @Test
++  fun separateDriveGrantAndVerifiedEmailMatchEnablesDriveIoEvenWhenSubDiffersFromPermissionId() = runTest {
++    val fakeCredential = FakeCredentialManagerAdapter()
++    val fakeDriveAuth = FakeDriveAuthorizationAdapter()
++    val fakeDriveAbout = FakeDriveAboutApiClient()
++    val logs = mutableListOf<String>()
++    val gateway = createGateway(fakeCredential, fakeDriveAuth, fakeDriveAbout, logs)
++
++    val rawIdToken = buildIdToken(sub = "openid-sub-111", email = "Alice@Example.com", emailVerified = true, name = "Alice", nonce = "fixed-nonce")
++    val rawAccessToken = "ya29.secret-drive-access-token"
++    fakeCredential.nextSignInResult = SignInCredentialResult.Success(rawIdToken)
++    fakeDriveAuth.nextResult =
++      DriveScopeAuthResult.Granted(
++        accessToken = rawAccessToken,
++        grantedScopes = setOf(FinPilotOAuthConstants.DRIVE_APPDATA_SCOPE),
++      )
++    fakeDriveAbout.nextResult =
++      DriveAboutLookupResult.Success(
++        DriveAboutUser(
++          emailAddress = "alice@example.com",
++          displayName = "Alice Drive",
++          permissionId = "drive-perm-999",
++        ),
++      )
++
++    assertTrue(gateway.requestSignIn().isSuccess)
++    val driveResult = gateway.requestDriveAppDataScope()
++    assertTrue(driveResult.isSuccess)
++
++    val snapshot = driveResult.getOrNull()!!
++    assertEquals(DriveScopeStatus.GRANTED, snapshot.driveScopeStatus)
++    assertEquals(AccountMatchStatus.MATCHED, snapshot.accountMatchStatus)
++    assertEquals("openid-sub-111", snapshot.signedInAccount?.accountId)
++    assertEquals("drive-perm-999", snapshot.driveAccountId)
++    assertEquals("alice@example.com", snapshot.driveAccountEmail)
++    assertTrue(snapshot.isReadyForDriveIo)
++    assertFalse(gateway.isSessionCacheWriteBlocked())
++    assertEquals("Alice@Example.com", fakeDriveAuth.lastAccountHint)
++
++    val tokenResult = gateway.requireAuthorizedAccessToken()
++    assertTrue(tokenResult.isSuccess)
++    assertEquals(rawAccessToken, tokenResult.getOrNull())
++
++    // Ensure raw tokens never appear in logs or snapshot strings.
++    val logDump = logs.joinToString("\n")
++    assertFalse(logDump.contains(rawIdToken))
++    assertFalse(logDump.contains(rawAccessToken))
++    assertFalse(snapshot.toString().contains(rawIdToken))
++    assertFalse(snapshot.toString().contains(rawAccessToken))
++  }
++
++  @Test
++  fun accountMismatchBlocksDriveIoBlocksCacheWritesAndAllowsReAuthorizationRecovery() = runTest {
++    val fakeCredential = FakeCredentialManagerAdapter()
++    val fakeDriveAuth = FakeDriveAuthorizationAdapter()
++    val fakeDriveAbout = FakeDriveAboutApiClient()
++    val gateway = createGateway(fakeCredential, fakeDriveAuth, fakeDriveAbout)
++
++    fakeCredential.nextSignInResult =
++      SignInCredentialResult.Success(
++        buildIdToken(sub = "sub-alice", email = "alice@gmail.com", emailVerified = true, name = "Alice", nonce = "fixed-nonce"),
++      )
++    assertTrue(gateway.requestSignIn().isSuccess)
++
++    // User picks a DIFFERENT Drive account ("bob@gmail.com") in Drive consent.
++    fakeDriveAuth.nextResult =
++      DriveScopeAuthResult.Granted(
++        accessToken = "ya29.wrong-account-token",
++        grantedScopes = setOf(FinPilotOAuthConstants.DRIVE_APPDATA_SCOPE),
++      )
++    fakeDriveAbout.nextResult =
++      DriveAboutLookupResult.Success(
++        DriveAboutUser(emailAddress = "bob@gmail.com", displayName = "Bob", permissionId = "perm-bob"),
++      )
++
++    val mismatchSnapshot = gateway.requestDriveAppDataScope().getOrNull()!!
++    assertEquals(AccountMatchStatus.MISMATCH, mismatchSnapshot.accountMatchStatus)
++    assertFalse(mismatchSnapshot.isReadyForDriveIo)
++    assertTrue(gateway.isSessionCacheWriteBlocked())
++
++    // Drive I/O MUST be blocked and token wiped.
++    val blocked = gateway.requireAuthorizedAccessToken()
++    assertTrue(blocked.isFailure)
++    assertEquals(AuthFailureReason.ACCOUNT_MISMATCH, (blocked.errorOrNull() as AppError.AuthorizationError).reason)
++
++    // Re-authorization flow with matching account recovers cleanly.
++    fakeDriveAuth.nextResult =
++      DriveScopeAuthResult.Granted(
++        accessToken = "ya29.alice-matching-token",
++        grantedScopes = setOf(FinPilotOAuthConstants.DRIVE_APPDATA_SCOPE),
++      )
++    fakeDriveAbout.nextResult =
++      DriveAboutLookupResult.Success(
++        DriveAboutUser(emailAddress = "alice@gmail.com", displayName = "Alice", permissionId = "perm-alice"),
++      )
++
++    val recovered = gateway.requestDriveAppDataScope().getOrNull()!!
++    assertEquals(AccountMatchStatus.MATCHED, recovered.accountMatchStatus)
++    assertTrue(recovered.isReadyForDriveIo)
++    assertFalse(gateway.isSessionCacheWriteBlocked())
++    assertEquals("ya29.alice-matching-token", gateway.requireAuthorizedAccessToken().getOrNull())
++  }
++
++  @Test
++  fun unverifiedEmailAndSubEqualsPermissionIdNeverAssumesMatch() = runTest {
++    val fakeCredential = FakeCredentialManagerAdapter()
++    val fakeDriveAuth = FakeDriveAuthorizationAdapter()
++    val fakeDriveAbout = FakeDriveAboutApiClient()
++    val gateway = createGateway(fakeCredential, fakeDriveAuth, fakeDriveAbout)
++
++    // Case 1: email_verified = false even though email string looks equal.
++    fakeCredential.nextSignInResult =
++      SignInCredentialResult.Success(
++        buildIdToken(sub = "shared-looking-id", email = "alice@gmail.com", emailVerified = false, name = "Alice", nonce = "fixed-nonce"),
++      )
++    assertTrue(gateway.requestSignIn().isSuccess)
++
++    fakeDriveAuth.nextResult =
++      DriveScopeAuthResult.Granted("ya29.token", setOf(FinPilotOAuthConstants.DRIVE_APPDATA_SCOPE))
++    fakeDriveAbout.nextResult =
++      DriveAboutLookupResult.Success(
++        DriveAboutUser(emailAddress = "alice@gmail.com", displayName = "Alice", permissionId = "shared-looking-id"),
++      )
++
++    val unverified = gateway.requestDriveAppDataScope().getOrNull()!!
++    assertEquals(AccountMatchStatus.UNVERIFIED, unverified.accountMatchStatus)
++    assertFalse(unverified.isReadyForDriveIo)
++    assertTrue(gateway.isSessionCacheWriteBlocked())
++    assertTrue(gateway.requireAuthorizedAccessToken().isFailure)
++
++    // Case 2: AccountMatchGuard directly refuses sub == permissionId when email is absent.
++    val guardDecision =
++      AccountMatchGuard.evaluate(
++        signedInAccount = AuthenticatedAccount("same-value-123", email = null, displayName = "A"),
++        signedInEmailVerified = true,
++        driveScopeStatus = DriveScopeStatus.GRANTED,
++        driveAboutUser = DriveAboutUser(emailAddress = null, displayName = "A", permissionId = "same-value-123"),
++      )
++    assertEquals(AccountMatchStatus.UNVERIFIED, guardDecision.status)
++    assertFalse(guardDecision.isDriveIoAllowed)
++    assertTrue(guardDecision.blockSessionCacheWrites)
++  }
++
++  @Test
++  fun driveScopeDeniedRevokedAndSignOutInvalidateSessionAndTokens() = runTest {
++    val fakeCredential = FakeCredentialManagerAdapter()
++    val fakeDriveAuth = FakeDriveAuthorizationAdapter()
++    val fakeDriveAbout = FakeDriveAboutApiClient()
++    val gateway = createGateway(fakeCredential, fakeDriveAuth, fakeDriveAbout)
++
++    // Cannot request Drive scope before Sign-In.
++    val beforeSignIn = gateway.requestDriveAppDataScope()
++    assertEquals(AuthFailureReason.NOT_SIGNED_IN, (beforeSignIn.errorOrNull() as AppError.AuthorizationError).reason)
++
++    // Sign in and deny Drive consent.
++    fakeCredential.nextSignInResult =
++      SignInCredentialResult.Success(
++        buildIdToken(sub = "sub-1", email = "user@gmail.com", emailVerified = true, name = "User", nonce = "fixed-nonce"),
++      )
++    assertTrue(gateway.requestSignIn().isSuccess)
++
++    fakeDriveAuth.nextResult = DriveScopeAuthResult.Denied("Consent denied")
++    val denied = gateway.requestDriveAppDataScope()
++    assertEquals(AuthFailureReason.DRIVE_SCOPE_MISSING, (denied.errorOrNull() as AppError.AuthorizationError).reason)
++    assertEquals(DriveScopeStatus.MISSING, gateway.getCurrentSession().getOrNull()?.driveScopeStatus)
++
++    // Grant Drive consent, then simulate server-side revocation (401 on verifyAccountMatch).
++    fakeDriveAuth.nextResult =
++      DriveScopeAuthResult.Granted("ya29.valid-initially", setOf(FinPilotOAuthConstants.DRIVE_APPDATA_SCOPE))
++    fakeDriveAbout.nextResult =
++      DriveAboutLookupResult.Success(DriveAboutUser("user@gmail.com", "User", "perm-1"))
++    assertTrue(gateway.requestDriveAppDataScope().getOrNull()!!.isReadyForDriveIo)
++
++    fakeDriveAbout.nextResult = DriveAboutLookupResult.UnauthorizedOrRevoked(401, "Token revoked")
++    val revokedCheck = gateway.verifyAccountMatch()
++    assertEquals(AuthFailureReason.SESSION_EXPIRED, (revokedCheck.errorOrNull() as AppError.AuthorizationError).reason)
++    assertEquals(DriveScopeStatus.REVOKED_OR_EXPIRED, gateway.getCurrentSession().getOrNull()?.driveScopeStatus)
++    assertTrue(gateway.requireAuthorizedAccessToken().isFailure)
++
++    // Re-grant and then signOut(): everything cleared + clearCredentialState called.
++    fakeDriveAbout.nextResult =
++      DriveAboutLookupResult.Success(DriveAboutUser("user@gmail.com", "User", "perm-1"))
++    assertTrue(gateway.requestDriveAppDataScope().getOrNull()!!.isReadyForDriveIo)
++
++    assertTrue(gateway.signOut().isSuccess)
++    assertEquals(1, fakeCredential.clearSessionCount)
++    val afterSignOut = gateway.getCurrentSession().getOrNull()!!
++    assertNull(afterSignOut.signedInAccount)
++    assertEquals(DriveScopeStatus.MISSING, afterSignOut.driveScopeStatus)
++    assertEquals(AccountMatchStatus.NOT_SIGNED_IN, afterSignOut.accountMatchStatus)
++    assertFalse(afterSignOut.isReadyForDriveIo)
++    assertTrue(gateway.isSessionCacheWriteBlocked())
++    assertTrue(gateway.requireAuthorizedAccessToken().isFailure)
++  }
++
++  @Test
++  fun androidCredentialManagerAndAuthorizationResultHelpersEnforceGoogleIdAndStrictDriveScope() {
++    val context = ApplicationProvider.getApplicationContext<Context>()
++    val cmAdapter =
++      AndroidCredentialManagerAdapter(
++        appContext = context,
++        activityHost =
++          object : AuthActivityHost {
++            override fun requireActivityContext(): Context = context
++            override suspend fun launchDriveResolution(pendingIntent: android.app.PendingIntent) =
++              DriveResolutionResult(isOk = false, isCanceled = true, data = null)
++          },
++      )
++    val unexpectedCred =
++      cmAdapter.extractGoogleIdToken(
++        GetCredentialResponse(CustomCredential("com.example.UNEXPECTED", Bundle())),
++      )
++    assertTrue(unexpectedCred is SignInCredentialResult.Failure)
++
++    val driveAdapter =
++      PlayServicesDriveAuthorizationAdapter(
++        activityHost =
++          object : AuthActivityHost {
++            override fun requireActivityContext(): Context = context
++            override suspend fun launchDriveResolution(pendingIntent: android.app.PendingIntent) =
++              DriveResolutionResult(isOk = false, isCanceled = true, data = null)
++          },
++      )
++
++    val missingDriveScope =
++      AuthorizationResult(
++        null,
++        "token-without-appdata",
++        null,
++        listOf("https://www.googleapis.com/auth/drive.file"),
++        null,
++        null,
++      )
++    assertTrue(driveAdapter.evaluateAuthorizationResult(missingDriveScope) is DriveScopeAuthResult.Missing)
++
++    val grantedAppData =
++      AuthorizationResult(
++        null,
++        "token-with-appdata",
++        null,
++        listOf(FinPilotOAuthConstants.DRIVE_APPDATA_SCOPE),
++        null,
++        null,
++      )
++    val grantedEval = driveAdapter.evaluateAuthorizationResult(grantedAppData)
++    assertTrue(grantedEval is DriveScopeAuthResult.Granted)
++    assertEquals("token-with-appdata", (grantedEval as DriveScopeAuthResult.Granted).accessToken)
++  }
++
++  @Test
++  fun infrastructureUsesNoLegacyGoogleSignInAndRespectsLayerBoundaries() {
++    var root: File? = File(".").canonicalFile
++    while (root != null && !File(root, "settings.gradle.kts").exists()) {
++      root = root.parentFile
++    }
++    val projectRoot = requireNotNull(root)
++
++    val infraSources = File(projectRoot, "infrastructure/src/main").walkTopDown().filter { it.isFile && it.extension == "kt" }.toList()
++    assertTrue(infraSources.isNotEmpty())
++    for (file in infraSources) {
++      val content = file.readText()
++      assertFalse(
++        "Deprecated GoogleSignIn API found in ${file.path}",
++        content.contains("com.google.android.gms.auth.api.signin"),
++      )
++      assertFalse(
++        "Broad Drive scope found in ${file.path}",
++        content.contains("auth/drive.file") || content.contains("auth/drive\""),
++      )
++      assertFalse(
++        "android.util.Log must not be called in ${file.path}",
++        content.contains("android.util.Log"),
++      )
++    }
++
++    val gatewayContract: AuthGateway =
++      createGateway(FakeCredentialManagerAdapter(), FakeDriveAuthorizationAdapter(), FakeDriveAboutApiClient())
++    assertTrue(gatewayContract is DriveAccessTokenProvider)
++  }
++
++  private fun createGateway(
++    credentialAdapter: CredentialManagerAdapter,
++    driveAuthAdapter: DriveAuthorizationAdapter,
++    driveAboutApiClient: DriveAboutApiClient,
++    logs: MutableList<String>? = null,
++  ): GoogleAuthGateway =
++    GoogleAuthGateway(
++      config = GoogleAuthConfig(serverClientId = testClientId),
++      credentialManagerAdapter = credentialAdapter,
++      driveAuthorizationAdapter = driveAuthAdapter,
++      driveAboutApiClient = driveAboutApiClient,
++      idTokenValidator = GoogleIdTokenValidator(nowEpochSeconds = { nowSeconds }),
++      nonceGenerator = { "fixed-nonce" },
++      logger = AuthDiagnosticLogger { event -> logs?.add(event) },
++    )
++
++  private fun buildIdToken(
++    sub: String,
++    email: String?,
++    emailVerified: Boolean,
++    name: String?,
++    nonce: String,
++  ): String {
++    val payload =
++      JSONObject()
++        .put("iss", "https://accounts.google.com")
++        .put("sub", sub)
++        .put("aud", testClientId)
++        .put("exp", nowSeconds + 3600L)
++        .put("nonce", nonce)
++        .put("email_verified", emailVerified)
++    if (email != null) payload.put("email", email)
++    if (name != null) payload.put("name", name)
++    return GoogleIdTokenValidatorTest.buildFakeJwt(
++      header = JSONObject().put("alg", "RS256").put("typ", "JWT"),
++      payload = payload,
++    )
++  }
++
++  private class FakeCredentialManagerAdapter : CredentialManagerAdapter {
++    var nextSignInResult: SignInCredentialResult = SignInCredentialResult.NoCredential("Unset")
++    var clearSessionCount: Int = 0
++
++    override suspend fun signIn(
++      serverClientId: String,
++      nonce: String,
++      filterByAuthorizedAccountsFirst: Boolean,
++    ): SignInCredentialResult = nextSignInResult
++
++    override suspend fun clearSession(): Result<Unit> {
++      clearSessionCount += 1
++      return Result.success(Unit)
++    }
++  }
++
++  private class FakeDriveAuthorizationAdapter : DriveAuthorizationAdapter {
++    var nextResult: DriveScopeAuthResult = DriveScopeAuthResult.Missing("Unset")
++    var callCount: Int = 0
++    var lastAccountHint: String? = null
++
++    override suspend fun requestDriveAppDataAuthorization(accountEmailHint: String?): DriveScopeAuthResult {
++      callCount += 1
++      lastAccountHint = accountEmailHint
++      return nextResult
++    }
++  }
++
++  private class FakeDriveAboutApiClient : DriveAboutApiClient {
++    var nextResult: DriveAboutLookupResult = DriveAboutLookupResult.Failure("Unset")
++
++    override suspend fun fetchAboutUser(accessToken: String): DriveAboutLookupResult = nextResult
++  }
++}
+diff --git a/infrastructure/src/test/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/GoogleIdTokenValidatorTest.kt b/infrastructure/src/test/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/GoogleIdTokenValidatorTest.kt
+new file mode 100644
+index 0000000..adf54e3
+--- /dev/null
++++ b/infrastructure/src/test/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/GoogleIdTokenValidatorTest.kt
+@@ -0,0 +1,152 @@
++package com.hungnh06tlu.finpilot.infrastructure.auth
++
++import android.util.Base64
++import org.json.JSONObject
++import org.junit.Assert.assertEquals
++import org.junit.Assert.assertFalse
++import org.junit.Assert.assertNull
++import org.junit.Assert.assertThrows
++import org.junit.Assert.assertTrue
++import org.junit.Test
++import org.junit.runner.RunWith
++import org.robolectric.RobolectricTestRunner
++import org.robolectric.annotation.Config
++
++@RunWith(RobolectricTestRunner::class)
++@Config(sdk = [36])
++class GoogleIdTokenValidatorTest {
++
++  private val fixedNowSeconds = 1_765_900_000L
++  private val validator = GoogleIdTokenValidator(nowEpochSeconds = { fixedNowSeconds })
++
++  @Test
++  fun validatesWellFormedGoogleIdTokenAndExtractsClaims() {
++    val token =
++      buildFakeJwt(
++        header = JSONObject().put("alg", "RS256").put("typ", "JWT"),
++        payload =
++          JSONObject()
++            .put("iss", "https://accounts.google.com")
++            .put("sub", "sub-user-001")
++            .put("aud", "web-client-123.apps.googleusercontent.com")
++            .put("exp", fixedNowSeconds + 3600L)
++            .put("nonce", "nonce-abc")
++            .put("email", "Alice.FinPilot@gmail.com")
++            .put("email_verified", true)
++            .put("name", "Alice Nguyen"),
++      )
++
++    val validated =
++      validator.validate(
++        rawIdToken = token,
++        expectedAudience = "web-client-123.apps.googleusercontent.com",
++        expectedNonce = "nonce-abc",
++      )
++
++    assertEquals("sub-user-001", validated.subject)
++    assertEquals("Alice.FinPilot@gmail.com", validated.email)
++    assertTrue(validated.emailVerified)
++    assertEquals("Alice Nguyen", validated.displayName)
++    assertEquals("nonce-abc", validated.nonce)
++  }
++
++  @Test
++  fun rejectsMalformedExpiredWrongAudienceWrongNonceAndAlgNoneTokensWithoutLeakingToken() {
++    val malformed = assertThrows(InvalidGoogleIdTokenException::class.java) {
++      validator.validate("secret.not-a-valid-jwt", expectedAudience = "aud-1")
++    }
++    assertFalse(malformed.message.orEmpty().contains("secret.not-a-valid-jwt"))
++
++    val algNone =
++      buildFakeJwt(
++        header = JSONObject().put("alg", "none"),
++        payload =
++          JSONObject()
++            .put("iss", "https://accounts.google.com")
++            .put("sub", "sub-1")
++            .put("aud", "aud-1")
++            .put("exp", fixedNowSeconds + 600L),
++      )
++    assertThrows(InvalidGoogleIdTokenException::class.java) {
++      validator.validate(algNone, expectedAudience = "aud-1")
++    }
++
++    val expired =
++      buildFakeJwt(
++        header = JSONObject().put("alg", "RS256"),
++        payload =
++          JSONObject()
++            .put("iss", "accounts.google.com")
++            .put("sub", "sub-1")
++            .put("aud", "aud-1")
++            .put("exp", fixedNowSeconds - 120L),
++      )
++    assertThrows(InvalidGoogleIdTokenException::class.java) {
++      validator.validate(expired, expectedAudience = "aud-1")
++    }
++
++    val wrongAudience =
++      buildFakeJwt(
++        header = JSONObject().put("alg", "RS256"),
++        payload =
++          JSONObject()
++            .put("iss", "https://accounts.google.com")
++            .put("sub", "sub-1")
++            .put("aud", "wrong-aud")
++            .put("exp", fixedNowSeconds + 600L),
++      )
++    assertThrows(InvalidGoogleIdTokenException::class.java) {
++      validator.validate(wrongAudience, expectedAudience = "expected-aud")
++    }
++
++    val wrongNonce =
++      buildFakeJwt(
++        header = JSONObject().put("alg", "RS256"),
++        payload =
++          JSONObject()
++            .put("iss", "https://accounts.google.com")
++            .put("sub", "sub-1")
++            .put("aud", "expected-aud")
++            .put("exp", fixedNowSeconds + 600L)
++            .put("nonce", "wrong-nonce"),
++      )
++    assertThrows(InvalidGoogleIdTokenException::class.java) {
++      validator.validate(wrongNonce, expectedAudience = "expected-aud", expectedNonce = "expected-nonce")
++    }
++  }
++
++  @Test
++  fun preservesUnverifiedEmailFlagAndHandlesMissingOptionalClaims() {
++    val token =
++      buildFakeJwt(
++        header = JSONObject().put("alg", "RS256"),
++        payload =
++          JSONObject()
++            .put("iss", "accounts.google.com")
++            .put("sub", "sub-no-email")
++            .put("aud", "aud-1")
++            .put("exp", fixedNowSeconds + 600L)
++            .put("email", "unverified@example.com")
++            .put("email_verified", false),
++      )
++
++    val validated = validator.validate(token, expectedAudience = "aud-1")
++    assertEquals("sub-no-email", validated.subject)
++    assertEquals("unverified@example.com", validated.email)
++    assertFalse(validated.emailVerified)
++    assertNull(validated.displayName)
++  }
++
++  companion object {
++    fun buildFakeJwt(header: JSONObject, payload: JSONObject, signature: String = "sig-bytes"): String {
++      fun encode(raw: ByteArray): String =
++        Base64.encodeToString(raw, Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING)
++
++      return listOf(
++        encode(header.toString().toByteArray(Charsets.UTF_8)),
++        encode(payload.toString().toByteArray(Charsets.UTF_8)),
++        encode(signature.toByteArray(Charsets.UTF_8)),
++      ).joinToString(".")
++    }
++  }
++}
+diff --git a/infrastructure/src/test/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/OkHttpDriveAboutApiClientTest.kt b/infrastructure/src/test/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/OkHttpDriveAboutApiClientTest.kt
+new file mode 100644
+index 0000000..da0b244
+--- /dev/null
++++ b/infrastructure/src/test/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/OkHttpDriveAboutApiClientTest.kt
+@@ -0,0 +1,69 @@
++package com.hungnh06tlu.finpilot.infrastructure.auth
++
++import com.sun.net.httpserver.HttpServer
++import java.net.InetSocketAddress
++import kotlinx.coroutines.test.runTest
++import org.junit.Assert.assertEquals
++import org.junit.Assert.assertTrue
++import org.junit.Test
++import org.junit.runner.RunWith
++import org.robolectric.RobolectricTestRunner
++import org.robolectric.annotation.Config
++
++@RunWith(RobolectricTestRunner::class)
++@Config(sdk = [36])
++class OkHttpDriveAboutApiClientTest {
++
++  @Test
++  fun fetchesAndParsesDriveAboutUserAndMapsHttpStatuses() = runTest {
++    var observedAuthHeader: String? = null
++    var statusToReturn = 200
++    var bodyToReturn =
++      """
++      {
++        "user": {
++          "displayName": "Owner FinPilot",
++          "emailAddress": "owner@gmail.com",
++          "permissionId": "perm-999888",
++          "me": true
++        }
++      }
++      """.trimIndent()
++
++    val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
++    server.createContext("/drive/v3/about") { exchange ->
++      observedAuthHeader = exchange.requestHeaders.getFirst("Authorization")
++      val bytes = bodyToReturn.toByteArray(Charsets.UTF_8)
++      exchange.sendResponseHeaders(statusToReturn, bytes.size.toLong())
++      exchange.responseBody.use { it.write(bytes) }
++    }
++    server.start()
++
++    try {
++      val endpoint = "http://127.0.0.1:${server.address.port}/drive/v3/about?fields=user(emailAddress,displayName,permissionId,me)"
++      val client = OkHttpDriveAboutApiClient(endpointUrl = endpoint)
++
++      val ok = client.fetchAboutUser("secret-access-token-123")
++      assertEquals("Bearer secret-access-token-123", observedAuthHeader)
++      assertTrue(ok is DriveAboutLookupResult.Success)
++      val user = (ok as DriveAboutLookupResult.Success).user
++      assertEquals("owner@gmail.com", user.emailAddress)
++      assertEquals("Owner FinPilot", user.displayName)
++      assertEquals("perm-999888", user.permissionId)
++      assertTrue(user.isMe)
++
++      statusToReturn = 401
++      bodyToReturn = """{"error":{"code":401,"message":"Invalid Credentials"}}"""
++      val unauthorized = client.fetchAboutUser("expired-token")
++      assertTrue(unauthorized is DriveAboutLookupResult.UnauthorizedOrRevoked)
++      assertEquals(401, (unauthorized as DriveAboutLookupResult.UnauthorizedOrRevoked).httpCode)
++
++      statusToReturn = 503
++      bodyToReturn = """{"error":{"code":503,"message":"Unavailable"}}"""
++      val transient = client.fetchAboutUser("valid-token")
++      assertTrue(transient is DriveAboutLookupResult.NetworkOrTransientError)
++    } finally {
++      server.stop(0)
++    }
++  }
++}

@@ -291,12 +291,21 @@ data class AuthSessionSnapshot(
   val driveScopeStatus: DriveScopeStatus,
   val driveAccountId: String?,
   val accountMatchStatus: AccountMatchStatus,
+  val driveAccountEmail: String? = null,
 ) {
   val isReadyForDriveIo: Boolean
-    get() =
-      signedInAccount != null &&
-        driveScopeStatus == DriveScopeStatus.GRANTED &&
-        accountMatchStatus == AccountMatchStatus.MATCHED &&
-        !driveAccountId.isNullOrBlank() &&
-        driveAccountId == signedInAccount.accountId
+    get() {
+      if (signedInAccount == null ||
+        driveScopeStatus != DriveScopeStatus.GRANTED ||
+        accountMatchStatus != AccountMatchStatus.MATCHED
+      ) {
+        return false
+      }
+      val idMatched = !driveAccountId.isNullOrBlank() && driveAccountId == signedInAccount.accountId
+      val emailMatched =
+        !driveAccountEmail.isNullOrBlank() &&
+          !signedInAccount.email.isNullOrBlank() &&
+          driveAccountEmail.trim().equals(signedInAccount.email.trim(), ignoreCase = true)
+      return idMatched || emailMatched
+    }
 }

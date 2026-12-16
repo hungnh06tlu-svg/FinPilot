@@ -195,3 +195,20 @@
 - **Test Evidence Boundary:** The `29/29` test result, `compile_applet`, build, and dependency-boundary results are from the AI Studio P01-003 execution report. They were not rerun by this documentation-only closeout and are not represented as independently re-executed.
 - **Scope:** Documentation-only. No source, tests, Gradle/configuration, metadata, keystores, Financial Rules, frozen ADRs, or historical task artifacts were modified.
 - **Status:** P01-003 is `COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`. P01-004 through P01-007 remain `NOT STARTED`; separate owner authorization remains required.
+
+### `EVID-P01-004` — Google Identity Services & Separate Drive OAuth (2026-12-16)
+- **Task:** `P01-004` (Strict Governance / Minimal Implementation / Evidence-Driven)
+- **Verified `GitHub/main` Baseline:** `3fcec5b1d316f539cdb5c30050a98087a9de2028` (`P01-003-FINAL-SYNC`, parent `f0acb3e72fa1b272a4f49b52c270a6147c1531b5`; synced 6 drifted `/PROJECT_STATE/` files first so `137/137` workspace blobs matched `3fcec5b` 100% prior to `P01-004` edits).
+- **Implementation Delivered:**
+  - `:application`: Minimal backward-compatible extension of `AuthSessionSnapshot` (`driveAccountEmail: String? = null` + verified email match support in `isReadyForDriveIo`) in `PortModels.kt` so real Google Sign-In (`sub` + verified `email`) pairs cleanly with Drive `about.get` (`permissionId` + `emailAddress`) without comparing `sub` to `permissionId`.
+  - `:infrastructure`: Declared `INTERNET` permission in `infrastructure/src/main/AndroidManifest.xml`, enabled Credential Manager (`1.5.0`), `googleid` (`1.1.1`), Play Services `play-services-auth` (`21.1.1`), `kotlinx-coroutines-play-services` (`1.10.2`), and `okhttp` (`4.10.0`) in `infrastructure/build.gradle.kts`, and implemented `GoogleAuthConfig`, `GoogleIdTokenValidator`, `AuthClientPorts`, `AndroidCredentialManagerAdapter`, `PlayServicesDriveAuthorizationAdapter` (strictly `drive.appdata` only), `OkHttpDriveAboutApiClient`, `AccountMatchGuard`, and `GoogleAuthGateway` (+ `DriveAccessTokenProvider` gate).
+  - **Tests:** Added `GoogleIdTokenValidatorTest` (`3/3`), `OkHttpDriveAboutApiClientTest` (`1/1` against local `HttpServer`), and `GoogleAuthGatewayAndMatchGuardTest` (`8/8`), plus updated `RepositoryPortsAndIsolationTest` (`5/5`).
+- **Build, Test & Boundary Verification:**
+  - `compile_applet`: `Build succeeded - the applet is compiled`.
+  - `JAVA_TOOL_OPTIONS="-Duser.home=/home/appuser" ./gradlew :domain:test :application:test :infrastructure:testDebugUnitTest :app:testDebugUnitTest :app:assembleDebug --no-daemon --rerun-tasks --console=plain`: `83 actionable tasks: 83 executed`, `BUILD SUCCESSFUL`, **`41/41` tests PASS (`0` failures, `0` errors, `0` skipped)**: `:domain:test` (`9/9`), `:application:test` (`13/13`), `:infrastructure:testDebugUnitTest` (`13/13`), `:app:testDebugUnitTest` (`6/6`, including `ArchitectureBoundaryTest` `4/4`).
+  - Gradle `compileClasspath`: `:domain` (`kotlin-stdlib:2.4.21` only), `:application` (`:domain` + `kotlin-stdlib:2.4.21` only), `:app` (`:application` only — zero `:domain` or `:infrastructure` coupling).
+- **External Configuration & Composition-Root Findings:**
+  - No OAuth Web Client ID or Google Cloud Console Android OAuth registration exists in the project; none was fabricated or hardcoded (`PARTIAL — IMPLEMENTATION COMPLETE / EXTERNAL CONFIGURATION PENDING`).
+  - `:app` remains decoupled from `:infrastructure` (`ADR-013`–`ADR-015`); composition-root DI wiring requires explicit owner/ADR decision before `P04-001`.
+- **Deliverables Generated (inside `/PROJECT_STATE/`):** `P01-004-EXECUTION-REPORT.md`, `P01-004-CHANGED-FILES.md`, `P01-004-SHA256-MANIFEST.txt`, `P01-004.patch` (`PATCH GENERATED — SYNC PENDING` beyond `3fcec5b1d316f539cdb5c30050a98087a9de2028`).
+

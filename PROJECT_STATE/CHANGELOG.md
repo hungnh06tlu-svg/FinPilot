@@ -6,6 +6,22 @@
 
 ---
 
+## [2026-12-16] — P01-004: Google Identity Services & Separate Drive OAuth (`PARTIAL — IMPLEMENTATION COMPLETE / EXTERNAL CONFIGURATION PENDING`; `PATCH GENERATED — SYNC PENDING` beyond `3fcec5b`)
+
+### Changed & Added
+- Verified live `GitHub/main` HEAD `3fcec5b1d316f539cdb5c30050a98087a9de2028` (parent `f0acb3e72fa1b272a4f49b52c270a6147c1531b5`) and synced `6` pre-existing `/PROJECT_STATE/` drift files from `3fcec5b` (`137/137` workspace blobs matched 100% prior to `P01-004` edits).
+- Extended `AuthSessionSnapshot` backward-compatibly in `:application` (`PortModels.kt`) with `driveAccountEmail: String? = null` so `isReadyForDriveIo` validates verified email matching alongside `accountId` matching without comparing OpenID `sub` to Drive `permissionId`.
+- Configured `:infrastructure` dependencies (`androidx.credentials`, `googleid`, `play-services-auth:21.1.1`, `kotlinx-coroutines-play-services:1.10.2`, `okhttp`, `robolectric`) and `infrastructure/src/main/AndroidManifest.xml` (`INTERNET` permission).
+- Implemented `:infrastructure` auth stack (`GoogleAuthConfig`, `GoogleIdTokenValidator`, `AuthClientPorts`, `AndroidCredentialManagerAdapter`, `PlayServicesDriveAuthorizationAdapter`, `OkHttpDriveAboutApiClient`, `AccountMatchGuard`, `GoogleAuthGateway` / `DriveAccessTokenProvider`) enforcing separate Sign-In and strictly `https://www.googleapis.com/auth/drive.appdata` consent, verified email matching via Drive `about.get`, session cache write blocking on mismatch/unverified, and zero token persistence/logging.
+- Verified `compile_applet` (`Build succeeded`), `:app:assembleDebug` (`BUILD SUCCESSFUL`), **`41/41` tests PASS** (`:domain` `9/9`, `:application` `13/13`, `:infrastructure` `13/13`, `:app` `6/6`), and strict 4-layer Gradle dependency boundaries.
+- Generated `PROJECT_STATE/P01-004-EXECUTION-REPORT.md`, `PROJECT_STATE/P01-004-CHANGED-FILES.md`, `PROJECT_STATE/P01-004-SHA256-MANIFEST.txt`, and `PROJECT_STATE/P01-004.patch`.
+
+### Unchanged & External Pending
+- Zero edits to `:domain`, `:app`, `metadata.json`, `.env.example`, `debug.keystore*`, `signingConfigs`, `FINANCIAL_RULES.md`, frozen ADRs, or historical `P00`–`P01-003` artifacts; `P01-005`–`P01-007` remain `NOT STARTED`.
+- External Google Cloud Console OAuth configuration (Android OAuth client + SHA-1 and Web application `serverClientId`) remains pending before live device end-to-end verification.
+
+---
+
 ## [2026-12-16] — P01-003 Final GitHub Sync Reconciliation
 
 - Independently verified P01-003 commit `f0acb3e72fa1b272a4f49b52c270a6147c1531b5` on `GitHub/main`, a direct child of baseline `567d15f1f6da4147266fc8af817d2b508bc40b79`.

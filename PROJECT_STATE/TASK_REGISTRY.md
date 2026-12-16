@@ -2,7 +2,7 @@
 
 **Document ID:** P00-TASKS  
 **Phase:** P01 — Project and Storage Foundation  
-**Task:** P01-003 (Repository Interfaces & Space Isolation Guard — `COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN` at `f0acb3e`; `P01-004` `NOT STARTED`)  
+**Task:** P01-004 (Google Identity Services & Separate Drive OAuth — `PARTIAL — IMPLEMENTATION COMPLETE / EXTERNAL CONFIGURATION PENDING`, `PATCH GENERATED — SYNC PENDING` beyond `3fcec5b`; `P01-005`–`P01-007` `NOT STARTED`)  
 **Last Updated:** 2026-12-16  
 
 ---
@@ -39,7 +39,7 @@
 | `P01-001` | Repository & 4-Layer Module Foundation (Template Cleanup) | Core + Config | `P00-008` (`COMPLETE & APPROVED`) + explicit owner authorization | `COMPLETE` *(`P01-001` [`737d6ed`], `P01-001R2` [`7bedb18`], `P01-001R3` [`d843568`], & `P01-001R3-FINAL` [`584ca0f`] `COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`; `CONF-004` `DEFERRED`; refs `EVID-P01-001`, `EVID-P01-001R2`, `EVID-P01-001R3`, `EVID-P01-001R3-FINAL`)* |
 | `P01-002` | Domain & Application Contracts (UI Contract & DTOs) | Core | `P01-001` + explicit owner authorization | `COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN` *(commit `8b6b3d4` + closeout `567d15f`; `21/21` tests PASS reported in `EVID-P01-002`; ref `EVID-P01-002`, `EVID-P01-002-FINAL-SYNC`)* |
 | `P01-003` | Repository Interfaces & Space Isolation Guard | Core | `P01-002` + explicit owner authorization | `COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN` *(commit `f0acb3e`; `29/29` tests PASS as reported by AI Studio; ref `EVID-P01-003` + `EVID-P01-003-FINAL-SYNC`)* |
-| `P01-004` | Google Identity Services & Separate Drive OAuth | Infra | `P01-003` | `NOT STARTED` |
+| `P01-004` | Google Identity Services & Separate Drive OAuth | Infra | `P01-003` | `PARTIAL — IMPLEMENTATION COMPLETE / EXTERNAL CONFIGURATION PENDING` *(`PATCH GENERATED — SYNC PENDING` beyond `3fcec5b`; `41/41` tests PASS; ref `EVID-P01-004`)* |
 | `P01-005` | AppDataFolder Client, Manifest & Per-Space Files + Versioning | Infra | `P01-004` | `NOT STARTED` |
 | `P01-006` | Serialized Write Queue, Conflict Detection, Retry & Backup Design | Infra + App | `P01-005` | `NOT STARTED` |
 | `P01-007` | P01 Core & Storage Verification Suite | Core QA | `P01-006` | `NOT STARTED` |
