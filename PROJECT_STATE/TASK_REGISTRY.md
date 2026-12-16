@@ -2,7 +2,7 @@
 
 **Document ID:** P00-TASKS  
 **Phase:** P01 — Project and Storage Foundation  
-**Task:** P01-002 (Domain & Application Contracts — `COMPLETE — PATCH GENERATED / SYNC PENDING` beyond `584ca0f`)  
+**Task:** P01-002 (Domain & Application Contracts — `COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN` at `8b6b3d4`; `P01-003` `NOT STARTED`)  
 **Last Updated:** 2026-12-15  
 
 ---
@@ -37,7 +37,7 @@
 | Task ID | Title | Workstream | Dependencies | Status |
 | :--- | :--- | :--- | :--- | :--- |
 | `P01-001` | Repository & 4-Layer Module Foundation (Template Cleanup) | Core + Config | `P00-008` (`COMPLETE & APPROVED`) + explicit owner authorization | `COMPLETE` *(`P01-001` [`737d6ed`], `P01-001R2` [`7bedb18`], `P01-001R3` [`d843568`], & `P01-001R3-FINAL` [`584ca0f`] `COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`; `CONF-004` `DEFERRED`; refs `EVID-P01-001`, `EVID-P01-001R2`, `EVID-P01-001R3`, `EVID-P01-001R3-FINAL`)* |
-| `P01-002` | Domain & Application Contracts (UI Contract & DTOs) | Core | `P01-001` + explicit owner authorization | `COMPLETE — PATCH GENERATED / SYNC PENDING` *(beyond `584ca0f`; `21/21` tests PASS; ref `EVID-P01-002`)* |
+| `P01-002` | Domain & Application Contracts (UI Contract & DTOs) | Core | `P01-001` + explicit owner authorization | `COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN` *(commit `8b6b3d434592c05c936fad82591293a428ed5e34`, parent `584ca0f`; `21/21` tests PASS reported in `EVID-P01-002`; ref `EVID-P01-002`, `EVID-P01-002-FINAL-SYNC`)* |
 | `P01-003` | Repository Interfaces & Space Isolation Guard | Core | `P01-002` | `NOT STARTED` |
 | `P01-004` | Google Identity Services & Separate Drive OAuth | Infra | `P01-003` | `NOT STARTED` |
 | `P01-005` | AppDataFolder Client, Manifest & Per-Space Files + Versioning | Infra | `P01-004` | `NOT STARTED` |

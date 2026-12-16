@@ -1,0 +1,132 @@
+diff --git a/PROJECT_STATE/CURRENT_TASK.md b/PROJECT_STATE/CURRENT_TASK.md
+index 4bab5da..a35f19f 100644
+--- a/PROJECT_STATE/CURRENT_TASK.md
++++ b/PROJECT_STATE/CURRENT_TASK.md
+@@ -3,7 +3,7 @@
+ **Active Task ID:** `P01-002`  
+ **Title:** `P01-002 — Domain & Application Contracts (UI Contract & DTOs)`  
+ **Phase:** `P01 — Project and Storage Foundation`  
+-**Status:** `COMPLETE — PATCH GENERATED / SYNC PENDING` *(executed cleanly from verified baseline `584ca0f71018c7796b424c33aaefbea5352f5236`; `21/21` tests PASS; `P01-003` `NOT STARTED`)*  
++**Status:** `COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN` *(commit `8b6b3d434592c05c936fad82591293a428ed5e34`, parent `584ca0f71018c7796b424c33aaefbea5352f5236`; closeout doc patch `PATCH GENERATED — SYNC PENDING`; `P01-003` `NOT STARTED`)*  
+ **Last Updated:** 2026-12-15  
+ 
+ ---
+@@ -11,17 +11,17 @@
+ ## 1. Handoff Context
+ 
+ - Phase `P00` (`P00-DOC-001` through `461b45279f91868cb789b0526d1cc5674cda81cb`) and `P01-001` / `P01-001R2` / `P01-001R3` / `P01-001R3-FINAL` (`737d6ed` -> `7bedb18` -> `d843568` -> `584ca0f71018c7796b424c33aaefbea5352f5236`) are all **`COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`** (`CONF-004` `DEFERRED`).
+-- `P01-002` (Owner-authorized, Core-only) was executed against verified `GitHub/main` baseline `584ca0f71018c7796b424c33aaefbea5352f5236`:
+-  - **Domain (`:domain`):** Added strongly typed, validated, immutable `SpaceId`, `AccountId`, `CategoryId`, `TransactionId`, and `CurrencyCode` (`VND` default, canonical uppercase normalization, zero floating-point math) plus `DomainBaseTypesTest` (`5/5 PASS`).
+-  - **Application (`:application`):** Added Presentation-safe strongly typed contract identifiers & `SpaceContext` (`SpaceRef`, `AccountRef`, `CategoryRef`, `TransactionRef`, `ContractCurrency`), structured `AppResult`/`AppError` sealed models, immutable Input/Output DTOs (`Collections.unmodifiableList` defensive copies, `Long` integer amounts), `FinPilotApplicationApi` sub-contracts, internal `DomainContractMapper`, and `ApplicationContractsTest` (`7/7 PASS`).
+-  - **Verification:** `compile_applet` PASS, `:app:assembleDebug` PASS, full test run `21/21 PASS` (`:domain:test` `6/6`, `:application:test` `8/8`, `:infrastructure:testDebugUnitTest` `1/1`, `:app:testDebugUnitTest` `6/6`), and Gradle `compileClasspath` confirmed `:domain` (`kotlin-stdlib` only), `:application` (`:domain` only), and `:app` (`:application` only).
++- `P01-002` (Owner-authorized, Core-only) is **`COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`** at commit `8b6b3d434592c05c936fad82591293a428ed5e34` (parent `584ca0f71018c7796b424c33aaefbea5352f5236`, `19` changed paths, `119/119` GitHub blobs matched AI Studio workspace `100%`, `21/21` manifest entries verified):
++  - **Domain (`:domain`):** Strongly typed, validated, immutable `SpaceId`, `AccountId`, `CategoryId`, `TransactionId`, and `CurrencyCode` (`VND` default, canonical uppercase normalization, zero floating-point math) plus `DomainBaseTypesTest`.
++  - **Application (`:application`):** Presentation-safe strongly typed contract identifiers & `SpaceContext` (`SpaceRef`, `AccountRef`, `CategoryRef`, `TransactionRef`, `ContractCurrency`), structured `AppResult`/`AppError` sealed models, immutable Input/Output DTOs (`Collections.unmodifiableList` defensive copies, `Long` integer amounts), `FinPilotApplicationApi` sub-contracts, internal `DomainContractMapper`, and `ApplicationContractsTest`.
++  - **Verification Note:** `compile_applet` PASS, `:app:assembleDebug` PASS, full test run `21/21 PASS` (`:domain:test` `6/6`, `:application:test` `8/8`, `:infrastructure:testDebugUnitTest` `1/1`, `:app:testDebugUnitTest` `6/6`), and Gradle `compileClasspath` isolation were reported by AI Studio in `P01-002-EXECUTION-REPORT.md` / `EVID-P01-002` and were NOT independently re-executed during this documentation-only GitHub sync reconciliation.
+ - `P01-003` MUST REMAIN **`NOT STARTED`** and MUST NOT start without separate explicit owner authorization.
+ 
+ ---
+ 
+ ## 2. Unresolved Findings
+ 
+-1. **`FIND-002` (GitHub Sync Pending for `P01-002`):** AI Studio container lacks `.git`/push credentials; `PROJECT_STATE/P01-002.patch` + `PROJECT_STATE/P01-002-SHA256-MANIFEST.txt` are generated against `584ca0f71018c7796b424c33aaefbea5352f5236` (`PATCH GENERATED — SYNC PENDING`).
++1. **`FIND-002` (GitHub Sync Status):** `P01-002` implementation and artifacts are **`COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`** at `8b6b3d434592c05c936fad82591293a428ed5e34`. Because AI Studio lacks `.git`/push credentials, the `P01-002-FINAL-SYNC-RECONCILIATION` closeout update (`4` `/PROJECT_STATE/` docs) is exported as `PATCH GENERATED — SYNC PENDING` beyond `8b6b3d4`.
+ 2. **`CONF-004` (Local Cache Evaluation):** Non-authoritative local cache (`Room` vs `DataStore` vs none) remains deferred to `P01-003` / `P01-006`.
+ 3. **Container Robolectric `user.home` Note:** Running `:app:testDebugUnitTest` as `uid=0(root)` requires `JAVA_TOOL_OPTIONS="-Duser.home=/home/appuser"` to locate cached offline Robolectric artifacts.
+ 
+diff --git a/PROJECT_STATE/EVIDENCE_INDEX.md b/PROJECT_STATE/EVIDENCE_INDEX.md
+index 4441de4..f66d07d 100644
+--- a/PROJECT_STATE/EVIDENCE_INDEX.md
++++ b/PROJECT_STATE/EVIDENCE_INDEX.md
+@@ -158,4 +158,17 @@
+   - Gradle `compileClasspath`: `:domain` depends only on `kotlin-stdlib:2.4.21`; `:application` depends only on `:domain` and `kotlin-stdlib:2.4.21`; `:app` `debugCompileClasspath` depends only on `:application`.
+ - **Non-Modification Verification:** Zero edits to `:infrastructure`, `:app`, Gradle build scripts, `metadata.json`, `debug.keystore*`, `signingConfigs`, `FINANCIAL_RULES.md`, frozen ADRs, or historical `P00`/`P01-001*` files; `P01-003` remains `NOT STARTED`.
+ - **Deliverables Generated (inside `/PROJECT_STATE/`):** `P01-002-EXECUTION-REPORT.md`, `P01-002-CHANGED-FILES.md`, `P01-002-SHA256-MANIFEST.txt`, `P01-002.patch`.
+-- **GitHub Sync Status (`EVID-P01-002`):** **`PATCH GENERATED — SYNC PENDING`** beyond verified `GitHub/main` HEAD `584ca0f71018c7796b424c33aaefbea5352f5236`.
++- **GitHub Sync Status (`EVID-P01-002`):** **`COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`** at commit `8b6b3d434592c05c936fad82591293a428ed5e34` (`2026-12-16T10:28:44+07:00`, parent `584ca0f71018c7796b424c33aaefbea5352f5236`, commit message `docs(state): update project state to mark P01-002 complete`, `19` changed paths).
++
++### `EVID-P01-002-FINAL-SYNC` — Final GitHub Sync Reconciliation (2026-12-15)
++- **Task:** `P01-002 — FINAL GITHUB SYNC RECONCILIATION` (Strict Governance / Documentation-Only / One-Time Closeout)
++- **Verified `GitHub/main` Commit:** `8b6b3d434592c05c936fad82591293a428ed5e34` (`2026-12-16T10:28:44+07:00`, parent `584ca0f71018c7796b424c33aaefbea5352f5236`, `docs(state): update project state to mark P01-002 complete`).
++- **Verification Results:**
++  - `19` commit paths (`3` `:domain` files, `6` `:application` files, `6` modified `/PROJECT_STATE/` docs, `4` added `P01-002*` deliverables) verified on `GitHub/main`.
++  - `119/119` tracked GitHub blobs at `8b6b3d4` matched the AI Studio workspace `100%` (`0` missing, `0` mismatched).
++  - `21/21` SHA-256 entries in `PROJECT_STATE/P01-002-SHA256-MANIFEST.txt` verified (`19` committed files matched GitHub blobs `100%`; `debug.keystore` & `debug.keystore.base64` matched local workspace keystores).
++  - `PROJECT_STATE/P01-002.patch` matched `git diff 584ca0f..8b6b3d4` excluding `P01-002.patch` and `P01-002-SHA256-MANIFEST.txt` byte-for-byte.
++- **Test Evidence Boundary:** Test results (`21/21` PASS, `compile_applet` PASS, `:app:assembleDebug` PASS) originate from `EVID-P01-002` / `P01-002-EXECUTION-REPORT.md` and were NOT independently re-executed during this documentation-only closeout.
++- **Authorized Scope:** Updated ONLY `MASTER_STATE.md`, `CURRENT_TASK.md`, `TASK_REGISTRY.md`, and `EVIDENCE_INDEX.md`; preserved all source code, tests, Gradle files, `metadata.json`, keystores, Financial Rules, frozen ADRs, and historical `P00`/`P01-001` artifacts; `P01-003` remains `NOT STARTED`.
++- **Deliverables Generated (inside `/PROJECT_STATE/`):** `P01-002-FINAL-SYNC-RECONCILIATION-REPORT.md`, `P01-002-FINAL-SYNC-RECONCILIATION.patch`, `P01-002-FINAL-SYNC-SHA256-MANIFEST.txt` (**`PATCH GENERATED — SYNC PENDING`** beyond `8b6b3d4`).
++
+diff --git a/PROJECT_STATE/MASTER_STATE.md b/PROJECT_STATE/MASTER_STATE.md
+index 609adf3..bbffd98 100644
+--- a/PROJECT_STATE/MASTER_STATE.md
++++ b/PROJECT_STATE/MASTER_STATE.md
+@@ -2,7 +2,7 @@
+ 
+ **Document ID:** P00-MASTER-STATE  
+ **Last Updated:** 2026-12-15  
+-**Current Phase:** `P01 — Project and Storage Foundation` *(Stage: `P01-001`..`P01-001R3-FINAL` [`584ca0f`] `COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`; `P01-002` `COMPLETE — PATCH GENERATED / SYNC PENDING` beyond `584ca0f`; `P01-003` `NOT STARTED`)*  
++**Current Phase:** `P01 — Project and Storage Foundation` *(Stage: `P01-001`..`P01-001R3-FINAL` [`584ca0f`] & `P01-002` [`8b6b3d4`] `COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`; `P01-002-FINAL-SYNC-RECONCILIATION` `PATCH GENERATED — SYNC PENDING` beyond `8b6b3d4`; `P01-003` `NOT STARTED`)*  
+ **Phase P00 Status:** `COMPLETE & APPROVED` *(Owner approved `P00-008` closure; `P00-008R2` `e997620`, `P00-008R3` `95a30a5`, `P00-008R3R1` `530722c`, `d19c06b`, and `461b452` are `SYNCED & VERIFIED ON GITHUB/MAIN`)*  
+ 
+ ---
+@@ -12,7 +12,7 @@
+ | Phase | Name | Status | Gate Note |
+ | :--- | :--- | :--- | :--- |
+ | **P00** | Foundation | `COMPLETE` | `P00-DOC-001` through `461b452` (`COMPLETE & APPROVED`, `SYNCED & VERIFIED ON GITHUB/MAIN`) |
+-| **P01** | Project and Storage Foundation | `IN PROGRESS` | `P01-001`..`P01-001R3-FINAL` (`584ca0f`) **`COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`** (`CONF-004` `DEFERRED`); **`P01-002` `COMPLETE — PATCH GENERATED / SYNC PENDING`** beyond `584ca0f` (`21/21` tests PASS); **`P01-003` `NOT STARTED`** |
++| **P01** | Project and Storage Foundation | `IN PROGRESS` | `P01-001`..`P01-001R3-FINAL` (`584ca0f`) & `P01-002` (`8b6b3d4`) **`COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`** (`CONF-004` `DEFERRED`; `P01-002` tests `21/21` PASS reported in `EVID-P01-002`, not re-run in closeout); `P01-002-FINAL-SYNC-RECONCILIATION` `PATCH GENERATED — SYNC PENDING`; **`P01-003` `NOT STARTED`** |
+ | **P02** | Financial Core | `NOT STARTED` | Blocked until `P01` COMPLETE |
+ | **P03** | Accounts and Transfers | `NOT STARTED` | Blocked until `P02` COMPLETE |
+ | **P04** | UI Foundation and Transaction UX | `NOT STARTED` | Blocked until `P03` COMPLETE |
+@@ -38,10 +38,11 @@
+   - `737d6ed12036222e1c38e4fb480e9b3323b7130e` (`2026-12-15T05:31:15Z`, parent `461b45279f91868cb789b0526d1cc5674cda81cb`): `P01-001` FinPilot rebrand, Firebase/Gemini dependency removal, 4-layer Gradle modules (`:domain`, `:application`, `:infrastructure`, `:app`), and `P01-001` deliverables (`41` commit entries / `100/100` GitHub blobs matched).
+   - `7bedb18f4db8e113abd8a86b59edc4c50fa50bde` (`2026-12-15T05:40:22Z`, parent `737d6ed12036222e1c38e4fb480e9b3323b7130e`): `P01-001R2` Owner Option B `/metadata.json` finalization & post-sync governance reconciliation (`10` changed paths: `metadata.json` + `9` `/PROJECT_STATE/` docs/artifacts; `103/103` GitHub blobs matched).
+   - `d843568b418ca16ba54303c43c123707ca2c23ce` (`2026-12-16T01:20:05Z`, parent `7bedb18f4db8e113abd8a86b59edc4c50fa50bde`): `P01-001R3` final sync reconciliation (`9` changed paths all inside `/PROJECT_STATE/`; `106/106` blobs matched).
+-  - `584ca0f71018c7796b424c33aaefbea5352f5236` (`2026-12-16T02:21:00Z` / verified `P01-002` baseline, parent `d843568b418ca16ba54303c43c123707ca2c23ce`): `P01-001R3-FINAL` governance state reconciliation (`docs(state): update project state for P01-001R3-FINAL reconciliation`; `6` modified docs inside `/PROJECT_STATE/`, `0` application source changes; `106/106` GitHub blobs matched AI Studio workspace prior to `P01-002`).
++  - `584ca0f71018c7796b424c33aaefbea5352f5236` (`2026-12-16T02:21:00Z`, parent `d843568b418ca16ba54303c43c123707ca2c23ce`): `P01-001R3-FINAL` governance state reconciliation (`docs(state): update project state for P01-001R3-FINAL reconciliation`; `6` modified docs inside `/PROJECT_STATE/`, `0` application source changes).
++  - `8b6b3d434592c05c936fad82591293a428ed5e34` (`2026-12-16T10:28:44+07:00`, parent `584ca0f71018c7796b424c33aaefbea5352f5236`): `P01-002` Domain & Application Contracts + deliverables (`docs(state): update project state to mark P01-002 complete`; `19` changed paths: `3` `:domain` files, `6` `:application` files, `6` modified `/PROJECT_STATE/` docs, `4` added `P01-002*` deliverables; `119/119` GitHub blobs matched AI Studio workspace `100%` and `21/21` manifest entries verified).
+ - **Development Environment & Target Platform:** Google AI Studio -> **Android application (Kotlin + Jetpack Compose)** (`ADR-018`).
+-- **Workspace Git Connectivity (`FIND-002` Operational Environment Constraint):** `P01-001` (`737d6ed`), `P01-001R2` (`7bedb18`), `P01-001R3` (`d843568`), and `P01-001R3-FINAL` (`584ca0f`) are all **`COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`**. Because the AI Studio container has **no `.git` directory, no `origin` remote, and no GitHub push credentials**, `P01-002` deliverables are exported as `PROJECT_STATE/P01-002.patch` + `PROJECT_STATE/P01-002-SHA256-MANIFEST.txt` against `584ca0f71018c7796b424c33aaefbea5352f5236` (`PATCH GENERATED — SYNC PENDING`).
+-- **Application Code & Metadata Status:** Domain base types (`SpaceId`, `AccountId`, `CategoryId`, `TransactionId`, `CurrencyCode` default `VND`) and Application API / UI Contracts (`ContractIdentifiers`, `AppResult`/`AppError`, DTOs, `FinPilotApplicationApi`, internal `DomainContractMapper`) implemented in `:domain` and `:application` (`21/21` unit/boundary/Robolectric tests PASS, `compile_applet` PASS, `:app:assembleDebug` PASS). Zero edits to `:infrastructure`, `:app`, `metadata.json`, `debug.keystore*`, `signingConfigs`, `FINANCIAL_RULES.md`, or frozen ADRs.
++- **Workspace Git Connectivity (`FIND-002` Operational Environment Constraint):** `P01-001` (`737d6ed`), `P01-001R2` (`7bedb18`), `P01-001R3` (`d843568`), `P01-001R3-FINAL` (`584ca0f`), and `P01-002` (`8b6b3d434592c05c936fad82591293a428ed5e34`) are all **`COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`**. Because the AI Studio container has **no `.git` directory, no `origin` remote, and no GitHub push credentials**, the `P01-002-FINAL-SYNC-RECONCILIATION` closeout state update is exported as `PROJECT_STATE/P01-002-FINAL-SYNC-RECONCILIATION.patch` + `PROJECT_STATE/P01-002-FINAL-SYNC-SHA256-MANIFEST.txt` against `8b6b3d434592c05c936fad82591293a428ed5e34` (`PATCH GENERATED — SYNC PENDING`).
++- **Application Code & Metadata Status:** Domain base types (`SpaceId`, `AccountId`, `CategoryId`, `TransactionId`, `CurrencyCode` default `VND`) and Application API / UI Contracts (`ContractIdentifiers`, `AppResult`/`AppError`, DTOs, `FinPilotApplicationApi`, internal `DomainContractMapper`) are synced on `GitHub/main` at `8b6b3d4` (`21/21` unit/boundary/Robolectric tests, `compile_applet`, and `:app:assembleDebug` reported PASS in `EVID-P01-002`; not independently re-executed during this documentation-only closeout). Zero edits to `:infrastructure`, `:app`, `metadata.json`, `debug.keystore*`, `signingConfigs`, `FINANCIAL_RULES.md`, or frozen ADRs.
+ 
+ ---
+ 
+@@ -53,11 +54,11 @@
+ | `CONF-002` (`FIND-003`) | `.env.example` cleaned (`737d6ed`); Owner Option B `/metadata.json` (`"name": "FinPilot"`, `"description": "Personal finance management Android application."`, `MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API` preserved) synced (`7bedb18`) | AI financial advisory excluded from MVP (`ADR-012`); Option B approved by Owner | **Resolved & `SYNCED & VERIFIED ON GITHUB/MAIN` (`737d6ed` + `7bedb18`)** |
+ | `CONF-003` (`FIND-003`) | Android project identity (`737d6ed`) and `metadata.json` `"name"` / `"description"` (`7bedb18`) aligned to **FinPilot** | Canonical product identity is **FinPilot** | **Resolved & `SYNCED & VERIFIED ON GITHUB/MAIN` (`737d6ed` + `7bedb18`)** |
+ | `CONF-004` (`FIND-003`) | Unused `androidx.room.*` / KSP `room-compiler` removed (`737d6ed`); neither `Room` nor `DataStore` implemented in `:infrastructure` or `:domain` | Optional **Android non-authoritative local cache** only (`ADR-009`, `ADR-018`); Drive `AppDataFolder` is source of truth | **Validly `DEFERRED` to `P01-003`/`P01-006` (no premature cache added)** |
+-| `CONF-005` (`FIND-002`) | `P01-001` (`737d6ed`), `P01-001R2` (`7bedb18`), `P01-001R3` (`d843568`), and `P01-001R3-FINAL` (`584ca0f`) are all **`COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`**. Container lacks `.git`/push credentials (`FIND-002`), so `P01-002` changes are exported via `PROJECT_STATE/P01-002.patch` + `PROJECT_STATE/P01-002-SHA256-MANIFEST.txt` | `hungnh06tlu-svg/FinPilot` (`main`) is canonical repository truth (`AI_GOVERNANCE.md` §5) | **`P01-002` `COMPLETE — PATCH GENERATED / SYNC PENDING` beyond `584ca0f`** |
++| `CONF-005` (`FIND-002`) | `P01-001` (`737d6ed`), `P01-001R2` (`7bedb18`), `P01-001R3` (`d843568`), `P01-001R3-FINAL` (`584ca0f`), and `P01-002` (`8b6b3d434592c05c936fad82591293a428ed5e34`) are all **`COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`**. Container lacks `.git`/push credentials (`FIND-002`), so this closeout state update is exported via `PROJECT_STATE/P01-002-FINAL-SYNC-RECONCILIATION.patch` | `hungnh06tlu-svg/FinPilot` (`main`) is canonical repository truth (`AI_GOVERNANCE.md` §5) | **`P01-002` `COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN` (`8b6b3d4`)**; closeout docs `PATCH GENERATED — SYNC PENDING` |
+ 
+ ---
+ 
+ ## 4. Next Authorized Step
+ 
+-1. **GitHub Sync (`P01-002`):** Apply `PROJECT_STATE/P01-002.patch` onto `GitHub/main` commit `584ca0f71018c7796b424c33aaefbea5352f5236` and verify live sync on `main`.
++1. **Optional GitHub Sync (Closeout Docs):** Apply `PROJECT_STATE/P01-002-FINAL-SYNC-RECONCILIATION.patch` + deliverables onto `GitHub/main` commit `8b6b3d434592c05c936fad82591293a428ed5e34`.
+ 2. **Next Core Task (`NOT STARTED`):** **`P01-003 — Repository Interfaces & Space Isolation Guard`** MUST REMAIN **`NOT STARTED`** and MUST NOT begin without explicit separate owner authorization.
+diff --git a/PROJECT_STATE/TASK_REGISTRY.md b/PROJECT_STATE/TASK_REGISTRY.md
+index c4344f9..c2debed 100644
+--- a/PROJECT_STATE/TASK_REGISTRY.md
++++ b/PROJECT_STATE/TASK_REGISTRY.md
+@@ -2,7 +2,7 @@
+ 
+ **Document ID:** P00-TASKS  
+ **Phase:** P01 — Project and Storage Foundation  
+-**Task:** P01-002 (Domain & Application Contracts — `COMPLETE — PATCH GENERATED / SYNC PENDING` beyond `584ca0f`)  
++**Task:** P01-002 (Domain & Application Contracts — `COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN` at `8b6b3d4`; `P01-003` `NOT STARTED`)  
+ **Last Updated:** 2026-12-15  
+ 
+ ---
+@@ -37,7 +37,7 @@
+ | Task ID | Title | Workstream | Dependencies | Status |
+ | :--- | :--- | :--- | :--- | :--- |
+ | `P01-001` | Repository & 4-Layer Module Foundation (Template Cleanup) | Core + Config | `P00-008` (`COMPLETE & APPROVED`) + explicit owner authorization | `COMPLETE` *(`P01-001` [`737d6ed`], `P01-001R2` [`7bedb18`], `P01-001R3` [`d843568`], & `P01-001R3-FINAL` [`584ca0f`] `COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`; `CONF-004` `DEFERRED`; refs `EVID-P01-001`, `EVID-P01-001R2`, `EVID-P01-001R3`, `EVID-P01-001R3-FINAL`)* |
+-| `P01-002` | Domain & Application Contracts (UI Contract & DTOs) | Core | `P01-001` + explicit owner authorization | `COMPLETE — PATCH GENERATED / SYNC PENDING` *(beyond `584ca0f`; `21/21` tests PASS; ref `EVID-P01-002`)* |
++| `P01-002` | Domain & Application Contracts (UI Contract & DTOs) | Core | `P01-001` + explicit owner authorization | `COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN` *(commit `8b6b3d434592c05c936fad82591293a428ed5e34`, parent `584ca0f`; `21/21` tests PASS reported in `EVID-P01-002`; ref `EVID-P01-002`, `EVID-P01-002-FINAL-SYNC`)* |
+ | `P01-003` | Repository Interfaces & Space Isolation Guard | Core | `P01-002` | `NOT STARTED` |
+ | `P01-004` | Google Identity Services & Separate Drive OAuth | Infra | `P01-003` | `NOT STARTED` |
+ | `P01-005` | AppDataFolder Client, Manifest & Per-Space Files + Versioning | Infra | `P01-004` | `NOT STARTED` |

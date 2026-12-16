@@ -158,4 +158,17 @@
   - Gradle `compileClasspath`: `:domain` depends only on `kotlin-stdlib:2.4.21`; `:application` depends only on `:domain` and `kotlin-stdlib:2.4.21`; `:app` `debugCompileClasspath` depends only on `:application`.
 - **Non-Modification Verification:** Zero edits to `:infrastructure`, `:app`, Gradle build scripts, `metadata.json`, `debug.keystore*`, `signingConfigs`, `FINANCIAL_RULES.md`, frozen ADRs, or historical `P00`/`P01-001*` files; `P01-003` remains `NOT STARTED`.
 - **Deliverables Generated (inside `/PROJECT_STATE/`):** `P01-002-EXECUTION-REPORT.md`, `P01-002-CHANGED-FILES.md`, `P01-002-SHA256-MANIFEST.txt`, `P01-002.patch`.
-- **GitHub Sync Status (`EVID-P01-002`):** **`PATCH GENERATED — SYNC PENDING`** beyond verified `GitHub/main` HEAD `584ca0f71018c7796b424c33aaefbea5352f5236`.
+- **GitHub Sync Status (`EVID-P01-002`):** **`COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`** at commit `8b6b3d434592c05c936fad82591293a428ed5e34` (`2026-12-16T10:28:44+07:00`, parent `584ca0f71018c7796b424c33aaefbea5352f5236`, commit message `docs(state): update project state to mark P01-002 complete`, `19` changed paths).
+
+### `EVID-P01-002-FINAL-SYNC` — Final GitHub Sync Reconciliation (2026-12-15)
+- **Task:** `P01-002 — FINAL GITHUB SYNC RECONCILIATION` (Strict Governance / Documentation-Only / One-Time Closeout)
+- **Verified `GitHub/main` Commit:** `8b6b3d434592c05c936fad82591293a428ed5e34` (`2026-12-16T10:28:44+07:00`, parent `584ca0f71018c7796b424c33aaefbea5352f5236`, `docs(state): update project state to mark P01-002 complete`).
+- **Verification Results:**
+  - `19` commit paths (`3` `:domain` files, `6` `:application` files, `6` modified `/PROJECT_STATE/` docs, `4` added `P01-002*` deliverables) verified on `GitHub/main`.
+  - `119/119` tracked GitHub blobs at `8b6b3d4` matched the AI Studio workspace `100%` (`0` missing, `0` mismatched).
+  - `21/21` SHA-256 entries in `PROJECT_STATE/P01-002-SHA256-MANIFEST.txt` verified (`19` committed files matched GitHub blobs `100%`; `debug.keystore` & `debug.keystore.base64` matched local workspace keystores).
+  - `PROJECT_STATE/P01-002.patch` matched `git diff 584ca0f..8b6b3d4` excluding `P01-002.patch` and `P01-002-SHA256-MANIFEST.txt` byte-for-byte.
+- **Test Evidence Boundary:** Test results (`21/21` PASS, `compile_applet` PASS, `:app:assembleDebug` PASS) originate from `EVID-P01-002` / `P01-002-EXECUTION-REPORT.md` and were NOT independently re-executed during this documentation-only closeout.
+- **Authorized Scope:** Updated ONLY `MASTER_STATE.md`, `CURRENT_TASK.md`, `TASK_REGISTRY.md`, and `EVIDENCE_INDEX.md`; preserved all source code, tests, Gradle files, `metadata.json`, keystores, Financial Rules, frozen ADRs, and historical `P00`/`P01-001` artifacts; `P01-003` remains `NOT STARTED`.
+- **Deliverables Generated (inside `/PROJECT_STATE/`):** `P01-002-FINAL-SYNC-RECONCILIATION-REPORT.md`, `P01-002-FINAL-SYNC-RECONCILIATION.patch`, `P01-002-FINAL-SYNC-SHA256-MANIFEST.txt` (**`PATCH GENERATED — SYNC PENDING`** beyond `8b6b3d4`).
+
