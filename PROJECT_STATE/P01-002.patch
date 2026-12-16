@@ -1,0 +1,1575 @@
+diff --git a/PROJECT_STATE/CHANGELOG.md b/PROJECT_STATE/CHANGELOG.md
+index 9321e81..ee064df 100644
+--- a/PROJECT_STATE/CHANGELOG.md
++++ b/PROJECT_STATE/CHANGELOG.md
+@@ -6,15 +6,29 @@
+ 
+ ---
+ 
+-## [2026-12-15] — P01-001R3-FINAL: One-Time Post-Sync Governance Reconciliation (`PATCH GENERATED — SYNC PENDING` beyond `d843568`)
++## [2026-12-15] — P01-002: Domain & Application Contracts (UI Contract & DTOs) (`COMPLETE — PATCH GENERATED / SYNC PENDING` beyond `584ca0f`)
++
++### Changed & Added
++- Verified live `GitHub/main` HEAD `584ca0f71018c7796b424c33aaefbea5352f5236` (parent `d843568b418ca16ba54303c43c123707ca2c23ce`, `106/106` blobs matched workspace prior to `P01-002` edits).
++- Implemented Domain base types in `:domain` (`SpaceId`, `AccountId`, `CategoryId`, `TransactionId`, canonical uppercase `CurrencyCode` with `VND` default, zero floating-point) plus `DomainBaseTypesTest`.
++- Implemented Presentation-safe Application contracts in `:application` (`SpaceRef`, `AccountRef`, `CategoryRef`, `TransactionRef`, `ContractCurrency`, `SpaceContext`, `AppResult`/`AppError`, immutable DTOs with defensive unmodifiable lists, `FinPilotApplicationApi` interfaces, internal `DomainContractMapper`) plus `ApplicationContractsTest`.
++- Verified `compile_applet` (`Build succeeded`), `:app:assembleDebug` (`BUILD SUCCESSFUL`), `21/21` unit/boundary/Robolectric tests PASS (`:domain:test` `6/6`, `:application:test` `8/8`, `:infrastructure:testDebugUnitTest` `1/1`, `:app:testDebugUnitTest` `6/6`), and Gradle `compileClasspath` isolation (`:domain` -> `kotlin-stdlib:2.4.21` only; `:application` -> `:domain` only; `:app` -> `:application` only).
++- Generated `PROJECT_STATE/P01-002-EXECUTION-REPORT.md`, `PROJECT_STATE/P01-002-CHANGED-FILES.md`, `PROJECT_STATE/P01-002-SHA256-MANIFEST.txt`, and `PROJECT_STATE/P01-002.patch` (`PATCH GENERATED — SYNC PENDING` beyond `584ca0f71018c7796b424c33aaefbea5352f5236`).
++
++### Unchanged
++- Zero edits to `:infrastructure`, `:app`, `build.gradle.kts`, `libs.versions.toml`, `metadata.json`, `debug.keystore*`, `signingConfigs`, `FINANCIAL_RULES.md`, frozen ADRs, or historical `P00`/`P01-001*` artifacts; `P01-003` remains `NOT STARTED`.
++
++---
++
++## [2026-12-15] — P01-001R3-FINAL: One-Time Post-Sync Governance Reconciliation (`COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN` at `584ca0f`)
+ 
+ ### Changed
+ - Verified live `GitHub/main` HEAD `d843568b418ca16ba54303c43c123707ca2c23ce` (`2026-12-16T01:20:05Z`, direct child of `7bedb18f4db8e113abd8a86b59edc4c50fa50bde`, commit `chore(state): complete P01-001 task and reconcile governance docs`, `9` changed paths all in `/PROJECT_STATE/`, `106/106` blobs matched workspace).
+-- Reconciled strictly the `6` permitted current-state governance files (`MASTER_STATE.md`, `CURRENT_TASK.md`, `TASK_REGISTRY.md`, `EVIDENCE_INDEX.md`, `DETAILED_PLAN.md`, `CHANGELOG.md`) to mark `P01-001R3` as `COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN` at `d843568b418ca16ba54303c43c123707ca2c23ce`, confirm `P01-001` (`737d6ed`) & `P01-001R2` (`7bedb18`) `COMPLETE` (`CONF-004` `DEFERRED`), and keep `P01-002` `NOT STARTED`.
+-- Exported external handoff unified patch, SHA-256 manifest, and execution report (`PATCH GENERATED — SYNC PENDING` beyond `d843568`; `0` new files created in repository).
++- Reconciled strictly the `6` permitted current-state governance files (`MASTER_STATE.md`, `CURRENT_TASK.md`, `TASK_REGISTRY.md`, `EVIDENCE_INDEX.md`, `DETAILED_PLAN.md`, `CHANGELOG.md`) to mark `P01-001R3` as `COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN` at `d843568b418ca16ba54303c43c123707ca2c23ce`, confirm `P01-001` (`737d6ed`) & `P01-001R2` (`7bedb18`) `COMPLETE` (`CONF-004` `DEFERRED`), and keep `P01-002` `NOT STARTED` prior to owner authorization.
++- Synchronized and verified on `GitHub/main` at commit `584ca0f71018c7796b424c33aaefbea5352f5236` (`docs(state): update project state for P01-001R3-FINAL reconciliation`).
+ 
+ ### Unchanged
+-- Zero edits to `P01-001R3-FINAL-SYNC-RECONCILIATION.md`, `P01-001R3.patch`, `P01-001R3-SHA256-MANIFEST.txt`, historical `P00`/`P01-001`/`P01-001R2` artifacts, `metadata.json`, source code, Gradle modules, dependencies, tests, keystores/`signingConfigs`, `FINANCIAL_RULES.md`, or frozen ADRs; `P01-002` remains `NOT STARTED`.
++- Zero edits to `P01-001R3-FINAL-SYNC-RECONCILIATION.md`, `P01-001R3.patch`, `P01-001R3-SHA256-MANIFEST.txt`, historical `P00`/`P01-001`/`P01-001R2` artifacts, `metadata.json`, source code, Gradle modules, dependencies, tests, keystores/`signingConfigs`, `FINANCIAL_RULES.md`, or frozen ADRs.
+ 
+ ---
+ 
+diff --git a/PROJECT_STATE/CURRENT_TASK.md b/PROJECT_STATE/CURRENT_TASK.md
+index 2241c11..4bab5da 100644
+--- a/PROJECT_STATE/CURRENT_TASK.md
++++ b/PROJECT_STATE/CURRENT_TASK.md
+@@ -1,32 +1,31 @@
+ # CURRENT TASK — FinPilot
+ 
+-**Active Task ID:** `P01-001` (`P01-001R3-FINAL — One-Time Post-Sync Governance Reconciliation`)  
+-**Title:** `P01-001 — Repository & 4-Layer Module Foundation (Template Cleanup)`  
++**Active Task ID:** `P01-002`  
++**Title:** `P01-002 — Domain & Application Contracts (UI Contract & DTOs)`  
+ **Phase:** `P01 — Project and Storage Foundation`  
+-**Status:** `COMPLETE` *(for `P01-001` [`737d6ed`], `P01-001R2` [`7bedb18`], & `P01-001R3` [`d843568`] `COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`; `CONF-004` `DEFERRED`; one-time `P01-001R3-FINAL` 6-file update `PATCH GENERATED — SYNC PENDING` beyond `d843568`; `P01-002` `NOT STARTED`)*  
++**Status:** `COMPLETE — PATCH GENERATED / SYNC PENDING` *(executed cleanly from verified baseline `584ca0f71018c7796b424c33aaefbea5352f5236`; `21/21` tests PASS; `P01-003` `NOT STARTED`)*  
+ **Last Updated:** 2026-12-15  
+ 
+ ---
+ 
+ ## 1. Handoff Context
+ 
+-- Phase `P00` (`P00-DOC-001` through `461b45279f91868cb789b0526d1cc5674cda81cb`) is `COMPLETE` and `SYNCED & VERIFIED ON GITHUB/MAIN`.
+-- `P01-001` (FinPilot rebrand, Firebase/Google Services/Secrets removal, `.env.example` cleanup, 4-layer Gradle modules `:domain`, `:application`, `:infrastructure`, `:app`, and `P01-001` deliverables) is **`SYNCED & VERIFIED ON GITHUB/MAIN`** at commit `737d6ed12036222e1c38e4fb480e9b3323b7130e` (`2026-12-15T05:31:15Z`, parent `461b45279f91868cb789b0526d1cc5674cda81cb`).
+-- `P01-001R2` (Owner-approved Option B `/metadata.json` `"name": "FinPilot"`, `"description": "Personal finance management Android application."`, preserving `requestFramePermissions: []` and `MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API`, plus post-sync reconciliation) is **`SYNCED & VERIFIED ON GITHUB/MAIN`** at commit `7bedb18f4db8e113abd8a86b59edc4c50fa50bde` (`2026-12-15T05:40:22Z`, parent `737d6ed12036222e1c38e4fb480e9b3323b7130e`; `10` changed paths).
+-- `P01-001R3` (governance status reconciliation and `P01-001R3-FINAL-SYNC-RECONCILIATION.md`, `P01-001R3.patch`, `P01-001R3-SHA256-MANIFEST.txt`) is **`COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`** at commit `d843568b418ca16ba54303c43c123707ca2c23ce` (`2026-12-16T01:20:05Z`, parent `7bedb18f4db8e113abd8a86b59edc4c50fa50bde`; `9` changed paths all inside `/PROJECT_STATE/`: `6` modified docs + `3` added `P01-001R3` artifacts; `106/106` GitHub blobs verified).
+-- `P01-002` MUST REMAIN **`NOT STARTED`** and MUST NOT start without separate explicit owner authorization.
++- Phase `P00` (`P00-DOC-001` through `461b45279f91868cb789b0526d1cc5674cda81cb`) and `P01-001` / `P01-001R2` / `P01-001R3` / `P01-001R3-FINAL` (`737d6ed` -> `7bedb18` -> `d843568` -> `584ca0f71018c7796b424c33aaefbea5352f5236`) are all **`COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`** (`CONF-004` `DEFERRED`).
++- `P01-002` (Owner-authorized, Core-only) was executed against verified `GitHub/main` baseline `584ca0f71018c7796b424c33aaefbea5352f5236`:
++  - **Domain (`:domain`):** Added strongly typed, validated, immutable `SpaceId`, `AccountId`, `CategoryId`, `TransactionId`, and `CurrencyCode` (`VND` default, canonical uppercase normalization, zero floating-point math) plus `DomainBaseTypesTest` (`5/5 PASS`).
++  - **Application (`:application`):** Added Presentation-safe strongly typed contract identifiers & `SpaceContext` (`SpaceRef`, `AccountRef`, `CategoryRef`, `TransactionRef`, `ContractCurrency`), structured `AppResult`/`AppError` sealed models, immutable Input/Output DTOs (`Collections.unmodifiableList` defensive copies, `Long` integer amounts), `FinPilotApplicationApi` sub-contracts, internal `DomainContractMapper`, and `ApplicationContractsTest` (`7/7 PASS`).
++  - **Verification:** `compile_applet` PASS, `:app:assembleDebug` PASS, full test run `21/21 PASS` (`:domain:test` `6/6`, `:application:test` `8/8`, `:infrastructure:testDebugUnitTest` `1/1`, `:app:testDebugUnitTest` `6/6`), and Gradle `compileClasspath` confirmed `:domain` (`kotlin-stdlib` only), `:application` (`:domain` only), and `:app` (`:application` only).
++- `P01-003` MUST REMAIN **`NOT STARTED`** and MUST NOT start without separate explicit owner authorization.
+ 
+ ---
+ 
+-## 2. P01-001 Acceptance & Reconciliation Summary
++## 2. Unresolved Findings
+ 
+-1. **Template Identity (`CONF-003`):** **`PASS`** — `FinPilot`, `com.hungnh06tlu.finpilot`, `Theme.FinPilot`, and Option B `metadata.json` synced & verified (`737d6ed` + `7bedb18`); `debug.keystore*` and `signingConfigs` untouched.
+-2. **Excluded Firebase / Gemini Dependencies (`CONF-001` & `CONF-002`):** **`PASS`** — Firebase/Google Services/Secrets plugins, deps, and `.env.example` `GEMINI_API_KEY` removed (`737d6ed`); Owner Option B `metadata.json` synced (`7bedb18`).
+-3. **4-Layer Module Architecture (`ADR-013`–`ADR-018`):** **`PASS`** — `:domain` (pure Kotlin JVM), `:application` (`-> :domain`), `:infrastructure` (`-> :application`, `:domain`), and `:app` (`-> :application` only) verified with `compile_applet`, `:app:assembleDebug`, and `9/9` unit/boundary/Robolectric tests (`737d6ed` & `7bedb18`).
+-4. **Local Cache Evaluation (`CONF-004`):** **`NOT APPLICABLE / DEFERRED`** — `Room` vs `DataStore` vs none evaluated; unused `Room` removed from `:app`; implementation validly deferred to `P01-003`/`P01-006`.
+-5. **Governance & Sync Artifacts (`FIND-002`):** **`COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`** for `P01-001` (`737d6ed`), `P01-001R2` (`7bedb18`), and `P01-001R3` (`d843568` — report/patch/manifest verified); one-time `P01-001R3-FINAL` 6-file post-sync update exported as external patch (`PATCH GENERATED — SYNC PENDING` beyond `d843568`, `0` new repo files).
++1. **`FIND-002` (GitHub Sync Pending for `P01-002`):** AI Studio container lacks `.git`/push credentials; `PROJECT_STATE/P01-002.patch` + `PROJECT_STATE/P01-002-SHA256-MANIFEST.txt` are generated against `584ca0f71018c7796b424c33aaefbea5352f5236` (`PATCH GENERATED — SYNC PENDING`).
++2. **`CONF-004` (Local Cache Evaluation):** Non-authoritative local cache (`Room` vs `DataStore` vs none) remains deferred to `P01-003` / `P01-006`.
++3. **Container Robolectric `user.home` Note:** Running `:app:testDebugUnitTest` as `uid=0(root)` requires `JAVA_TOOL_OPTIONS="-Duser.home=/home/appuser"` to locate cached offline Robolectric artifacts.
+ 
+ ---
+ 
+ ## 3. Next Task (Blocked Until Explicit Owner Authorization)
+-- **`P01-002` — Domain & Application Contracts (UI Contract & DTOs)** — `NOT STARTED` (awaiting separate owner authorization).
++- **`P01-003` — Repository Interfaces & Space Isolation Guard** — `NOT STARTED` (awaiting separate owner authorization).
+diff --git a/PROJECT_STATE/DETAILED_PLAN.md b/PROJECT_STATE/DETAILED_PLAN.md
+index d85ef2a..cd52b8c 100644
+--- a/PROJECT_STATE/DETAILED_PLAN.md
++++ b/PROJECT_STATE/DETAILED_PLAN.md
+@@ -31,12 +31,12 @@ Every phase separates tasks into:
+ ## Phase P01 — Project and Storage Foundation *(Core + Infra Workstream Only)*
+ Prerequisite: `P00-008` `COMPLETE & APPROVED` *(Satisfied via `P00-008R2`, `SYNCED & VERIFIED`; separate explicit owner authorization required to start `P01-001`)*.
+ 
+-1. **P01-001 — Repository & Module Foundation (Core + Config) [`COMPLETE` — `P01-001` (`737d6ed`), `P01-001R2` (`7bedb18`), & `P01-001R3` (`d843568`) `SYNCED & VERIFIED ON GITHUB/MAIN`; `CONF-004` `DEFERRED`; one-time `P01-001R3-FINAL` 6-file update `PATCH GENERATED — SYNC PENDING` beyond `d843568`]:**
++1. **P01-001 — Repository & Module Foundation (Core + Config) [`COMPLETE` — `P01-001` (`737d6ed`), `P01-001R2` (`7bedb18`), `P01-001R3` (`d843568`), & `P01-001R3-FINAL` (`584ca0f`) `SYNCED & VERIFIED ON GITHUB/MAIN`; `CONF-004` `DEFERRED`]:**
+    - Reconcile Android Gradle project (`FinPilot` naming, unique `applicationId`, and owner-approved cleanup of excluded Firebase/AI dependencies and `.env.example` `GEMINI_API_KEY` noise; `FIND-003` / `CONF-001`–`CONF-004`).
+    - Establish strict 4-layer package/module structure (`domain`, `application`, `infrastructure`, `presentation`) enforcing dependency rules (`ADR-013`–`ADR-018`) and patch/manifest export workflow (`FIND-002`).
+-2. **P01-002 — Domain & Application Contracts (Core) [`NOT STARTED`]:**
++2. **P01-002 — Domain & Application Contracts (Core) [`COMPLETE — PATCH GENERATED / SYNC PENDING` beyond `584ca0f`]:**
+    - Define initial Domain base types (`SpaceId`, `AccountId`, `CategoryId`, `TransactionId`, `CurrencyCode` default `VND`), Application API / UI Contract interfaces, Input/Output DTOs, and Result/Error sealed models.
+-3. **P01-003 — Repository Interfaces & Space Isolation Guard (Core):**
++3. **P01-003 — Repository Interfaces & Space Isolation Guard (Core) [`NOT STARTED`]:**
+    - Define `SpaceRepository`, `ManifestRepository`, `BackupRepository`, `LocalCachePort` (optional Android non-authoritative local cache; `Room` or `DataStore` evaluated in `P01`, not pre-approved), and `AuthGateway` interfaces with mandatory `spaceId` scoping.
+ 4. **P01-004 — Google Identity Services & Drive OAuth Separation (Infra):**
+    - Implement Google Sign-In via Google Identity Services and separate Drive OAuth request (`https://www.googleapis.com/auth/drive.appdata`).
+diff --git a/PROJECT_STATE/EVIDENCE_INDEX.md b/PROJECT_STATE/EVIDENCE_INDEX.md
+index 4d2f01e..4441de4 100644
+--- a/PROJECT_STATE/EVIDENCE_INDEX.md
++++ b/PROJECT_STATE/EVIDENCE_INDEX.md
+@@ -144,4 +144,18 @@
+ - **Task:** `P01-001R3-FINAL` (Strict Governance / Documentation-Only / Minimal Final Reconciliation)
+ - **Verified `GitHub/main` Baseline:** `d843568b418ca16ba54303c43c123707ca2c23ce` (`2026-12-16T01:20:05Z`, direct child of `7bedb18f4db8e113abd8a86b59edc4c50fa50bde`, `9` changed paths verified, `106/106` workspace blobs matched prior to edits).
+ - **Exact Authorized Scope:** Updated ONLY the `6` permitted `/PROJECT_STATE/` governance documents (`MASTER_STATE.md`, `CURRENT_TASK.md`, `TASK_REGISTRY.md`, `EVIDENCE_INDEX.md`, `DETAILED_PLAN.md`, `CHANGELOG.md`) to remove obsolete `P01-001R3` pending-sync statements and record `d843568` verification; created `0` new files in the repository; preserved `P01-001R3-FINAL-SYNC-RECONCILIATION.md`, `P01-001R3.patch`, `P01-001R3-SHA256-MANIFEST.txt`, all historical `P00`/`P01-001`/`P01-001R2` artifacts, `metadata.json`, source code, Gradle, tests, keystores/`signingConfigs`, `FINANCIAL_RULES.md`, and frozen ADRs untouched; `P01-002` remains `NOT STARTED`.
+-- **Sync Status (`EVID-P01-001R3-FINAL`):** **`PATCH GENERATED — SYNC PENDING`** beyond `d843568b418ca16ba54303c43c123707ca2c23ce` (external unified patch + SHA-256 manifest + execution report handed over outside the repository).
++- **GitHub Sync Status (`EVID-P01-001R3-FINAL`):** **`COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`** at commit `584ca0f71018c7796b424c33aaefbea5352f5236` (parent `d843568b418ca16ba54303c43c123707ca2c23ce`, `6` modified docs in `/PROJECT_STATE/`, `106/106` GitHub blobs matched AI Studio workspace prior to `P01-002`).
++
++### `EVID-P01-002` — Domain & Application Contracts (UI Contract & DTOs) (2026-12-15)
++- **Task:** `P01-002` (Owner-Authorized / Core Only)
++- **Verified `GitHub/main` Baseline:** `584ca0f71018c7796b424c33aaefbea5352f5236` (parent `d843568b418ca16ba54303c43c123707ca2c23ce`, `106/106` blobs matched AI Studio workspace prior to edits).
++- **Implementation Delivered:**
++  - `:domain`: `DomainIdentifiers.kt` (`SpaceId`, `AccountId`, `CategoryId`, `TransactionId`), `CurrencyCode.kt` (canonical uppercase, default `VND`, no floating point), and `DomainBaseTypesTest.kt`.
++  - `:application`: `ContractIdentifiers.kt` (`SpaceRef`, `AccountRef`, `CategoryRef`, `TransactionRef`, `ContractCurrency`, `SpaceContext`), `ContractResult.kt` (`AppResult`, `AppError`), `ContractModels.kt` (immutable Input/Output DTOs), `FinPilotApplicationApi.kt`, `DomainContractMapper.kt` (`internal`), and `ApplicationContractsTest.kt`.
++- **Build, Test & Boundary Verification:**
++  - `compile_applet`: `Build succeeded`.
++  - `JAVA_TOOL_OPTIONS="-Duser.home=/home/appuser" ./gradlew :domain:test :application:test :infrastructure:testDebugUnitTest :app:testDebugUnitTest :app:assembleDebug --no-daemon --rerun-tasks --console=plain`: `69` tasks executed, `BUILD SUCCESSFUL`, **`21/21` tests PASS (`0` failures, `0` errors, `0` skipped)**: `:domain:test` (`6/6`), `:application:test` (`8/8`), `:infrastructure:testDebugUnitTest` (`1/1`), `:app:testDebugUnitTest` (`6/6`, including `ArchitectureBoundaryTest` `4/4`).
++  - Gradle `compileClasspath`: `:domain` depends only on `kotlin-stdlib:2.4.21`; `:application` depends only on `:domain` and `kotlin-stdlib:2.4.21`; `:app` `debugCompileClasspath` depends only on `:application`.
++- **Non-Modification Verification:** Zero edits to `:infrastructure`, `:app`, Gradle build scripts, `metadata.json`, `debug.keystore*`, `signingConfigs`, `FINANCIAL_RULES.md`, frozen ADRs, or historical `P00`/`P01-001*` files; `P01-003` remains `NOT STARTED`.
++- **Deliverables Generated (inside `/PROJECT_STATE/`):** `P01-002-EXECUTION-REPORT.md`, `P01-002-CHANGED-FILES.md`, `P01-002-SHA256-MANIFEST.txt`, `P01-002.patch`.
++- **GitHub Sync Status (`EVID-P01-002`):** **`PATCH GENERATED — SYNC PENDING`** beyond verified `GitHub/main` HEAD `584ca0f71018c7796b424c33aaefbea5352f5236`.
+diff --git a/PROJECT_STATE/MASTER_STATE.md b/PROJECT_STATE/MASTER_STATE.md
+index 8caa0d1..609adf3 100644
+--- a/PROJECT_STATE/MASTER_STATE.md
++++ b/PROJECT_STATE/MASTER_STATE.md
+@@ -2,7 +2,7 @@
+ 
+ **Document ID:** P00-MASTER-STATE  
+ **Last Updated:** 2026-12-15  
+-**Current Phase:** `P01 — Project and Storage Foundation` *(Stage: `P01-001` [`737d6ed`], `P01-001R2` [`7bedb18`], & `P01-001R3` [`d843568`] `COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`; `CONF-004` `DEFERRED`; one-time `P01-001R3-FINAL` 6-file reconciliation `PATCH GENERATED — SYNC PENDING` beyond `d843568`; `P01-002` `NOT STARTED`)*  
++**Current Phase:** `P01 — Project and Storage Foundation` *(Stage: `P01-001`..`P01-001R3-FINAL` [`584ca0f`] `COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`; `P01-002` `COMPLETE — PATCH GENERATED / SYNC PENDING` beyond `584ca0f`; `P01-003` `NOT STARTED`)*  
+ **Phase P00 Status:** `COMPLETE & APPROVED` *(Owner approved `P00-008` closure; `P00-008R2` `e997620`, `P00-008R3` `95a30a5`, `P00-008R3R1` `530722c`, `d19c06b`, and `461b452` are `SYNCED & VERIFIED ON GITHUB/MAIN`)*  
+ 
+ ---
+@@ -12,7 +12,7 @@
+ | Phase | Name | Status | Gate Note |
+ | :--- | :--- | :--- | :--- |
+ | **P00** | Foundation | `COMPLETE` | `P00-DOC-001` through `461b452` (`COMPLETE & APPROVED`, `SYNCED & VERIFIED ON GITHUB/MAIN`) |
+-| **P01** | Project and Storage Foundation | `IN PROGRESS` | `P01-001` (`737d6ed`), `P01-001R2` (`7bedb18`, Option B `metadata.json`), & `P01-001R3` (`d843568`) **`COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`** (`CONF-004` `DEFERRED`); one-time `P01-001R3-FINAL` 6-file doc update **`PATCH GENERATED — SYNC PENDING`** beyond `d843568`; `P01-002` **`NOT STARTED`** |
++| **P01** | Project and Storage Foundation | `IN PROGRESS` | `P01-001`..`P01-001R3-FINAL` (`584ca0f`) **`COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`** (`CONF-004` `DEFERRED`); **`P01-002` `COMPLETE — PATCH GENERATED / SYNC PENDING`** beyond `584ca0f` (`21/21` tests PASS); **`P01-003` `NOT STARTED`** |
+ | **P02** | Financial Core | `NOT STARTED` | Blocked until `P01` COMPLETE |
+ | **P03** | Accounts and Transfers | `NOT STARTED` | Blocked until `P02` COMPLETE |
+ | **P04** | UI Foundation and Transaction UX | `NOT STARTED` | Blocked until `P03` COMPLETE |
+@@ -37,10 +37,11 @@
+   - `461b45279f91868cb789b0526d1cc5674cda81cb` (`2026-12-14T16:13:07Z`): `P00-008R3R1` final closeout sync artifacts (`84/84` blobs matched).
+   - `737d6ed12036222e1c38e4fb480e9b3323b7130e` (`2026-12-15T05:31:15Z`, parent `461b45279f91868cb789b0526d1cc5674cda81cb`): `P01-001` FinPilot rebrand, Firebase/Gemini dependency removal, 4-layer Gradle modules (`:domain`, `:application`, `:infrastructure`, `:app`), and `P01-001` deliverables (`41` commit entries / `100/100` GitHub blobs matched).
+   - `7bedb18f4db8e113abd8a86b59edc4c50fa50bde` (`2026-12-15T05:40:22Z`, parent `737d6ed12036222e1c38e4fb480e9b3323b7130e`): `P01-001R2` Owner Option B `/metadata.json` finalization & post-sync governance reconciliation (`10` changed paths: `metadata.json` + `9` `/PROJECT_STATE/` docs/artifacts; `103/103` GitHub blobs matched).
+-  - `d843568b418ca16ba54303c43c123707ca2c23ce` (`2026-12-16T01:20:05Z`, parent `7bedb18f4db8e113abd8a86b59edc4c50fa50bde`): `P01-001R3` final sync reconciliation (`chore(state): complete P01-001 task and reconcile governance docs`; `9` changed paths all inside `/PROJECT_STATE/`: `6` modified docs + `3` added `P01-001R3` artifacts `P01-001R3-FINAL-SYNC-RECONCILIATION.md`, `P01-001R3.patch`, `P01-001R3-SHA256-MANIFEST.txt`; `106/106` GitHub blobs matched AI Studio workspace prior to `P01-001R3-FINAL`).
++  - `d843568b418ca16ba54303c43c123707ca2c23ce` (`2026-12-16T01:20:05Z`, parent `7bedb18f4db8e113abd8a86b59edc4c50fa50bde`): `P01-001R3` final sync reconciliation (`9` changed paths all inside `/PROJECT_STATE/`; `106/106` blobs matched).
++  - `584ca0f71018c7796b424c33aaefbea5352f5236` (`2026-12-16T02:21:00Z` / verified `P01-002` baseline, parent `d843568b418ca16ba54303c43c123707ca2c23ce`): `P01-001R3-FINAL` governance state reconciliation (`docs(state): update project state for P01-001R3-FINAL reconciliation`; `6` modified docs inside `/PROJECT_STATE/`, `0` application source changes; `106/106` GitHub blobs matched AI Studio workspace prior to `P01-002`).
+ - **Development Environment & Target Platform:** Google AI Studio -> **Android application (Kotlin + Jetpack Compose)** (`ADR-018`).
+-- **Workspace Git Connectivity (`FIND-002` Operational Environment Constraint):** `P01-001` (`737d6ed`), `P01-001R2` (`7bedb18`), and `P01-001R3` (`d843568`) are all **`COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`**. Because the AI Studio container has **no `.git` directory, no `origin` remote, and no GitHub push credentials**, the one-time `P01-001R3-FINAL` 6-file post-sync governance update against `d843568b418ca16ba54303c43c123707ca2c23ce` is delivered externally as a unified patch + SHA-256 manifest (`PATCH GENERATED — SYNC PENDING`, zero new repository files added).
+-- **Application Code & Metadata Status:** Android template, 4-layer Gradle modules (`:domain`, `:application`, `:infrastructure`, `:app`), and Owner-approved Option B `/metadata.json` (`"name": "FinPilot"`, `"description": "Personal finance management Android application."`, `"requestFramePermissions": []`, `"majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]`) are all **`SYNCED & VERIFIED ON GITHUB/MAIN`** (`737d6ed` + `7bedb18` + `d843568`). Zero source, Gradle, metadata, or keystore edits occurred in `P01-001R3` or `P01-001R3-FINAL`.
++- **Workspace Git Connectivity (`FIND-002` Operational Environment Constraint):** `P01-001` (`737d6ed`), `P01-001R2` (`7bedb18`), `P01-001R3` (`d843568`), and `P01-001R3-FINAL` (`584ca0f`) are all **`COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`**. Because the AI Studio container has **no `.git` directory, no `origin` remote, and no GitHub push credentials**, `P01-002` deliverables are exported as `PROJECT_STATE/P01-002.patch` + `PROJECT_STATE/P01-002-SHA256-MANIFEST.txt` against `584ca0f71018c7796b424c33aaefbea5352f5236` (`PATCH GENERATED — SYNC PENDING`).
++- **Application Code & Metadata Status:** Domain base types (`SpaceId`, `AccountId`, `CategoryId`, `TransactionId`, `CurrencyCode` default `VND`) and Application API / UI Contracts (`ContractIdentifiers`, `AppResult`/`AppError`, DTOs, `FinPilotApplicationApi`, internal `DomainContractMapper`) implemented in `:domain` and `:application` (`21/21` unit/boundary/Robolectric tests PASS, `compile_applet` PASS, `:app:assembleDebug` PASS). Zero edits to `:infrastructure`, `:app`, `metadata.json`, `debug.keystore*`, `signingConfigs`, `FINANCIAL_RULES.md`, or frozen ADRs.
+ 
+ ---
+ 
+@@ -52,11 +53,11 @@
+ | `CONF-002` (`FIND-003`) | `.env.example` cleaned (`737d6ed`); Owner Option B `/metadata.json` (`"name": "FinPilot"`, `"description": "Personal finance management Android application."`, `MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API` preserved) synced (`7bedb18`) | AI financial advisory excluded from MVP (`ADR-012`); Option B approved by Owner | **Resolved & `SYNCED & VERIFIED ON GITHUB/MAIN` (`737d6ed` + `7bedb18`)** |
+ | `CONF-003` (`FIND-003`) | Android project identity (`737d6ed`) and `metadata.json` `"name"` / `"description"` (`7bedb18`) aligned to **FinPilot** | Canonical product identity is **FinPilot** | **Resolved & `SYNCED & VERIFIED ON GITHUB/MAIN` (`737d6ed` + `7bedb18`)** |
+ | `CONF-004` (`FIND-003`) | Unused `androidx.room.*` / KSP `room-compiler` removed (`737d6ed`); neither `Room` nor `DataStore` implemented in `:infrastructure` or `:domain` | Optional **Android non-authoritative local cache** only (`ADR-009`, `ADR-018`); Drive `AppDataFolder` is source of truth | **Validly `DEFERRED` to `P01-003`/`P01-006` (no premature cache added)** |
+-| `CONF-005` (`FIND-002`) | `P01-001` (`737d6ed`), `P01-001R2` (`7bedb18`), and `P01-001R3` (`d843568`) are all **`COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`**. Container still lacks `.git`/push credentials (`FIND-002`), so the one-time `P01-001R3-FINAL` 6-file reconciliation beyond `d843568` provides an external unified patch (`0` new repo files) | `hungnh06tlu-svg/FinPilot` (`main`) is canonical repository truth (`AI_GOVERNANCE.md` §5) | **`P01-001` / `P01-001R2` / `P01-001R3` Synced; `P01-001R3-FINAL` 6-file doc update `PATCH GENERATED — SYNC PENDING` beyond `d843568`** |
++| `CONF-005` (`FIND-002`) | `P01-001` (`737d6ed`), `P01-001R2` (`7bedb18`), `P01-001R3` (`d843568`), and `P01-001R3-FINAL` (`584ca0f`) are all **`COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`**. Container lacks `.git`/push credentials (`FIND-002`), so `P01-002` changes are exported via `PROJECT_STATE/P01-002.patch` + `PROJECT_STATE/P01-002-SHA256-MANIFEST.txt` | `hungnh06tlu-svg/FinPilot` (`main`) is canonical repository truth (`AI_GOVERNANCE.md` §5) | **`P01-002` `COMPLETE — PATCH GENERATED / SYNC PENDING` beyond `584ca0f`** |
+ 
+ ---
+ 
+ ## 4. Next Authorized Step
+ 
+-1. **Optional Final Doc Sync (`P01-001R3-FINAL`):** Apply the delivered `P01-001R3-FINAL` 6-file unified patch onto `GitHub/main` commit `d843568b418ca16ba54303c43c123707ca2c23ce`.
+-2. **Next Feature/Core Task (`NOT STARTED`):** **`P01-002 — Domain & Application Contracts (UI Contract & DTOs)`** MUST REMAIN **`NOT STARTED`** and MUST NOT begin without explicit separate owner authorization.
++1. **GitHub Sync (`P01-002`):** Apply `PROJECT_STATE/P01-002.patch` onto `GitHub/main` commit `584ca0f71018c7796b424c33aaefbea5352f5236` and verify live sync on `main`.
++2. **Next Core Task (`NOT STARTED`):** **`P01-003 — Repository Interfaces & Space Isolation Guard`** MUST REMAIN **`NOT STARTED`** and MUST NOT begin without explicit separate owner authorization.
+diff --git a/PROJECT_STATE/P01-002-CHANGED-FILES.md b/PROJECT_STATE/P01-002-CHANGED-FILES.md
+new file mode 100644
+index 0000000..ae42742
+--- /dev/null
++++ b/PROJECT_STATE/P01-002-CHANGED-FILES.md
+@@ -0,0 +1,45 @@
++# P01-002 CHANGED FILES — FinPilot
++
++**Task:** `P01-002 — Domain & Application Contracts (UI Contract & DTOs)`  
++**Verified Baseline Commit:** `584ca0f71018c7796b424c33aaefbea5352f5236`  
++**Execution Date:** 2026-12-15  
++
++---
++
++## 1. Created Implementation & Test Files (`9`)
++
++### `:domain` Module (`3`)
++1. `domain/src/main/kotlin/com/hungnh06tlu/finpilot/domain/model/DomainIdentifiers.kt` — Strongly typed, validated, immutable Domain IDs (`SpaceId`, `AccountId`, `CategoryId`, `TransactionId`).
++2. `domain/src/main/kotlin/com/hungnh06tlu/finpilot/domain/model/CurrencyCode.kt` — Immutable canonical uppercase `CurrencyCode` defaulting to `VND` with non-floating-point representation.
++3. `domain/src/test/kotlin/com/hungnh06tlu/finpilot/domain/model/DomainBaseTypesTest.kt` — Pure JVM unit tests for Domain ID construction, validation, runtime non-interchangeability, equality, and `CurrencyCode` behavior.
++
++### `:application` Module (`6`)
++4. `application/src/main/kotlin/com/hungnh06tlu/finpilot/application/contract/ContractIdentifiers.kt` — Presentation-safe immutable contract identifiers (`SpaceRef`, `AccountRef`, `CategoryRef`, `TransactionRef`, `ContractCurrency`, `SpaceContext`).
++5. `application/src/main/kotlin/com/hungnh06tlu/finpilot/application/contract/ContractResult.kt` — Structured `AppResult` and `AppError` sealed failure hierarchy (validation, cross-space isolation, not-found, authorization, conflict, availability, unexpected).
++6. `application/src/main/kotlin/com/hungnh06tlu/finpilot/application/contract/ContractModels.kt` — Immutable Input/Output DTOs and contract enums with defensive unmodifiable list copies and `Long` monetary fields.
++7. `application/src/main/kotlin/com/hungnh06tlu/finpilot/application/contract/FinPilotApplicationApi.kt` — Cohesive Application API / UI Contract interfaces (`SessionSyncContract`, `SpaceContract`, `AccountContract`, `CategoryContract`, `TransactionContract`, `ReportContract`, `BackupContract`, `FinPilotApplicationApi`).
++8. `application/src/main/kotlin/com/hungnh06tlu/finpilot/application/mapping/DomainContractMapper.kt` — Explicit `internal` boundary mapper between Application contract types and Domain Core types.
++9. `application/src/test/kotlin/com/hungnh06tlu/finpilot/application/contract/ApplicationContractsTest.kt` — Pure JVM unit tests for contract identifiers, DTO runtime immutability, Space context preservation, `AppResult`/`AppError`, mapper round-trips, and contract boundary isolation.
++
++---
++
++## 2. Modified Governance Documents (`6`, inside `/PROJECT_STATE/`)
++1. `PROJECT_STATE/MASTER_STATE.md`
++2. `PROJECT_STATE/CURRENT_TASK.md`
++3. `PROJECT_STATE/TASK_REGISTRY.md`
++4. `PROJECT_STATE/EVIDENCE_INDEX.md`
++5. `PROJECT_STATE/DETAILED_PLAN.md`
++6. `PROJECT_STATE/CHANGELOG.md`
++
++---
++
++## 3. Created Governance Deliverables (`4`, inside `/PROJECT_STATE/`)
++1. `PROJECT_STATE/P01-002-EXECUTION-REPORT.md` *(included in `P01-002.patch`)*
++2. `PROJECT_STATE/P01-002-CHANGED-FILES.md` *(included in `P01-002.patch`)*
++3. `PROJECT_STATE/P01-002.patch` *(Git patch against `584ca0f71018c7796b424c33aaefbea5352f5236`)*
++4. `PROJECT_STATE/P01-002-SHA256-MANIFEST.txt` *(SHA-256 verification manifest)*
++
++---
++
++## 4. Explicitly Unchanged Files
++- Zero changes to `:infrastructure/**`, `:app/**`, `build.gradle.kts`, `settings.gradle.kts`, `gradle/libs.versions.toml`, `metadata.json`, `debug.keystore`, `debug.keystore.base64`, `FINANCIAL_RULES.md`, `ARCHITECTURE_DECISION_LOG.md`, or any historical `P00`/`P01-001*` artifact.
+diff --git a/PROJECT_STATE/P01-002-EXECUTION-REPORT.md b/PROJECT_STATE/P01-002-EXECUTION-REPORT.md
+new file mode 100644
+index 0000000..d85550c
+--- /dev/null
++++ b/PROJECT_STATE/P01-002-EXECUTION-REPORT.md
+@@ -0,0 +1,63 @@
++# P01-002 EXECUTION REPORT — FinPilot
++
++**Project:** FinPilot  
++**Canonical Repository:** `https://github.com/hungnh06tlu-svg/FinPilot` (`main`)  
++**Task:** `P01-002 — Domain & Application Contracts (UI Contract & DTOs)`  
++**Verified Baseline Commit:** `584ca0f71018c7796b424c33aaefbea5352f5236` *(parent `d843568b418ca16ba54303c43c123707ca2c23ce`)*  
++**Execution Date:** 2026-12-15  
++**Mode:** `STRICT GOVERNANCE / OWNER AUTHORIZED / CORE ONLY`  
++
++---
++
++## 1. Scope
++Executed owner-authorized `P01-002 — Domain & Application Contracts (UI Contract & DTOs)` (Core only):
++- Implemented foundational immutable Domain base types (`SpaceId`, `AccountId`, `CategoryId`, `TransactionId`, canonical uppercase `CurrencyCode` defaulting to `VND`).
++- Implemented stable, Presentation-safe Application API / UI Contract interfaces (`FinPilotApplicationApi` and modular sub-contracts), immutable Input/Output DTOs, structured `AppResult`/`AppError` sealed models, `SpaceContext`, and an `internal` explicit `DomainContractMapper` boundary.
++- Added pure JVM unit tests in `:domain` and `:application`.
++- Strictly excluded UI screens, Compose components, business workflows, Money arithmetic, repository interfaces (`P01-003`), Auth/Drive OAuth (`P01-004`), AppDataFolder persistence (`P01-005`), write queue/backups impl (`P01-006`), Room/DataStore, Firebase/Gemini, and `:infrastructure`/`:app` source edits.
++
++## 2. Baseline Audit
++- Verified live `GitHub/main` HEAD equals `584ca0f71018c7796b424c33aaefbea5352f5236` (direct child of `d843568b418ca16ba54303c43c123707ca2c23ce`, commit message `docs(state): update project state for P01-001R3-FINAL reconciliation`, `6` changed docs in `/PROJECT_STATE/`).
++- Verified `106/106` live GitHub blobs at `584ca0f` matched the AI Studio workspace (`MISSING_IN_WS: []`, `MISMATCHED_IN_WS: []`; only untracked `debug.keystore` and `debug.keystore.base64` existed outside the Git tree).
++
++## 3. Implementation
++- **`:domain` (`com.hungnh06tlu.finpilot.domain.model`):**
++  - `DomainIdentifiers.kt`: `@JvmInline value class` definitions for `SpaceId`, `AccountId`, `CategoryId`, and `TransactionId` with shared validation rejecting blank strings, whitespace, control characters, path-unsafe characters (`/`, `\`, `..`), and length > 128.
++  - `CurrencyCode.kt`: `@JvmInline value class` enforcing canonical 3-letter ASCII uppercase normalization (`CurrencyCode("vnd") == CurrencyCode.VND`) with `VND` / `DEFAULT` constants and zero floating-point arithmetic.
++- **`:application` (`com.hungnh06tlu.finpilot.application.contract` & `.mapping`):**
++  - `ContractIdentifiers.kt`: Presentation-safe `SpaceRef`, `AccountRef`, `CategoryRef`, `TransactionRef`, `ContractCurrency` (default `VND`), and `SpaceContext`.
++  - `ContractResult.kt`: `AppResult<out T>` (`Success`/`Failure`) + `AppError` (`ValidationError`, `CrossSpaceViolation`, `NotFoundError`, `AuthorizationError`, `ConflictError`, `UnavailableError`, `UnexpectedError`) with structured reason enums.
++  - `ContractModels.kt`: Immutable Input/Output DTOs (`Collections.unmodifiableList` defensive copies on all list outputs, `Long` monetary fields, no Drive/Android/Domain internals).
++  - `FinPilotApplicationApi.kt`: `SessionSyncContract`, `SpaceContract`, `AccountContract`, `CategoryContract`, `TransactionContract` (`createIncomeExpenseDraft`, `createTransferDraft`, `confirmTransaction`, `voidTransaction`, `listTransactions` — no `deleteTransaction` for confirmed history), `ReportContract`, `BackupContract`, and `FinPilotApplicationApi`.
++  - `DomainContractMapper.kt`: `internal object DomainContractMapper` translating between Presentation-facing contract types and Domain base types without exposing Domain types to Presentation (`:app`).
++
++## 4. Changed Files
++See `PROJECT_STATE/P01-002-CHANGED-FILES.md` for the full itemized list (`9` new source/test files in `:domain` and `:application`, `6` updated `/PROJECT_STATE/` governance docs, and `4` `P01-002` deliverables).
++
++## 5. Tests & Build Verification
++- **`compile_applet`:** Exit `0` — `Build succeeded - the applet is compiled`.
++- **`JAVA_TOOL_OPTIONS="-Duser.home=/home/appuser" ./gradlew :domain:test :application:test :infrastructure:testDebugUnitTest :app:testDebugUnitTest :app:assembleDebug --no-daemon --rerun-tasks --console=plain`:** Exit `0` (`69 actionable tasks: 69 executed`, `BUILD SUCCESSFUL`).
++  - `:domain:test`: `6/6 PASS` (`DomainLayerBoundaryTest`: `1/1`, `DomainBaseTypesTest`: `5/5`)
++  - `:application:test`: `8/8 PASS` (`ApplicationLayerBoundaryTest`: `1/1`, `ApplicationContractsTest`: `7/7`)
++  - `:infrastructure:testDebugUnitTest`: `1/1 PASS` (`InfrastructureLayerBoundaryTest`: `1/1`)
++  - `:app:testDebugUnitTest`: `6/6 PASS` (`ArchitectureBoundaryTest`: `4/4`, `ExampleRobolectricTest`: `1/1`, `ExampleUnitTest`: `1/1`)
++  - **Total:** **`21/21 PASS` (`0` failures, `0` errors, `0` skipped)**.
++
++## 6. Architecture Boundary Verification
++- Gradle `compileClasspath` verification (`./gradlew :domain:dependencies --configuration compileClasspath :application:dependencies --configuration compileClasspath :app:dependencies --configuration debugCompileClasspath`):
++  - `:domain` depends ONLY on `org.jetbrains.kotlin:kotlin-stdlib:2.4.21` (zero Android/Compose/Google/storage/network dependencies).
++  - `:application` depends ONLY on `project :domain` and `kotlin-stdlib:2.4.21`.
++  - `:app` `debugCompileClasspath` depends ONLY on `project :application` (zero direct `:domain` or `:infrastructure` dependency).
++- `ArchitectureBoundaryTest` (`4/4 PASS`) and `ApplicationContractsTest.publicApplicationContractSurfaceDoesNotExposeDomainOrInfraTypes` confirmed clean 4-layer isolation.
++
++## 7. Regression & Non-Modification
++- Existing boundary, Robolectric, and unit tests (`9/9`) continue to pass alongside `12` new contract/domain tests (`21/21` total).
++- Zero edits to `:infrastructure/**`, `:app/**`, Gradle files, `metadata.json`, `debug.keystore*`, `signingConfigs`, `FINANCIAL_RULES.md`, frozen ADRs, or historical `P00`/`P01-001*` files.
++
++## 8. GitHub Synchronization Status
++- **`PATCH GENERATED — SYNC PENDING`** beyond verified `GitHub/main` commit `584ca0f71018c7796b424c33aaefbea5352f5236`.
++
++## 9. Unresolved Findings & Next Task
++- **`FIND-002`:** AI Studio lacks `.git`/push credentials; apply `PROJECT_STATE/P01-002.patch` onto `584ca0f71018c7796b424c33aaefbea5352f5236` externally.
++- **`CONF-004`:** Non-authoritative local cache evaluation remains deferred to `P01-003`/`P01-006`.
++- **Next Task:** **`P01-003 — Repository Interfaces & Space Isolation Guard`** remains **`NOT STARTED`** awaiting separate explicit owner authorization.
+diff --git a/PROJECT_STATE/TASK_REGISTRY.md b/PROJECT_STATE/TASK_REGISTRY.md
+index f3284c2..c4344f9 100644
+--- a/PROJECT_STATE/TASK_REGISTRY.md
++++ b/PROJECT_STATE/TASK_REGISTRY.md
+@@ -2,7 +2,7 @@
+ 
+ **Document ID:** P00-TASKS  
+ **Phase:** P01 — Project and Storage Foundation  
+-**Task:** P01-001R3-FINAL (One-Time Post-Sync Governance Reconciliation — `PATCH GENERATED — SYNC PENDING` beyond `d843568`)  
++**Task:** P01-002 (Domain & Application Contracts — `COMPLETE — PATCH GENERATED / SYNC PENDING` beyond `584ca0f`)  
+ **Last Updated:** 2026-12-15  
+ 
+ ---
+@@ -36,8 +36,8 @@
+ 
+ | Task ID | Title | Workstream | Dependencies | Status |
+ | :--- | :--- | :--- | :--- | :--- |
+-| `P01-001` | Repository & 4-Layer Module Foundation (Template Cleanup) | Core + Config | `P00-008` (`COMPLETE & APPROVED`) + explicit owner authorization | `COMPLETE` *(`P01-001` [`737d6ed`], `P01-001R2` [`7bedb18`], & `P01-001R3` [`d843568`] `COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`; `CONF-004` `DEFERRED`; one-time `P01-001R3-FINAL` 6-file update `PATCH GENERATED — SYNC PENDING` beyond `d843568`; refs `EVID-P01-001`, `EVID-P01-001R2`, `EVID-P01-001R3`, `EVID-P01-001R3-FINAL`)* |
+-| `P01-002` | Domain & Application Contracts (UI Contract & DTOs) | Core | `P01-001` | `NOT STARTED` |
++| `P01-001` | Repository & 4-Layer Module Foundation (Template Cleanup) | Core + Config | `P00-008` (`COMPLETE & APPROVED`) + explicit owner authorization | `COMPLETE` *(`P01-001` [`737d6ed`], `P01-001R2` [`7bedb18`], `P01-001R3` [`d843568`], & `P01-001R3-FINAL` [`584ca0f`] `COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`; `CONF-004` `DEFERRED`; refs `EVID-P01-001`, `EVID-P01-001R2`, `EVID-P01-001R3`, `EVID-P01-001R3-FINAL`)* |
++| `P01-002` | Domain & Application Contracts (UI Contract & DTOs) | Core | `P01-001` + explicit owner authorization | `COMPLETE — PATCH GENERATED / SYNC PENDING` *(beyond `584ca0f`; `21/21` tests PASS; ref `EVID-P01-002`)* |
+ | `P01-003` | Repository Interfaces & Space Isolation Guard | Core | `P01-002` | `NOT STARTED` |
+ | `P01-004` | Google Identity Services & Separate Drive OAuth | Infra | `P01-003` | `NOT STARTED` |
+ | `P01-005` | AppDataFolder Client, Manifest & Per-Space Files + Versioning | Infra | `P01-004` | `NOT STARTED` |
+diff --git a/application/src/main/kotlin/com/hungnh06tlu/finpilot/application/contract/ContractIdentifiers.kt b/application/src/main/kotlin/com/hungnh06tlu/finpilot/application/contract/ContractIdentifiers.kt
+new file mode 100644
+index 0000000..f619685
+--- /dev/null
++++ b/application/src/main/kotlin/com/hungnh06tlu/finpilot/application/contract/ContractIdentifiers.kt
+@@ -0,0 +1,112 @@
++package com.hungnh06tlu.finpilot.application.contract
++
++internal object ContractIdValidator {
++  private val validPattern = Regex("^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
++
++  fun validate(raw: String, typeName: String): String {
++    require(raw.isNotBlank()) { "$typeName must not be blank." }
++    require(raw == raw.trim()) { "$typeName must not contain leading or trailing whitespace." }
++    require(!raw.contains("..")) { "$typeName must not contain '..'." }
++    require(validPattern.matches(raw)) {
++      "$typeName contains invalid characters or exceeds 128 characters: '$raw'"
++    }
++    return raw
++  }
++}
++
++/**
++ * Presentation-facing strongly typed Space identifier (`ADR-013`, `ADR-014`).
++ */
++@JvmInline
++value class SpaceRef(val value: String) {
++  init {
++    ContractIdValidator.validate(value, "SpaceRef")
++  }
++
++  override fun toString(): String = value
++}
++
++/**
++ * Presentation-facing strongly typed Account identifier.
++ */
++@JvmInline
++value class AccountRef(val value: String) {
++  init {
++    ContractIdValidator.validate(value, "AccountRef")
++  }
++
++  override fun toString(): String = value
++}
++
++/**
++ * Presentation-facing strongly typed Category identifier.
++ */
++@JvmInline
++value class CategoryRef(val value: String) {
++  init {
++    ContractIdValidator.validate(value, "CategoryRef")
++  }
++
++  override fun toString(): String = value
++}
++
++/**
++ * Presentation-facing strongly typed Transaction identifier.
++ */
++@JvmInline
++value class TransactionRef(val value: String) {
++  init {
++    ContractIdValidator.validate(value, "TransactionRef")
++  }
++
++  override fun toString(): String = value
++}
++
++/**
++ * Presentation-facing canonical uppercase currency identifier defaulting to `VND`.
++ */
++@JvmInline
++value class ContractCurrency private constructor(val value: String) {
++  init {
++    require(value.length == 3 && value.all { it in 'A'..'Z' }) {
++      "ContractCurrency must be a 3-letter canonical uppercase ASCII code, was: '$value'"
++    }
++  }
++
++  override fun toString(): String = value
++
++  companion object {
++    val VND: ContractCurrency = ContractCurrency("VND")
++    val DEFAULT: ContractCurrency = VND
++
++    fun of(raw: String): ContractCurrency {
++      val trimmed = raw.trim()
++      require(trimmed.length == 3) {
++        "ContractCurrency must be exactly 3 alphabetic characters, was: '$raw'"
++      }
++      val canonical = buildString(3) {
++        for (ch in trimmed) {
++          when (ch) {
++            in 'A'..'Z' -> append(ch)
++            in 'a'..'z' -> append((ch.code - ('a'.code - 'A'.code)).toChar())
++            else -> throw IllegalArgumentException(
++              "ContractCurrency must contain only ASCII letters A-Z, was: '$raw'"
++            )
++          }
++        }
++      }
++      return ContractCurrency(canonical)
++    }
++
++    operator fun invoke(raw: String): ContractCurrency = of(raw)
++  }
++}
++
++/**
++ * Immutable active Space context passed across Application API boundaries
++ * to enforce single-Space isolation (`FINANCIAL_RULES.md` §2).
++ */
++data class SpaceContext(
++  val spaceRef: SpaceRef,
++  val currency: ContractCurrency = ContractCurrency.VND,
++)
+diff --git a/application/src/main/kotlin/com/hungnh06tlu/finpilot/application/contract/ContractModels.kt b/application/src/main/kotlin/com/hungnh06tlu/finpilot/application/contract/ContractModels.kt
+new file mode 100644
+index 0000000..b67c306
+--- /dev/null
++++ b/application/src/main/kotlin/com/hungnh06tlu/finpilot/application/contract/ContractModels.kt
+@@ -0,0 +1,438 @@
++package com.hungnh06tlu.finpilot.application.contract
++
++import java.util.Collections
++
++enum class SpaceKind {
++  PERSONAL,
++  FAMILY,
++  BUSINESS,
++  OTHER,
++}
++
++enum class AccountKind {
++  CASH,
++  BANK,
++  E_WALLET,
++  CREDIT,
++  OTHER,
++}
++
++enum class ContractCategoryKind {
++  INCOME,
++  EXPENSE,
++}
++
++enum class EntryKind {
++  INCOME,
++  EXPENSE,
++}
++
++enum class ContractTransactionKind {
++  INCOME,
++  EXPENSE,
++  TRANSFER,
++}
++
++enum class ContractTransactionStatus {
++  DRAFT,
++  CONFIRMED,
++  VOIDED,
++}
++
++enum class SyncHealthStatus {
++  IDLE,
++  SYNCING,
++  OFFLINE,
++  ACCOUNT_MISMATCH,
++  DRIVE_PERMISSION_REQUIRED,
++  CONFLICT_DETECTED,
++  SCHEMA_TOO_NEW,
++  ERROR,
++}
++
++enum class BackupKind {
++  MANUAL,
++  PRE_RESTORE,
++  PRE_MIGRATION,
++  CONFLICT_SAFETY,
++}
++
++// --- Session & Sync ---
++
++data class ConnectionStatusDto(
++  val isSignedIn: Boolean,
++  val isDriveScopeGranted: Boolean,
++  val isAccountMatchVerified: Boolean,
++  val accountDisplayLabel: String?,
++  val syncStatus: SyncHealthStatus,
++  val pendingOperationsCount: Int,
++  val activeSpaceRef: SpaceRef?,
++  val lastSyncedEpochMillis: Long?,
++)
++
++// --- Spaces ---
++
++data class ListSpacesInput(
++  val includeArchived: Boolean = false,
++)
++
++data class CreateSpaceInput(
++  val name: String,
++  val kind: SpaceKind,
++  val currency: ContractCurrency = ContractCurrency.VND,
++)
++
++data class RenameSpaceInput(
++  val spaceRef: SpaceRef,
++  val newName: String,
++)
++
++data class SetSpaceArchivedInput(
++  val spaceRef: SpaceRef,
++  val archived: Boolean,
++)
++
++data class SwitchActiveSpaceInput(
++  val spaceRef: SpaceRef,
++)
++
++data class SpaceSummaryDto(
++  val spaceRef: SpaceRef,
++  val name: String,
++  val kind: SpaceKind,
++  val currency: ContractCurrency,
++  val archived: Boolean,
++  val isActive: Boolean,
++  val totalBalance: Long,
++)
++
++class SpaceListDto(
++  val activeSpaceRef: SpaceRef?,
++  spaces: List<SpaceSummaryDto>,
++) {
++  val spaces: List<SpaceSummaryDto> = Collections.unmodifiableList(spaces.toList())
++
++  override fun equals(other: Any?): Boolean =
++    this === other || (other is SpaceListDto && activeSpaceRef == other.activeSpaceRef && spaces == other.spaces)
++
++  override fun hashCode(): Int = 31 * (activeSpaceRef?.hashCode() ?: 0) + spaces.hashCode()
++
++  override fun toString(): String = "SpaceListDto(activeSpaceRef=$activeSpaceRef, spaces=$spaces)"
++}
++
++// --- Accounts ---
++
++data class ListAccountsInput(
++  val spaceContext: SpaceContext,
++  val includeArchived: Boolean = false,
++)
++
++data class CreateAccountInput(
++  val spaceContext: SpaceContext,
++  val name: String,
++  val kind: AccountKind,
++  val openingBalance: Long = 0L,
++)
++
++data class UpdateAccountInput(
++  val spaceContext: SpaceContext,
++  val accountRef: AccountRef,
++  val name: String,
++  val kind: AccountKind,
++)
++
++data class SetAccountArchivedInput(
++  val spaceContext: SpaceContext,
++  val accountRef: AccountRef,
++  val archived: Boolean,
++)
++
++data class AccountSummaryDto(
++  val accountRef: AccountRef,
++  val spaceRef: SpaceRef,
++  val name: String,
++  val kind: AccountKind,
++  val currency: ContractCurrency,
++  val openingBalance: Long,
++  val currentBalance: Long,
++  val archived: Boolean,
++)
++
++class AccountListDto(
++  val spaceRef: SpaceRef,
++  val currency: ContractCurrency,
++  accounts: List<AccountSummaryDto>,
++) {
++  val accounts: List<AccountSummaryDto> = Collections.unmodifiableList(accounts.toList())
++
++  override fun equals(other: Any?): Boolean =
++    this === other ||
++      (other is AccountListDto &&
++        spaceRef == other.spaceRef &&
++        currency == other.currency &&
++        accounts == other.accounts)
++
++  override fun hashCode(): Int {
++    var result = spaceRef.hashCode()
++    result = 31 * result + currency.hashCode()
++    result = 31 * result + accounts.hashCode()
++    return result
++  }
++
++  override fun toString(): String =
++    "AccountListDto(spaceRef=$spaceRef, currency=$currency, accounts=$accounts)"
++}
++
++// --- Categories ---
++
++data class ListCategoriesInput(
++  val spaceContext: SpaceContext,
++  val kind: ContractCategoryKind? = null,
++  val includeArchived: Boolean = false,
++)
++
++data class CreateCategoryInput(
++  val spaceContext: SpaceContext,
++  val name: String,
++  val kind: ContractCategoryKind,
++)
++
++data class RenameCategoryInput(
++  val spaceContext: SpaceContext,
++  val categoryRef: CategoryRef,
++  val newName: String,
++)
++
++data class SetCategoryArchivedInput(
++  val spaceContext: SpaceContext,
++  val categoryRef: CategoryRef,
++  val archived: Boolean,
++)
++
++data class CategorySummaryDto(
++  val categoryRef: CategoryRef,
++  val spaceRef: SpaceRef,
++  val name: String,
++  val kind: ContractCategoryKind,
++  val archived: Boolean,
++)
++
++class CategoryListDto(
++  val spaceRef: SpaceRef,
++  categories: List<CategorySummaryDto>,
++) {
++  val categories: List<CategorySummaryDto> = Collections.unmodifiableList(categories.toList())
++
++  override fun equals(other: Any?): Boolean =
++    this === other || (other is CategoryListDto && spaceRef == other.spaceRef && categories == other.categories)
++
++  override fun hashCode(): Int = 31 * spaceRef.hashCode() + categories.hashCode()
++
++  override fun toString(): String = "CategoryListDto(spaceRef=$spaceRef, categories=$categories)"
++}
++
++// --- Transactions & Transfers ---
++
++data class CreateIncomeExpenseDraftInput(
++  val spaceContext: SpaceContext,
++  val kind: EntryKind,
++  val accountRef: AccountRef,
++  val categoryRef: CategoryRef,
++  val amount: Long,
++  val occurredAtEpochMillis: Long,
++  val note: String = "",
++)
++
++data class CreateTransferDraftInput(
++  val spaceContext: SpaceContext,
++  val fromAccountRef: AccountRef,
++  val toAccountRef: AccountRef,
++  val amount: Long,
++  val occurredAtEpochMillis: Long,
++  val note: String = "",
++)
++
++data class ConfirmTransactionInput(
++  val spaceContext: SpaceContext,
++  val transactionRef: TransactionRef,
++)
++
++data class VoidTransactionInput(
++  val spaceContext: SpaceContext,
++  val transactionRef: TransactionRef,
++  val reason: String? = null,
++)
++
++data class TransactionFilterInput(
++  val spaceContext: SpaceContext,
++  val accountRef: AccountRef? = null,
++  val categoryRef: CategoryRef? = null,
++  val kind: ContractTransactionKind? = null,
++  val status: ContractTransactionStatus? = null,
++  val fromEpochMillis: Long? = null,
++  val toEpochMillis: Long? = null,
++  val query: String? = null,
++)
++
++data class TransactionItemDto(
++  val transactionRef: TransactionRef,
++  val spaceRef: SpaceRef,
++  val kind: ContractTransactionKind,
++  val status: ContractTransactionStatus,
++  val amount: Long,
++  val currency: ContractCurrency,
++  val accountRef: AccountRef?,
++  val fromAccountRef: AccountRef?,
++  val toAccountRef: AccountRef?,
++  val categoryRef: CategoryRef?,
++  val occurredAtEpochMillis: Long,
++  val note: String,
++  val reversedTransactionRef: TransactionRef?,
++)
++
++class TransactionHistoryDto(
++  val spaceRef: SpaceRef,
++  val currency: ContractCurrency,
++  items: List<TransactionItemDto>,
++) {
++  val items: List<TransactionItemDto> = Collections.unmodifiableList(items.toList())
++
++  override fun equals(other: Any?): Boolean =
++    this === other ||
++      (other is TransactionHistoryDto &&
++        spaceRef == other.spaceRef &&
++        currency == other.currency &&
++        items == other.items)
++
++  override fun hashCode(): Int {
++    var result = spaceRef.hashCode()
++    result = 31 * result + currency.hashCode()
++    result = 31 * result + items.hashCode()
++    return result
++  }
++
++  override fun toString(): String =
++    "TransactionHistoryDto(spaceRef=$spaceRef, currency=$currency, items=$items)"
++}
++
++// --- Dashboard & Reports ---
++
++data class SpaceDashboardQuery(
++  val spaceContext: SpaceContext,
++  val periodStartEpochMillis: Long? = null,
++  val periodEndEpochMillis: Long? = null,
++)
++
++data class AccountBalanceBreakdownDto(
++  val accountRef: AccountRef,
++  val accountName: String,
++  val kind: AccountKind,
++  val balance: Long,
++)
++
++data class CategoryTotalBreakdownDto(
++  val categoryRef: CategoryRef,
++  val categoryName: String,
++  val kind: ContractCategoryKind,
++  val totalAmount: Long,
++)
++
++class SpaceDashboardDto(
++  val spaceRef: SpaceRef,
++  val currency: ContractCurrency,
++  val totalBalance: Long,
++  val confirmedIncome: Long,
++  val confirmedExpense: Long,
++  val netCashFlow: Long,
++  accountBreakdowns: List<AccountBalanceBreakdownDto>,
++  categoryBreakdowns: List<CategoryTotalBreakdownDto>,
++) {
++  val accountBreakdowns: List<AccountBalanceBreakdownDto> =
++    Collections.unmodifiableList(accountBreakdowns.toList())
++  val categoryBreakdowns: List<CategoryTotalBreakdownDto> =
++    Collections.unmodifiableList(categoryBreakdowns.toList())
++
++  override fun equals(other: Any?): Boolean =
++    this === other ||
++      (other is SpaceDashboardDto &&
++        spaceRef == other.spaceRef &&
++        currency == other.currency &&
++        totalBalance == other.totalBalance &&
++        confirmedIncome == other.confirmedIncome &&
++        confirmedExpense == other.confirmedExpense &&
++        netCashFlow == other.netCashFlow &&
++        accountBreakdowns == other.accountBreakdowns &&
++        categoryBreakdowns == other.categoryBreakdowns)
++
++  override fun hashCode(): Int {
++    var result = spaceRef.hashCode()
++    result = 31 * result + currency.hashCode()
++    result = 31 * result + totalBalance.hashCode()
++    result = 31 * result + confirmedIncome.hashCode()
++    result = 31 * result + confirmedExpense.hashCode()
++    result = 31 * result + netCashFlow.hashCode()
++    result = 31 * result + accountBreakdowns.hashCode()
++    result = 31 * result + categoryBreakdowns.hashCode()
++    return result
++  }
++
++  override fun toString(): String =
++    "SpaceDashboardDto(spaceRef=$spaceRef, currency=$currency, totalBalance=$totalBalance, " +
++      "confirmedIncome=$confirmedIncome, confirmedExpense=$confirmedExpense, netCashFlow=$netCashFlow, " +
++      "accountBreakdowns=$accountBreakdowns, categoryBreakdowns=$categoryBreakdowns)"
++}
++
++// --- Backup, Restore, Export & Import ---
++
++data class ListBackupsInput(
++  val spaceContext: SpaceContext,
++)
++
++data class CreateBackupInput(
++  val spaceContext: SpaceContext,
++  val kind: BackupKind = BackupKind.MANUAL,
++)
++
++data class RestoreBackupInput(
++  val spaceContext: SpaceContext,
++  val backupHandle: String,
++)
++
++data class ExportSpaceInput(
++  val spaceContext: SpaceContext,
++)
++
++data class ImportSpaceInput(
++  val targetSpaceContext: SpaceContext? = null,
++  val serializedPayload: String,
++  val restoreExisting: Boolean,
++)
++
++data class BackupSummaryDto(
++  val backupHandle: String,
++  val spaceRef: SpaceRef,
++  val kind: BackupKind,
++  val createdAtEpochMillis: Long,
++)
++
++class BackupListDto(
++  val spaceRef: SpaceRef,
++  backups: List<BackupSummaryDto>,
++) {
++  val backups: List<BackupSummaryDto> = Collections.unmodifiableList(backups.toList())
++
++  override fun equals(other: Any?): Boolean =
++    this === other || (other is BackupListDto && spaceRef == other.spaceRef && backups == other.backups)
++
++  override fun hashCode(): Int = 31 * spaceRef.hashCode() + backups.hashCode()
++
++  override fun toString(): String = "BackupListDto(spaceRef=$spaceRef, backups=$backups)"
++}
++
++data class ExportPackageDto(
++  val spaceRef: SpaceRef,
++  val format: String,
++  val schemaVersion: Int,
++  val checksum: String,
++  val serializedPayload: String,
++)
+diff --git a/application/src/main/kotlin/com/hungnh06tlu/finpilot/application/contract/ContractResult.kt b/application/src/main/kotlin/com/hungnh06tlu/finpilot/application/contract/ContractResult.kt
+new file mode 100644
+index 0000000..5e86209
+--- /dev/null
++++ b/application/src/main/kotlin/com/hungnh06tlu/finpilot/application/contract/ContractResult.kt
+@@ -0,0 +1,107 @@
++package com.hungnh06tlu.finpilot.application.contract
++
++/**
++ * Explicit outcome wrapper for all Application API / UI Contract operations (`ADR-014`).
++ */
++sealed interface AppResult<out T> {
++  data class Success<out T>(val data: T) : AppResult<T>
++
++  data class Failure(val error: AppError) : AppResult<Nothing>
++
++  val isSuccess: Boolean
++    get() = this is Success
++
++  val isFailure: Boolean
++    get() = this is Failure
++
++  fun getOrNull(): T? = (this as? Success)?.data
++
++  fun errorOrNull(): AppError? = (this as? Failure)?.error
++}
++
++inline fun <T, R> AppResult<T>.map(transform: (T) -> R): AppResult<R> =
++  when (this) {
++    is AppResult.Success -> AppResult.Success(transform(data))
++    is AppResult.Failure -> this
++  }
++
++enum class ResourceKind {
++  SPACE,
++  ACCOUNT,
++  CATEGORY,
++  TRANSACTION,
++  BACKUP,
++}
++
++enum class AuthFailureReason {
++  NOT_SIGNED_IN,
++  DRIVE_SCOPE_MISSING,
++  ACCOUNT_MISMATCH,
++  SESSION_EXPIRED,
++}
++
++enum class ConflictReason {
++  REMOTE_REVISION_MISMATCH,
++  DUPLICATE_CLIENT_OPERATION,
++  INVALID_STATE_TRANSITION,
++  SCHEMA_VERSION_TOO_NEW,
++  QUOTA_EXCEEDED,
++}
++
++enum class AvailabilityReason {
++  NETWORK_UNAVAILABLE,
++  RATE_LIMITED,
++  SERVICE_TEMPORARILY_UNAVAILABLE,
++}
++
++/**
++ * Structured, UI-safe Application error hierarchy hiding raw Infrastructure/Drive exceptions (`ADR-015`).
++ */
++sealed interface AppError {
++  val code: String
++  val message: String
++
++  data class ValidationError(
++    val field: String?,
++    override val message: String,
++    override val code: String = "VALIDATION_ERROR",
++  ) : AppError
++
++  data class CrossSpaceViolation(
++    val expectedSpace: SpaceRef,
++    val actualSpace: SpaceRef?,
++    override val message: String,
++    override val code: String = "CROSS_SPACE_VIOLATION",
++  ) : AppError
++
++  data class NotFoundError(
++    val resourceType: ResourceKind,
++    val resourceId: String,
++    override val message: String,
++    override val code: String = "NOT_FOUND",
++  ) : AppError
++
++  data class AuthorizationError(
++    val reason: AuthFailureReason,
++    override val message: String,
++    override val code: String = "AUTHORIZATION_ERROR",
++  ) : AppError
++
++  data class ConflictError(
++    val spaceRef: SpaceRef?,
++    val reason: ConflictReason,
++    override val message: String,
++    override val code: String = "CONFLICT_ERROR",
++  ) : AppError
++
++  data class UnavailableError(
++    val reason: AvailabilityReason,
++    override val message: String,
++    override val code: String = "UNAVAILABLE",
++  ) : AppError
++
++  data class UnexpectedError(
++    override val message: String,
++    override val code: String = "UNEXPECTED_ERROR",
++  ) : AppError
++}
+diff --git a/application/src/main/kotlin/com/hungnh06tlu/finpilot/application/contract/FinPilotApplicationApi.kt b/application/src/main/kotlin/com/hungnh06tlu/finpilot/application/contract/FinPilotApplicationApi.kt
+new file mode 100644
+index 0000000..4e22334
+--- /dev/null
++++ b/application/src/main/kotlin/com/hungnh06tlu/finpilot/application/contract/FinPilotApplicationApi.kt
+@@ -0,0 +1,103 @@
++package com.hungnh06tlu.finpilot.application.contract
++
++import com.hungnh06tlu.finpilot.application.ApplicationContract
++
++/**
++ * Presentation-facing contract for Google Sign-In, Drive authorization readiness, and sync health.
++ */
++interface SessionSyncContract : ApplicationContract {
++  suspend fun getConnectionStatus(): AppResult<ConnectionStatusDto>
++
++  suspend fun verifyAccountSession(): AppResult<ConnectionStatusDto>
++}
++
++/**
++ * Presentation-facing contract for isolated multi-Space management (`ADR-001`, `ADR-014`).
++ */
++interface SpaceContract : ApplicationContract {
++  suspend fun listSpaces(query: ListSpacesInput = ListSpacesInput()): AppResult<SpaceListDto>
++
++  suspend fun createSpace(input: CreateSpaceInput): AppResult<SpaceSummaryDto>
++
++  suspend fun renameSpace(input: RenameSpaceInput): AppResult<SpaceSummaryDto>
++
++  suspend fun setSpaceArchived(input: SetSpaceArchivedInput): AppResult<SpaceSummaryDto>
++
++  suspend fun switchActiveSpace(input: SwitchActiveSpaceInput): AppResult<SpaceContext>
++}
++
++/**
++ * Presentation-facing contract for Space-scoped account operations (`FINANCIAL_RULES.md` §4.1).
++ */
++interface AccountContract : ApplicationContract {
++  suspend fun listAccounts(input: ListAccountsInput): AppResult<AccountListDto>
++
++  suspend fun createAccount(input: CreateAccountInput): AppResult<AccountSummaryDto>
++
++  suspend fun updateAccount(input: UpdateAccountInput): AppResult<AccountSummaryDto>
++
++  suspend fun setAccountArchived(input: SetAccountArchivedInput): AppResult<AccountSummaryDto>
++}
++
++/**
++ * Presentation-facing contract for Space-scoped category management.
++ */
++interface CategoryContract : ApplicationContract {
++  suspend fun listCategories(input: ListCategoriesInput): AppResult<CategoryListDto>
++
++  suspend fun createCategory(input: CreateCategoryInput): AppResult<CategorySummaryDto>
++
++  suspend fun renameCategory(input: RenameCategoryInput): AppResult<CategorySummaryDto>
++
++  suspend fun setCategoryArchived(input: SetCategoryArchivedInput): AppResult<CategorySummaryDto>
++}
++
++/**
++ * Presentation-facing contract for Transaction lifecycle (`DRAFT`, `CONFIRMED`, `VOIDED`)
++ * and same-Space transfers without destructive physical deletion (`ADR-003`, `ADR-011`).
++ */
++interface TransactionContract : ApplicationContract {
++  suspend fun createIncomeExpenseDraft(input: CreateIncomeExpenseDraftInput): AppResult<TransactionItemDto>
++
++  suspend fun createTransferDraft(input: CreateTransferDraftInput): AppResult<TransactionItemDto>
++
++  suspend fun confirmTransaction(input: ConfirmTransactionInput): AppResult<TransactionItemDto>
++
++  suspend fun voidTransaction(input: VoidTransactionInput): AppResult<TransactionItemDto>
++
++  suspend fun listTransactions(input: TransactionFilterInput): AppResult<TransactionHistoryDto>
++}
++
++/**
++ * Presentation-facing contract for Space-scoped Dashboard and Report summaries (`ADR-013`).
++ */
++interface ReportContract : ApplicationContract {
++  suspend fun getSpaceDashboard(query: SpaceDashboardQuery): AppResult<SpaceDashboardDto>
++}
++
++/**
++ * Presentation-facing contract for Drive AppDataFolder backups and independent external export/import (`ADR-010`).
++ */
++interface BackupContract : ApplicationContract {
++  suspend fun listBackups(input: ListBackupsInput): AppResult<BackupListDto>
++
++  suspend fun createBackup(input: CreateBackupInput): AppResult<BackupSummaryDto>
++
++  suspend fun restoreBackup(input: RestoreBackupInput): AppResult<SpaceSummaryDto>
++
++  suspend fun exportSpace(input: ExportSpaceInput): AppResult<ExportPackageDto>
++
++  suspend fun importSpace(input: ImportSpaceInput): AppResult<SpaceSummaryDto>
++}
++
++/**
++ * Unified Application API / UI Contract consumed exclusively by Presentation (`ADR-014`).
++ */
++interface FinPilotApplicationApi :
++  SessionSyncContract,
++  SpaceContract,
++  AccountContract,
++  CategoryContract,
++  TransactionContract,
++  ReportContract,
++  BackupContract
+diff --git a/application/src/main/kotlin/com/hungnh06tlu/finpilot/application/mapping/DomainContractMapper.kt b/application/src/main/kotlin/com/hungnh06tlu/finpilot/application/mapping/DomainContractMapper.kt
+new file mode 100644
+index 0000000..343f9e6
+--- /dev/null
++++ b/application/src/main/kotlin/com/hungnh06tlu/finpilot/application/mapping/DomainContractMapper.kt
+@@ -0,0 +1,39 @@
++package com.hungnh06tlu.finpilot.application.mapping
++
++import com.hungnh06tlu.finpilot.application.contract.AccountRef
++import com.hungnh06tlu.finpilot.application.contract.CategoryRef
++import com.hungnh06tlu.finpilot.application.contract.ContractCurrency
++import com.hungnh06tlu.finpilot.application.contract.SpaceRef
++import com.hungnh06tlu.finpilot.application.contract.TransactionRef
++import com.hungnh06tlu.finpilot.domain.model.AccountId
++import com.hungnh06tlu.finpilot.domain.model.CategoryId
++import com.hungnh06tlu.finpilot.domain.model.CurrencyCode
++import com.hungnh06tlu.finpilot.domain.model.SpaceId
++import com.hungnh06tlu.finpilot.domain.model.TransactionId
++
++/**
++ * Explicit boundary mapper translating Presentation-facing contract types to and from Domain Core types.
++ * Kept `internal` so Presentation (`:app`) cannot bypass Application contracts to touch Domain types (`ADR-013`).
++ */
++internal object DomainContractMapper {
++
++  fun toDomain(ref: SpaceRef): SpaceId = SpaceId(ref.value)
++
++  fun toContract(id: SpaceId): SpaceRef = SpaceRef(id.value)
++
++  fun toDomain(ref: AccountRef): AccountId = AccountId(ref.value)
++
++  fun toContract(id: AccountId): AccountRef = AccountRef(id.value)
++
++  fun toDomain(ref: CategoryRef): CategoryId = CategoryId(ref.value)
++
++  fun toContract(id: CategoryId): CategoryRef = CategoryRef(id.value)
++
++  fun toDomain(ref: TransactionRef): TransactionId = TransactionId(ref.value)
++
++  fun toContract(id: TransactionId): TransactionRef = TransactionRef(id.value)
++
++  fun toDomain(currency: ContractCurrency): CurrencyCode = CurrencyCode(currency.value)
++
++  fun toContract(currency: CurrencyCode): ContractCurrency = ContractCurrency(currency.value)
++}
+diff --git a/application/src/test/kotlin/com/hungnh06tlu/finpilot/application/contract/ApplicationContractsTest.kt b/application/src/test/kotlin/com/hungnh06tlu/finpilot/application/contract/ApplicationContractsTest.kt
+new file mode 100644
+index 0000000..3e68fda
+--- /dev/null
++++ b/application/src/test/kotlin/com/hungnh06tlu/finpilot/application/contract/ApplicationContractsTest.kt
+@@ -0,0 +1,211 @@
++package com.hungnh06tlu.finpilot.application.contract
++
++import com.hungnh06tlu.finpilot.application.mapping.DomainContractMapper
++import com.hungnh06tlu.finpilot.domain.model.AccountId
++import com.hungnh06tlu.finpilot.domain.model.CategoryId
++import com.hungnh06tlu.finpilot.domain.model.CurrencyCode
++import com.hungnh06tlu.finpilot.domain.model.SpaceId
++import com.hungnh06tlu.finpilot.domain.model.TransactionId
++import org.junit.Assert.assertEquals
++import org.junit.Assert.assertFalse
++import org.junit.Assert.assertNotEquals
++import org.junit.Assert.assertNull
++import org.junit.Assert.assertThrows
++import org.junit.Assert.assertTrue
++import org.junit.Test
++
++class ApplicationContractsTest {
++
++  @Test
++  fun contractIdentifiersRejectBlankAndInvalidInputsAndDoNotMix() {
++    val spaceRef: Any = SpaceRef("space-01")
++    val accountRef: Any = AccountRef("space-01")
++    val categoryRef: Any = CategoryRef("space-01")
++    val txRef: Any = TransactionRef("space-01")
++
++    assertNotEquals(spaceRef, accountRef)
++    assertNotEquals(spaceRef, categoryRef)
++    assertNotEquals(spaceRef, txRef)
++    assertNotEquals(accountRef, categoryRef)
++
++    for (invalid in listOf("", "   ", "bad space", "bad/id", "../up")) {
++      assertThrows(IllegalArgumentException::class.java) { SpaceRef(invalid) }
++      assertThrows(IllegalArgumentException::class.java) { AccountRef(invalid) }
++      assertThrows(IllegalArgumentException::class.java) { CategoryRef(invalid) }
++      assertThrows(IllegalArgumentException::class.java) { TransactionRef(invalid) }
++    }
++  }
++
++  @Test
++  fun contractCurrencyDefaultsToVndAndNormalizesUppercase() {
++    assertEquals("VND", ContractCurrency.DEFAULT.value)
++    assertEquals(ContractCurrency.VND, ContractCurrency("vnd"))
++    assertEquals("USD", ContractCurrency.of(" usd ").value)
++    assertThrows(IllegalArgumentException::class.java) { ContractCurrency("12") }
++  }
++
++  @Test
++  fun spaceContextAndInputsPreserveSpaceScopeAndDefaultVnd() {
++    val spaceRef = SpaceRef("space_personal")
++    val context = SpaceContext(spaceRef)
++    assertEquals(spaceRef, context.spaceRef)
++    assertEquals(ContractCurrency.VND, context.currency)
++
++    val accountInput = CreateAccountInput(spaceContext = context, name = "Cash", kind = AccountKind.CASH, openingBalance = 500_000L)
++    val txInput = CreateIncomeExpenseDraftInput(
++      spaceContext = context,
++      kind = EntryKind.EXPENSE,
++      accountRef = AccountRef("acc_1"),
++      categoryRef = CategoryRef("cat_1"),
++      amount = 75_000L,
++      occurredAtEpochMillis = 1_765_840_000_000L,
++      note = "Lunch",
++    )
++    val transferInput = CreateTransferDraftInput(
++      spaceContext = context,
++      fromAccountRef = AccountRef("acc_1"),
++      toAccountRef = AccountRef("acc_2"),
++      amount = 100_000L,
++      occurredAtEpochMillis = 1_765_840_000_000L,
++    )
++
++    assertEquals(spaceRef, accountInput.spaceContext.spaceRef)
++    assertEquals(spaceRef, txInput.spaceContext.spaceRef)
++    assertEquals(spaceRef, transferInput.spaceContext.spaceRef)
++  }
++
++  @Test
++  fun listOutputDtosPerformDefensiveImmutableCopy() {
++    val spaceRef = SpaceRef("space_1")
++    val txItem = TransactionItemDto(
++      transactionRef = TransactionRef("tx_1"),
++      spaceRef = spaceRef,
++      kind = ContractTransactionKind.EXPENSE,
++      status = ContractTransactionStatus.CONFIRMED,
++      amount = 25_000L,
++      currency = ContractCurrency.VND,
++      accountRef = AccountRef("acc_1"),
++      fromAccountRef = null,
++      toAccountRef = null,
++      categoryRef = CategoryRef("cat_food"),
++      occurredAtEpochMillis = 1_765_840_000_000L,
++      note = "Coffee",
++      reversedTransactionRef = null,
++    )
++
++    val sourceTransactions = mutableListOf(txItem)
++    val historyDto = TransactionHistoryDto(spaceRef = spaceRef, currency = ContractCurrency.VND, items = sourceTransactions)
++    sourceTransactions.clear()
++
++    assertEquals(1, historyDto.items.size)
++    assertEquals(txItem, historyDto.items.single())
++    assertThrows(UnsupportedOperationException::class.java) {
++      @Suppress("UNCHECKED_CAST")
++      (historyDto.items as MutableList<TransactionItemDto>).add(txItem)
++    }
++
++    val sourceAccounts = mutableListOf(
++      AccountBalanceBreakdownDto(AccountRef("acc_1"), "Cash", AccountKind.CASH, 100_000L),
++    )
++    val sourceCategories = mutableListOf(
++      CategoryTotalBreakdownDto(CategoryRef("cat_food"), "Food", ContractCategoryKind.EXPENSE, 25_000L),
++    )
++    val dashboardDto = SpaceDashboardDto(
++      spaceRef = spaceRef,
++      currency = ContractCurrency.VND,
++      totalBalance = 100_000L,
++      confirmedIncome = 125_000L,
++      confirmedExpense = 25_000L,
++      netCashFlow = 100_000L,
++      accountBreakdowns = sourceAccounts,
++      categoryBreakdowns = sourceCategories,
++    )
++    sourceAccounts.clear()
++    sourceCategories.clear()
++
++    assertEquals(1, dashboardDto.accountBreakdowns.size)
++    assertEquals(1, dashboardDto.categoryBreakdowns.size)
++  }
++
++  @Test
++  fun appResultAndAppErrorCaptureSuccessAndStructuredFailures() {
++    val space = SpaceRef("space_a")
++    val otherSpace = SpaceRef("space_b")
++    val success: AppResult<SpaceContext> = AppResult.Success(SpaceContext(space))
++    assertTrue(success.isSuccess)
++    assertFalse(success.isFailure)
++    assertEquals(space, success.getOrNull()?.spaceRef)
++    assertNull(success.errorOrNull())
++
++    val mapped = success.map { it.currency.value }
++    assertEquals("VND", mapped.getOrNull())
++
++    val errors: List<AppError> = listOf(
++      AppError.ValidationError(field = "amount", message = "Amount must be positive"),
++      AppError.CrossSpaceViolation(expectedSpace = space, actualSpace = otherSpace, message = "Cross-space mismatch"),
++      AppError.NotFoundError(resourceType = ResourceKind.ACCOUNT, resourceId = "acc_99", message = "Account missing"),
++      AppError.AuthorizationError(reason = AuthFailureReason.ACCOUNT_MISMATCH, message = "Drive account mismatch"),
++      AppError.ConflictError(spaceRef = space, reason = ConflictReason.REMOTE_REVISION_MISMATCH, message = "Remote revision changed"),
++      AppError.UnavailableError(reason = AvailabilityReason.NETWORK_UNAVAILABLE, message = "Offline"),
++      AppError.UnexpectedError(message = "Unexpected boundary failure"),
++    )
++
++    for (error in errors) {
++      val failure: AppResult<SpaceContext> = AppResult.Failure(error)
++      assertFalse(failure.isSuccess)
++      assertTrue(failure.isFailure)
++      assertNull(failure.getOrNull())
++      assertEquals(error, failure.errorOrNull())
++      assertTrue(error.code.isNotBlank())
++      assertTrue(error.message.isNotBlank())
++    }
++  }
++
++  @Test
++  fun domainContractMapperRoundTripsBetweenContractAndDomainTypes() {
++    val spaceId = SpaceId("space_home")
++    val accountId = AccountId("acc_main")
++    val categoryId = CategoryId("cat_salary")
++    val transactionId = TransactionId("tx_100")
++    val currency = CurrencyCode("vnd")
++
++    val spaceRef = DomainContractMapper.toContract(spaceId)
++    val accountRef = DomainContractMapper.toContract(accountId)
++    val categoryRef = DomainContractMapper.toContract(categoryId)
++    val txRef = DomainContractMapper.toContract(transactionId)
++    val contractCurrency = DomainContractMapper.toContract(currency)
++
++    assertEquals(spaceId, DomainContractMapper.toDomain(spaceRef))
++    assertEquals(accountId, DomainContractMapper.toDomain(accountRef))
++    assertEquals(categoryId, DomainContractMapper.toDomain(categoryRef))
++    assertEquals(transactionId, DomainContractMapper.toDomain(txRef))
++    assertEquals(currency, DomainContractMapper.toDomain(contractCurrency))
++  }
++
++  @Test
++  fun publicApplicationContractSurfaceDoesNotExposeDomainOrInfraTypes() {
++    val contractClass = FinPilotApplicationApi::class.java
++    for (method in contractClass.methods) {
++      val returnTypeName = method.returnType.name
++      assertFalse(
++        "Contract return type must not expose domain type: $returnTypeName",
++        returnTypeName.startsWith("com.hungnh06tlu.finpilot.domain."),
++      )
++      assertFalse(
++        "Contract return type must not expose infrastructure type: $returnTypeName",
++        returnTypeName.startsWith("com.hungnh06tlu.finpilot.infrastructure."),
++      )
++      for (param in method.parameterTypes) {
++        val paramTypeName = param.name
++        assertFalse(
++          "Contract param type must not expose domain type: $paramTypeName",
++          paramTypeName.startsWith("com.hungnh06tlu.finpilot.domain."),
++        )
++        assertFalse(
++          "Contract param type must not expose infrastructure type: $paramTypeName",
++          paramTypeName.startsWith("com.hungnh06tlu.finpilot.infrastructure."),
++        )
++      }
++    }
++  }
++}
+diff --git a/domain/src/main/kotlin/com/hungnh06tlu/finpilot/domain/model/CurrencyCode.kt b/domain/src/main/kotlin/com/hungnh06tlu/finpilot/domain/model/CurrencyCode.kt
+new file mode 100644
+index 0000000..cc80485
+--- /dev/null
++++ b/domain/src/main/kotlin/com/hungnh06tlu/finpilot/domain/model/CurrencyCode.kt
+@@ -0,0 +1,45 @@
++package com.hungnh06tlu.finpilot.domain.model
++
++/**
++ * Immutable canonical uppercase ISO-style currency code (`ADR-002`).
++ * Default FinPilot MVP currency is `VND` (one currency per Space, no floating-point representation).
++ */
++@JvmInline
++value class CurrencyCode private constructor(val value: String) {
++  init {
++    require(isCanonicalUppercaseAsciiCode(value)) {
++      "CurrencyCode must be a 3-letter canonical uppercase ASCII code, was: '$value'"
++    }
++  }
++
++  override fun toString(): String = value
++
++  companion object {
++    val VND: CurrencyCode = CurrencyCode("VND")
++    val DEFAULT: CurrencyCode = VND
++
++    fun of(raw: String): CurrencyCode {
++      val trimmed = raw.trim()
++      require(trimmed.length == 3) {
++        "CurrencyCode must be exactly 3 alphabetic characters, was: '$raw'"
++      }
++      val canonical = buildString(3) {
++        for (ch in trimmed) {
++          when (ch) {
++            in 'A'..'Z' -> append(ch)
++            in 'a'..'z' -> append((ch.code - ('a'.code - 'A'.code)).toChar())
++            else -> throw IllegalArgumentException(
++              "CurrencyCode must contain only ASCII letters A-Z, was: '$raw'"
++            )
++          }
++        }
++      }
++      return CurrencyCode(canonical)
++    }
++
++    operator fun invoke(raw: String): CurrencyCode = of(raw)
++
++    private fun isCanonicalUppercaseAsciiCode(code: String): Boolean =
++      code.length == 3 && code.all { it in 'A'..'Z' }
++  }
++}
+diff --git a/domain/src/main/kotlin/com/hungnh06tlu/finpilot/domain/model/DomainIdentifiers.kt b/domain/src/main/kotlin/com/hungnh06tlu/finpilot/domain/model/DomainIdentifiers.kt
+new file mode 100644
+index 0000000..ae6d608
+--- /dev/null
++++ b/domain/src/main/kotlin/com/hungnh06tlu/finpilot/domain/model/DomainIdentifiers.kt
+@@ -0,0 +1,63 @@
++package com.hungnh06tlu.finpilot.domain.model
++
++internal object DomainIdValidator {
++  private val validPattern = Regex("^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
++
++  fun validate(raw: String, typeName: String): String {
++    require(raw.isNotBlank()) { "$typeName must not be blank." }
++    require(raw == raw.trim()) { "$typeName must not contain leading or trailing whitespace." }
++    require(!raw.contains("..")) { "$typeName must not contain '..'." }
++    require(validPattern.matches(raw)) {
++      "$typeName contains invalid characters or exceeds 128 characters: '$raw'"
++    }
++    return raw
++  }
++}
++
++/**
++ * Strongly typed identifier for an isolated FinPilot Space (`ADR-001`, `ADR-017`).
++ */
++@JvmInline
++value class SpaceId(val value: String) {
++  init {
++    DomainIdValidator.validate(value, "SpaceId")
++  }
++
++  override fun toString(): String = value
++}
++
++/**
++ * Strongly typed identifier for an Account scoped to a single Space.
++ */
++@JvmInline
++value class AccountId(val value: String) {
++  init {
++    DomainIdValidator.validate(value, "AccountId")
++  }
++
++  override fun toString(): String = value
++}
++
++/**
++ * Strongly typed identifier for a Category scoped to a single Space.
++ */
++@JvmInline
++value class CategoryId(val value: String) {
++  init {
++    DomainIdValidator.validate(value, "CategoryId")
++  }
++
++  override fun toString(): String = value
++}
++
++/**
++ * Strongly typed identifier for a financial Transaction scoped to a single Space.
++ */
++@JvmInline
++value class TransactionId(val value: String) {
++  init {
++    DomainIdValidator.validate(value, "TransactionId")
++  }
++
++  override fun toString(): String = value
++}
+diff --git a/domain/src/test/kotlin/com/hungnh06tlu/finpilot/domain/model/DomainBaseTypesTest.kt b/domain/src/test/kotlin/com/hungnh06tlu/finpilot/domain/model/DomainBaseTypesTest.kt
+new file mode 100644
+index 0000000..4d9c572
+--- /dev/null
++++ b/domain/src/test/kotlin/com/hungnh06tlu/finpilot/domain/model/DomainBaseTypesTest.kt
+@@ -0,0 +1,74 @@
++package com.hungnh06tlu.finpilot.domain.model
++
++import org.junit.Assert.assertEquals
++import org.junit.Assert.assertFalse
++import org.junit.Assert.assertNotEquals
++import org.junit.Assert.assertThrows
++import org.junit.Test
++
++class DomainBaseTypesTest {
++
++  @Test
++  fun validIdsPreserveValueAndEquality() {
++    val space1 = SpaceId("space_personal_01")
++    val space2 = SpaceId("space_personal_01")
++    val space3 = SpaceId("550e8400-e29b-41d4-a716-446655440000")
++    val account = AccountId("acc-cash-01")
++    val category = CategoryId("cat.food.1")
++    val transaction = TransactionId("tx_001")
++
++    assertEquals(space1, space2)
++    assertEquals(space1.hashCode(), space2.hashCode())
++    assertNotEquals(space1, space3)
++    assertEquals("space_personal_01", space1.value)
++    assertEquals("acc-cash-01", account.value)
++    assertEquals("cat.food.1", category.value)
++    assertEquals("tx_001", transaction.value)
++  }
++
++  @Test
++  fun stronglyTypedIdsAreNotInterchangeableAtRuntime() {
++    val raw = "shared-id-001"
++    val spaceId: Any = SpaceId(raw)
++    val accountId: Any = AccountId(raw)
++    val categoryId: Any = CategoryId(raw)
++    val transactionId: Any = TransactionId(raw)
++
++    assertFalse(spaceId == accountId)
++    assertFalse(spaceId == categoryId)
++    assertFalse(spaceId == transactionId)
++    assertFalse(accountId == categoryId)
++    assertFalse(accountId == transactionId)
++    assertFalse(categoryId == transactionId)
++  }
++
++  @Test
++  fun blankOrInvalidIdsAreRejected() {
++    val invalidInputs = listOf("", " ", "\t\n", " lead", "trail ", "bad id", "../secret", "a/b", "a\\b", ".hidden", "a..b", "x".repeat(129))
++
++    for (bad in invalidInputs) {
++      assertThrows(IllegalArgumentException::class.java) { SpaceId(bad) }
++      assertThrows(IllegalArgumentException::class.java) { AccountId(bad) }
++      assertThrows(IllegalArgumentException::class.java) { CategoryId(bad) }
++      assertThrows(IllegalArgumentException::class.java) { TransactionId(bad) }
++    }
++  }
++
++  @Test
++  fun currencyCodeDefaultsToVndAndNormalizesToCanonicalUppercase() {
++    assertEquals("VND", CurrencyCode.DEFAULT.value)
++    assertEquals(CurrencyCode.VND, CurrencyCode.DEFAULT)
++    assertEquals(CurrencyCode.VND, CurrencyCode("vnd"))
++    assertEquals(CurrencyCode.VND, CurrencyCode.of("  vnd  "))
++    assertEquals("USD", CurrencyCode("usd").value)
++  }
++
++  @Test
++  fun currencyCodeRejectsInvalidFormats() {
++    val invalidCurrencies = listOf("", "   ", "VN", "VNDD", "123", "V1D", "V-D", "VN$")
++    for (bad in invalidCurrencies) {
++      assertThrows(IllegalArgumentException::class.java) { CurrencyCode(bad) }
++      assertThrows(IllegalArgumentException::class.java) { CurrencyCode.of(bad) }
++    }
++  }
++}

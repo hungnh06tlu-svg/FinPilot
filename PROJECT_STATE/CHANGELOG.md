@@ -6,15 +6,29 @@
 
 ---
 
-## [2026-12-15] — P01-001R3-FINAL: One-Time Post-Sync Governance Reconciliation (`PATCH GENERATED — SYNC PENDING` beyond `d843568`)
+## [2026-12-15] — P01-002: Domain & Application Contracts (UI Contract & DTOs) (`COMPLETE — PATCH GENERATED / SYNC PENDING` beyond `584ca0f`)
+
+### Changed & Added
+- Verified live `GitHub/main` HEAD `584ca0f71018c7796b424c33aaefbea5352f5236` (parent `d843568b418ca16ba54303c43c123707ca2c23ce`, `106/106` blobs matched workspace prior to `P01-002` edits).
+- Implemented Domain base types in `:domain` (`SpaceId`, `AccountId`, `CategoryId`, `TransactionId`, canonical uppercase `CurrencyCode` with `VND` default, zero floating-point) plus `DomainBaseTypesTest`.
+- Implemented Presentation-safe Application contracts in `:application` (`SpaceRef`, `AccountRef`, `CategoryRef`, `TransactionRef`, `ContractCurrency`, `SpaceContext`, `AppResult`/`AppError`, immutable DTOs with defensive unmodifiable lists, `FinPilotApplicationApi` interfaces, internal `DomainContractMapper`) plus `ApplicationContractsTest`.
+- Verified `compile_applet` (`Build succeeded`), `:app:assembleDebug` (`BUILD SUCCESSFUL`), `21/21` unit/boundary/Robolectric tests PASS (`:domain:test` `6/6`, `:application:test` `8/8`, `:infrastructure:testDebugUnitTest` `1/1`, `:app:testDebugUnitTest` `6/6`), and Gradle `compileClasspath` isolation (`:domain` -> `kotlin-stdlib:2.4.21` only; `:application` -> `:domain` only; `:app` -> `:application` only).
+- Generated `PROJECT_STATE/P01-002-EXECUTION-REPORT.md`, `PROJECT_STATE/P01-002-CHANGED-FILES.md`, `PROJECT_STATE/P01-002-SHA256-MANIFEST.txt`, and `PROJECT_STATE/P01-002.patch` (`PATCH GENERATED — SYNC PENDING` beyond `584ca0f71018c7796b424c33aaefbea5352f5236`).
+
+### Unchanged
+- Zero edits to `:infrastructure`, `:app`, `build.gradle.kts`, `libs.versions.toml`, `metadata.json`, `debug.keystore*`, `signingConfigs`, `FINANCIAL_RULES.md`, frozen ADRs, or historical `P00`/`P01-001*` artifacts; `P01-003` remains `NOT STARTED`.
+
+---
+
+## [2026-12-15] — P01-001R3-FINAL: One-Time Post-Sync Governance Reconciliation (`COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN` at `584ca0f`)
 
 ### Changed
 - Verified live `GitHub/main` HEAD `d843568b418ca16ba54303c43c123707ca2c23ce` (`2026-12-16T01:20:05Z`, direct child of `7bedb18f4db8e113abd8a86b59edc4c50fa50bde`, commit `chore(state): complete P01-001 task and reconcile governance docs`, `9` changed paths all in `/PROJECT_STATE/`, `106/106` blobs matched workspace).
-- Reconciled strictly the `6` permitted current-state governance files (`MASTER_STATE.md`, `CURRENT_TASK.md`, `TASK_REGISTRY.md`, `EVIDENCE_INDEX.md`, `DETAILED_PLAN.md`, `CHANGELOG.md`) to mark `P01-001R3` as `COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN` at `d843568b418ca16ba54303c43c123707ca2c23ce`, confirm `P01-001` (`737d6ed`) & `P01-001R2` (`7bedb18`) `COMPLETE` (`CONF-004` `DEFERRED`), and keep `P01-002` `NOT STARTED`.
-- Exported external handoff unified patch, SHA-256 manifest, and execution report (`PATCH GENERATED — SYNC PENDING` beyond `d843568`; `0` new files created in repository).
+- Reconciled strictly the `6` permitted current-state governance files (`MASTER_STATE.md`, `CURRENT_TASK.md`, `TASK_REGISTRY.md`, `EVIDENCE_INDEX.md`, `DETAILED_PLAN.md`, `CHANGELOG.md`) to mark `P01-001R3` as `COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN` at `d843568b418ca16ba54303c43c123707ca2c23ce`, confirm `P01-001` (`737d6ed`) & `P01-001R2` (`7bedb18`) `COMPLETE` (`CONF-004` `DEFERRED`), and keep `P01-002` `NOT STARTED` prior to owner authorization.
+- Synchronized and verified on `GitHub/main` at commit `584ca0f71018c7796b424c33aaefbea5352f5236` (`docs(state): update project state for P01-001R3-FINAL reconciliation`).
 
 ### Unchanged
-- Zero edits to `P01-001R3-FINAL-SYNC-RECONCILIATION.md`, `P01-001R3.patch`, `P01-001R3-SHA256-MANIFEST.txt`, historical `P00`/`P01-001`/`P01-001R2` artifacts, `metadata.json`, source code, Gradle modules, dependencies, tests, keystores/`signingConfigs`, `FINANCIAL_RULES.md`, or frozen ADRs; `P01-002` remains `NOT STARTED`.
+- Zero edits to `P01-001R3-FINAL-SYNC-RECONCILIATION.md`, `P01-001R3.patch`, `P01-001R3-SHA256-MANIFEST.txt`, historical `P00`/`P01-001`/`P01-001R2` artifacts, `metadata.json`, source code, Gradle modules, dependencies, tests, keystores/`signingConfigs`, `FINANCIAL_RULES.md`, or frozen ADRs.
 
 ---
 

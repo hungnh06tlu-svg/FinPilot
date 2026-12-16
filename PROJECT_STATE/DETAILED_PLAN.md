@@ -31,12 +31,12 @@ Every phase separates tasks into:
 ## Phase P01 — Project and Storage Foundation *(Core + Infra Workstream Only)*
 Prerequisite: `P00-008` `COMPLETE & APPROVED` *(Satisfied via `P00-008R2`, `SYNCED & VERIFIED`; separate explicit owner authorization required to start `P01-001`)*.
 
-1. **P01-001 — Repository & Module Foundation (Core + Config) [`COMPLETE` — `P01-001` (`737d6ed`), `P01-001R2` (`7bedb18`), & `P01-001R3` (`d843568`) `SYNCED & VERIFIED ON GITHUB/MAIN`; `CONF-004` `DEFERRED`; one-time `P01-001R3-FINAL` 6-file update `PATCH GENERATED — SYNC PENDING` beyond `d843568`]:**
+1. **P01-001 — Repository & Module Foundation (Core + Config) [`COMPLETE` — `P01-001` (`737d6ed`), `P01-001R2` (`7bedb18`), `P01-001R3` (`d843568`), & `P01-001R3-FINAL` (`584ca0f`) `SYNCED & VERIFIED ON GITHUB/MAIN`; `CONF-004` `DEFERRED`]:**
    - Reconcile Android Gradle project (`FinPilot` naming, unique `applicationId`, and owner-approved cleanup of excluded Firebase/AI dependencies and `.env.example` `GEMINI_API_KEY` noise; `FIND-003` / `CONF-001`–`CONF-004`).
    - Establish strict 4-layer package/module structure (`domain`, `application`, `infrastructure`, `presentation`) enforcing dependency rules (`ADR-013`–`ADR-018`) and patch/manifest export workflow (`FIND-002`).
-2. **P01-002 — Domain & Application Contracts (Core) [`NOT STARTED`]:**
+2. **P01-002 — Domain & Application Contracts (Core) [`COMPLETE — PATCH GENERATED / SYNC PENDING` beyond `584ca0f`]:**
    - Define initial Domain base types (`SpaceId`, `AccountId`, `CategoryId`, `TransactionId`, `CurrencyCode` default `VND`), Application API / UI Contract interfaces, Input/Output DTOs, and Result/Error sealed models.
-3. **P01-003 — Repository Interfaces & Space Isolation Guard (Core):**
+3. **P01-003 — Repository Interfaces & Space Isolation Guard (Core) [`NOT STARTED`]:**
    - Define `SpaceRepository`, `ManifestRepository`, `BackupRepository`, `LocalCachePort` (optional Android non-authoritative local cache; `Room` or `DataStore` evaluated in `P01`, not pre-approved), and `AuthGateway` interfaces with mandatory `spaceId` scoping.
 4. **P01-004 — Google Identity Services & Drive OAuth Separation (Infra):**
    - Implement Google Sign-In via Google Identity Services and separate Drive OAuth request (`https://www.googleapis.com/auth/drive.appdata`).

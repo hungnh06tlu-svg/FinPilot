@@ -1,0 +1,33 @@
+# P01-002 SHA-256 MANIFEST — FinPilot
+# Baseline Commit: 584ca0f71018c7796b424c33aaefbea5352f5236
+# Generated: 2026-12-15
+# Note: Excludes self-hash of PROJECT_STATE/P01-002-SHA256-MANIFEST.txt
+
+## 1. Changed & Added Source / Test Files (9)
+7b0b6c6f22d1e4ba956d92efc709f962c1cadcc3a8eb3e1ba87ab06ab99a947a  domain/src/main/kotlin/com/hungnh06tlu/finpilot/domain/model/DomainIdentifiers.kt
+2ac7ec701e6033c77ab2f6bfec5fe1246bba15f25ab09efc26032fbf25e3d81a  domain/src/main/kotlin/com/hungnh06tlu/finpilot/domain/model/CurrencyCode.kt
+e2b212f539954ba9440263a059d31d289ac5ef4defe99cd00710eedae76680bd  domain/src/test/kotlin/com/hungnh06tlu/finpilot/domain/model/DomainBaseTypesTest.kt
+b2382041bd92b4c7b92878b338f0596a7c89b1ccce0948eaa34116c0579e3e3e  application/src/main/kotlin/com/hungnh06tlu/finpilot/application/contract/ContractIdentifiers.kt
+61d5a0445c18081a2eb81277fa5804d97fafec9d369bf7dc154abda034a66109  application/src/main/kotlin/com/hungnh06tlu/finpilot/application/contract/ContractResult.kt
+50df7bf187a9c12c6e923c4af791cfbbb3c96f5a5ab8979d67a2737a585c2c22  application/src/main/kotlin/com/hungnh06tlu/finpilot/application/contract/ContractModels.kt
+745adf3da5c48d16634d6e5efc83a65c66f705da8aaf6174b3f86986dbdc4fa2  application/src/main/kotlin/com/hungnh06tlu/finpilot/application/contract/FinPilotApplicationApi.kt
+f4b8f2b74e7e95cc09c9bac2bb8f3f7a46f4275860e17e7b7a97696d448fab0d  application/src/main/kotlin/com/hungnh06tlu/finpilot/application/mapping/DomainContractMapper.kt
+1c1d492a96294c504a3afa7214affa12705bbc480818cd37062cd6df620b26e4  application/src/test/kotlin/com/hungnh06tlu/finpilot/application/contract/ApplicationContractsTest.kt
+
+## 2. Modified Governance Docs (6)
+0bfb06035c9d095cd49a7020a743fdc888b7571b087ae5c3dbbb2e2e46dc324a  PROJECT_STATE/MASTER_STATE.md
+3b5b25cd17ca1231239103b8fba635bd09d7755345e1c1ba69f347988ac70888  PROJECT_STATE/CURRENT_TASK.md
+e398937afc999470ce0e67c89638c58ae856b9bde9fc61697fb4ac5b2457f030  PROJECT_STATE/TASK_REGISTRY.md
+b70f5f0af9c4f8968e4016dc3ee529a044168a886e926545503038c2e8d80174  PROJECT_STATE/EVIDENCE_INDEX.md
+17d1dfc7bb0456c8dfc8df21512e211b5b58b64cf29dbc515885b68a04018843  PROJECT_STATE/DETAILED_PLAN.md
+415fa2c3e5d760e64a3b427d47d179a597dcbc4425d815273928be7ac954b330  PROJECT_STATE/CHANGELOG.md
+
+## 3. P01-002 Governance Deliverables (3, excluding self)
+6f2a91acf39eff1a356d932982714ae525966356167d252050da4ec1d20f6d0b  PROJECT_STATE/P01-002-CHANGED-FILES.md
+44d891f4e8d8546d8717b18c498f6f5f2b2438d49efae38f0266a8d72fec9dd2  PROJECT_STATE/P01-002-EXECUTION-REPORT.md
+70cf772c52d14be923bdfc507de8e1807fa98547b6dfd7f246aaddc284354eee  PROJECT_STATE/P01-002.patch
+
+## 4. Verified Unchanged Protected Files (3)
+43422300a76f65bbc47c81d2f1598f5685ec9b0f944ee27f3bf2aab220b87af2  metadata.json
+f9aa0dd662b4a6552f37cf974c9a7330c2c3d5c228c35290dc1593295ad58113  debug.keystore
+d1576e578e022c40f028fd60f52ad474a94a8e8312aaaa27710d501ec2404321  debug.keystore.base64

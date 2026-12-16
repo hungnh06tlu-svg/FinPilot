@@ -144,4 +144,18 @@
 - **Task:** `P01-001R3-FINAL` (Strict Governance / Documentation-Only / Minimal Final Reconciliation)
 - **Verified `GitHub/main` Baseline:** `d843568b418ca16ba54303c43c123707ca2c23ce` (`2026-12-16T01:20:05Z`, direct child of `7bedb18f4db8e113abd8a86b59edc4c50fa50bde`, `9` changed paths verified, `106/106` workspace blobs matched prior to edits).
 - **Exact Authorized Scope:** Updated ONLY the `6` permitted `/PROJECT_STATE/` governance documents (`MASTER_STATE.md`, `CURRENT_TASK.md`, `TASK_REGISTRY.md`, `EVIDENCE_INDEX.md`, `DETAILED_PLAN.md`, `CHANGELOG.md`) to remove obsolete `P01-001R3` pending-sync statements and record `d843568` verification; created `0` new files in the repository; preserved `P01-001R3-FINAL-SYNC-RECONCILIATION.md`, `P01-001R3.patch`, `P01-001R3-SHA256-MANIFEST.txt`, all historical `P00`/`P01-001`/`P01-001R2` artifacts, `metadata.json`, source code, Gradle, tests, keystores/`signingConfigs`, `FINANCIAL_RULES.md`, and frozen ADRs untouched; `P01-002` remains `NOT STARTED`.
-- **Sync Status (`EVID-P01-001R3-FINAL`):** **`PATCH GENERATED — SYNC PENDING`** beyond `d843568b418ca16ba54303c43c123707ca2c23ce` (external unified patch + SHA-256 manifest + execution report handed over outside the repository).
+- **GitHub Sync Status (`EVID-P01-001R3-FINAL`):** **`COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`** at commit `584ca0f71018c7796b424c33aaefbea5352f5236` (parent `d843568b418ca16ba54303c43c123707ca2c23ce`, `6` modified docs in `/PROJECT_STATE/`, `106/106` GitHub blobs matched AI Studio workspace prior to `P01-002`).
+
+### `EVID-P01-002` — Domain & Application Contracts (UI Contract & DTOs) (2026-12-15)
+- **Task:** `P01-002` (Owner-Authorized / Core Only)
+- **Verified `GitHub/main` Baseline:** `584ca0f71018c7796b424c33aaefbea5352f5236` (parent `d843568b418ca16ba54303c43c123707ca2c23ce`, `106/106` blobs matched AI Studio workspace prior to edits).
+- **Implementation Delivered:**
+  - `:domain`: `DomainIdentifiers.kt` (`SpaceId`, `AccountId`, `CategoryId`, `TransactionId`), `CurrencyCode.kt` (canonical uppercase, default `VND`, no floating point), and `DomainBaseTypesTest.kt`.
+  - `:application`: `ContractIdentifiers.kt` (`SpaceRef`, `AccountRef`, `CategoryRef`, `TransactionRef`, `ContractCurrency`, `SpaceContext`), `ContractResult.kt` (`AppResult`, `AppError`), `ContractModels.kt` (immutable Input/Output DTOs), `FinPilotApplicationApi.kt`, `DomainContractMapper.kt` (`internal`), and `ApplicationContractsTest.kt`.
+- **Build, Test & Boundary Verification:**
+  - `compile_applet`: `Build succeeded`.
+  - `JAVA_TOOL_OPTIONS="-Duser.home=/home/appuser" ./gradlew :domain:test :application:test :infrastructure:testDebugUnitTest :app:testDebugUnitTest :app:assembleDebug --no-daemon --rerun-tasks --console=plain`: `69` tasks executed, `BUILD SUCCESSFUL`, **`21/21` tests PASS (`0` failures, `0` errors, `0` skipped)**: `:domain:test` (`6/6`), `:application:test` (`8/8`), `:infrastructure:testDebugUnitTest` (`1/1`), `:app:testDebugUnitTest` (`6/6`, including `ArchitectureBoundaryTest` `4/4`).
+  - Gradle `compileClasspath`: `:domain` depends only on `kotlin-stdlib:2.4.21`; `:application` depends only on `:domain` and `kotlin-stdlib:2.4.21`; `:app` `debugCompileClasspath` depends only on `:application`.
+- **Non-Modification Verification:** Zero edits to `:infrastructure`, `:app`, Gradle build scripts, `metadata.json`, `debug.keystore*`, `signingConfigs`, `FINANCIAL_RULES.md`, frozen ADRs, or historical `P00`/`P01-001*` files; `P01-003` remains `NOT STARTED`.
+- **Deliverables Generated (inside `/PROJECT_STATE/`):** `P01-002-EXECUTION-REPORT.md`, `P01-002-CHANGED-FILES.md`, `P01-002-SHA256-MANIFEST.txt`, `P01-002.patch`.
+- **GitHub Sync Status (`EVID-P01-002`):** **`PATCH GENERATED — SYNC PENDING`** beyond verified `GitHub/main` HEAD `584ca0f71018c7796b424c33aaefbea5352f5236`.
