@@ -6,6 +6,20 @@
 
 ---
 
+## [2026-12-15] — P01-003: Repository Interfaces & Space Isolation Guard (`COMPLETE — PATCH GENERATED / SYNC PENDING` beyond `567d15f`)
+
+### Changed & Added
+- Verified live `GitHub/main` HEAD `567d15f1f6da4147266fc8af817d2b508bc40b79` (parent `8b6b3d434592c05c936fad82591293a428ed5e34`, `122/122` blobs matched AI Studio workspace prior to `P01-003` edits).
+- Implemented pure Domain `SpaceIsolationGuard` (`SpaceOwned`, `SpaceIsolationViolationReason`, `SpaceIsolationException`) in `:domain` plus `SpaceIsolationGuardTest` (`3/3 PASS`).
+- Implemented Repository/Gateway Ports & Application Guard in `:application` (`PortModels.kt`, `PortSpaceGuard.kt`, `SpaceRepository`, `ManifestRepository` [distinguishing global registry ops from per-`SpaceId` ops], `BackupRepository`, `LocalCachePort` [optional, non-authoritative], and `AuthGateway` [global account/session-scoped]) plus `RepositoryPortsAndIsolationTest` (`5/5 PASS`).
+- Verified `compile_applet` (`Build succeeded`), `:app:assembleDebug` (`BUILD SUCCESSFUL`), `29/29` unit/boundary/Robolectric tests PASS (`:domain:test` `9/9`, `:application:test` `13/13`, `:infrastructure:testDebugUnitTest` `1/1`, `:app:testDebugUnitTest` `6/6`), and Gradle `compileClasspath` isolation (`:domain` -> `kotlin-stdlib:2.4.21` only; `:application` -> `:domain` only; `:app` -> `:application` only).
+- Generated `PROJECT_STATE/P01-003-EXECUTION-REPORT.md`, `PROJECT_STATE/P01-003-CHANGED-FILES.md`, `PROJECT_STATE/P01-003-SHA256-MANIFEST.txt`, and `PROJECT_STATE/P01-003.patch` (`PATCH GENERATED — SYNC PENDING` beyond `567d15f1f6da4147266fc8af817d2b508bc40b79`).
+
+### Unchanged
+- Zero edits to `:infrastructure`, `:app`, `build.gradle.kts`, `libs.versions.toml`, `metadata.json`, `debug.keystore*`, `signingConfigs`, `FINANCIAL_RULES.md`, frozen ADRs, or historical `P00`/`P01-001*`/`P01-002*` artifacts; `P01-004`–`P01-007` remain `NOT STARTED`.
+
+---
+
 ## [2026-12-15] — P01-002: Domain & Application Contracts (UI Contract & DTOs) (`COMPLETE — PATCH GENERATED / SYNC PENDING` beyond `584ca0f`)
 
 ### Changed & Added

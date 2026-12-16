@@ -1,0 +1,1662 @@
+diff --git a/PROJECT_STATE/CHANGELOG.md b/PROJECT_STATE/CHANGELOG.md
+index ee064df..b88aa00 100644
+--- a/PROJECT_STATE/CHANGELOG.md
++++ b/PROJECT_STATE/CHANGELOG.md
+@@ -6,6 +6,20 @@
+ 
+ ---
+ 
++## [2026-12-15] — P01-003: Repository Interfaces & Space Isolation Guard (`COMPLETE — PATCH GENERATED / SYNC PENDING` beyond `567d15f`)
++
++### Changed & Added
++- Verified live `GitHub/main` HEAD `567d15f1f6da4147266fc8af817d2b508bc40b79` (parent `8b6b3d434592c05c936fad82591293a428ed5e34`, `122/122` blobs matched AI Studio workspace prior to `P01-003` edits).
++- Implemented pure Domain `SpaceIsolationGuard` (`SpaceOwned`, `SpaceIsolationViolationReason`, `SpaceIsolationException`) in `:domain` plus `SpaceIsolationGuardTest` (`3/3 PASS`).
++- Implemented Repository/Gateway Ports & Application Guard in `:application` (`PortModels.kt`, `PortSpaceGuard.kt`, `SpaceRepository`, `ManifestRepository` [distinguishing global registry ops from per-`SpaceId` ops], `BackupRepository`, `LocalCachePort` [optional, non-authoritative], and `AuthGateway` [global account/session-scoped]) plus `RepositoryPortsAndIsolationTest` (`5/5 PASS`).
++- Verified `compile_applet` (`Build succeeded`), `:app:assembleDebug` (`BUILD SUCCESSFUL`), `29/29` unit/boundary/Robolectric tests PASS (`:domain:test` `9/9`, `:application:test` `13/13`, `:infrastructure:testDebugUnitTest` `1/1`, `:app:testDebugUnitTest` `6/6`), and Gradle `compileClasspath` isolation (`:domain` -> `kotlin-stdlib:2.4.21` only; `:application` -> `:domain` only; `:app` -> `:application` only).
++- Generated `PROJECT_STATE/P01-003-EXECUTION-REPORT.md`, `PROJECT_STATE/P01-003-CHANGED-FILES.md`, `PROJECT_STATE/P01-003-SHA256-MANIFEST.txt`, and `PROJECT_STATE/P01-003.patch` (`PATCH GENERATED — SYNC PENDING` beyond `567d15f1f6da4147266fc8af817d2b508bc40b79`).
++
++### Unchanged
++- Zero edits to `:infrastructure`, `:app`, `build.gradle.kts`, `libs.versions.toml`, `metadata.json`, `debug.keystore*`, `signingConfigs`, `FINANCIAL_RULES.md`, frozen ADRs, or historical `P00`/`P01-001*`/`P01-002*` artifacts; `P01-004`–`P01-007` remain `NOT STARTED`.
++
++---
++
+ ## [2026-12-15] — P01-002: Domain & Application Contracts (UI Contract & DTOs) (`COMPLETE — PATCH GENERATED / SYNC PENDING` beyond `584ca0f`)
+ 
+ ### Changed & Added
+diff --git a/PROJECT_STATE/CURRENT_TASK.md b/PROJECT_STATE/CURRENT_TASK.md
+index a35f19f..592c15d 100644
+--- a/PROJECT_STATE/CURRENT_TASK.md
++++ b/PROJECT_STATE/CURRENT_TASK.md
+@@ -1,31 +1,31 @@
+ # CURRENT TASK — FinPilot
+ 
+-**Active Task ID:** `P01-002`  
+-**Title:** `P01-002 — Domain & Application Contracts (UI Contract & DTOs)`  
++**Active Task ID:** `P01-003`  
++**Title:** `P01-003 — Repository Interfaces & Space Isolation Guard`  
+ **Phase:** `P01 — Project and Storage Foundation`  
+-**Status:** `COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN` *(commit `8b6b3d434592c05c936fad82591293a428ed5e34`, parent `584ca0f71018c7796b424c33aaefbea5352f5236`; closeout doc patch `PATCH GENERATED — SYNC PENDING`; `P01-003` `NOT STARTED`)*  
++**Status:** `COMPLETE — PATCH GENERATED / SYNC PENDING` *(executed cleanly from verified baseline `567d15f1f6da4147266fc8af817d2b508bc40b79`; `29/29` tests PASS; `P01-004` `NOT STARTED`)*  
+ **Last Updated:** 2026-12-15  
+ 
+ ---
+ 
+ ## 1. Handoff Context
+ 
+-- Phase `P00` (`P00-DOC-001` through `461b45279f91868cb789b0526d1cc5674cda81cb`) and `P01-001` / `P01-001R2` / `P01-001R3` / `P01-001R3-FINAL` (`737d6ed` -> `7bedb18` -> `d843568` -> `584ca0f71018c7796b424c33aaefbea5352f5236`) are all **`COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`** (`CONF-004` `DEFERRED`).
+-- `P01-002` (Owner-authorized, Core-only) is **`COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`** at commit `8b6b3d434592c05c936fad82591293a428ed5e34` (parent `584ca0f71018c7796b424c33aaefbea5352f5236`, `19` changed paths, `119/119` GitHub blobs matched AI Studio workspace `100%`, `21/21` manifest entries verified):
+-  - **Domain (`:domain`):** Strongly typed, validated, immutable `SpaceId`, `AccountId`, `CategoryId`, `TransactionId`, and `CurrencyCode` (`VND` default, canonical uppercase normalization, zero floating-point math) plus `DomainBaseTypesTest`.
+-  - **Application (`:application`):** Presentation-safe strongly typed contract identifiers & `SpaceContext` (`SpaceRef`, `AccountRef`, `CategoryRef`, `TransactionRef`, `ContractCurrency`), structured `AppResult`/`AppError` sealed models, immutable Input/Output DTOs (`Collections.unmodifiableList` defensive copies, `Long` integer amounts), `FinPilotApplicationApi` sub-contracts, internal `DomainContractMapper`, and `ApplicationContractsTest`.
+-  - **Verification Note:** `compile_applet` PASS, `:app:assembleDebug` PASS, full test run `21/21 PASS` (`:domain:test` `6/6`, `:application:test` `8/8`, `:infrastructure:testDebugUnitTest` `1/1`, `:app:testDebugUnitTest` `6/6`), and Gradle `compileClasspath` isolation were reported by AI Studio in `P01-002-EXECUTION-REPORT.md` / `EVID-P01-002` and were NOT independently re-executed during this documentation-only GitHub sync reconciliation.
+-- `P01-003` MUST REMAIN **`NOT STARTED`** and MUST NOT start without separate explicit owner authorization.
++- Phase `P00` (`P00-DOC-001` through `461b45279f91868cb789b0526d1cc5674cda81cb`) and `P01-001`..`P01-002-FINAL-SYNC` (`567d15f1f6da4147266fc8af817d2b508bc40b79`) are **`COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`**.
++- `P01-003` (Owner-authorized, Core-only) was executed against verified `GitHub/main` baseline `567d15f1f6da4147266fc8af817d2b508bc40b79`:
++  - **Domain (`:domain`, `com.hungnh06tlu.finpilot.domain.isolation`):** Added `SpaceOwned`, `SpaceIsolationViolationReason`, `SpaceIsolationException`, and pure Kotlin `SpaceIsolationGuard` enforcing explicit `SpaceId` validation and cross-Space rejection before state mutation, plus `SpaceIsolationGuardTest` (`3/3 PASS`).
++  - **Application (`:application`, `com.hungnh06tlu.finpilot.application.port`):** Added `PortModels.kt`, `PortSpaceGuard.kt` (reusing `SpaceId`, `AppResult`, `AppError`), `SpaceRepository`, `ManifestRepository` (explicitly distinguishing global registry methods from per-`SpaceId` operations), `BackupRepository`, `LocalCachePort` (strictly optional, non-authoritative, explicit invalidation reasons), and `AuthGateway` (explicitly account/session-global without artificial `SpaceId` coupling), plus `RepositoryPortsAndIsolationTest` (`5/5 PASS`).
++  - **Verification:** `compile_applet` PASS, `:app:assembleDebug` PASS, full test run `29/29 PASS` (`:domain:test` `9/9`, `:application:test` `13/13`, `:infrastructure:testDebugUnitTest` `1/1`, `:app:testDebugUnitTest` `6/6`), and Gradle `compileClasspath` confirmed `:domain` (`kotlin-stdlib` only), `:application` (`:domain` only), and `:app` (`:application` only).
++- `P01-004`, `P01-005`, `P01-006`, and `P01-007` MUST REMAIN **`NOT STARTED`** and MUST NOT start without separate explicit owner authorization.
+ 
+ ---
+ 
+ ## 2. Unresolved Findings
+ 
+-1. **`FIND-002` (GitHub Sync Status):** `P01-002` implementation and artifacts are **`COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`** at `8b6b3d434592c05c936fad82591293a428ed5e34`. Because AI Studio lacks `.git`/push credentials, the `P01-002-FINAL-SYNC-RECONCILIATION` closeout update (`4` `/PROJECT_STATE/` docs) is exported as `PATCH GENERATED — SYNC PENDING` beyond `8b6b3d4`.
+-2. **`CONF-004` (Local Cache Evaluation):** Non-authoritative local cache (`Room` vs `DataStore` vs none) remains deferred to `P01-003` / `P01-006`.
++1. **`FIND-002` (GitHub Sync Pending for `P01-003`):** AI Studio container lacks `.git`/push credentials; `PROJECT_STATE/P01-003.patch` + `PROJECT_STATE/P01-003-SHA256-MANIFEST.txt` are generated against `567d15f1f6da4147266fc8af817d2b508bc40b79` (`PATCH GENERATED — SYNC PENDING`).
++2. **`CONF-004` (Local Cache Evaluation):** `LocalCachePort` is strictly abstract and non-authoritative; concrete local cache evaluation (`Room` vs `DataStore` vs none) remains deferred to `P01-006`.
+ 3. **Container Robolectric `user.home` Note:** Running `:app:testDebugUnitTest` as `uid=0(root)` requires `JAVA_TOOL_OPTIONS="-Duser.home=/home/appuser"` to locate cached offline Robolectric artifacts.
+ 
+ ---
+ 
+ ## 3. Next Task (Blocked Until Explicit Owner Authorization)
+-- **`P01-003` — Repository Interfaces & Space Isolation Guard** — `NOT STARTED` (awaiting separate owner authorization).
++- **`P01-004` — Google Identity Services & Separate Drive OAuth** — `NOT STARTED` (awaiting post-sync verification and separate owner authorization).
+diff --git a/PROJECT_STATE/DETAILED_PLAN.md b/PROJECT_STATE/DETAILED_PLAN.md
+index cd52b8c..8055deb 100644
+--- a/PROJECT_STATE/DETAILED_PLAN.md
++++ b/PROJECT_STATE/DETAILED_PLAN.md
+@@ -34,10 +34,10 @@ Prerequisite: `P00-008` `COMPLETE & APPROVED` *(Satisfied via `P00-008R2`, `SYNC
+ 1. **P01-001 — Repository & Module Foundation (Core + Config) [`COMPLETE` — `P01-001` (`737d6ed`), `P01-001R2` (`7bedb18`), `P01-001R3` (`d843568`), & `P01-001R3-FINAL` (`584ca0f`) `SYNCED & VERIFIED ON GITHUB/MAIN`; `CONF-004` `DEFERRED`]:**
+    - Reconcile Android Gradle project (`FinPilot` naming, unique `applicationId`, and owner-approved cleanup of excluded Firebase/AI dependencies and `.env.example` `GEMINI_API_KEY` noise; `FIND-003` / `CONF-001`–`CONF-004`).
+    - Establish strict 4-layer package/module structure (`domain`, `application`, `infrastructure`, `presentation`) enforcing dependency rules (`ADR-013`–`ADR-018`) and patch/manifest export workflow (`FIND-002`).
+-2. **P01-002 — Domain & Application Contracts (Core) [`COMPLETE — PATCH GENERATED / SYNC PENDING` beyond `584ca0f`]:**
++2. **P01-002 — Domain & Application Contracts (Core) [`COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN` at `8b6b3d4` / `567d15f`]:**
+    - Define initial Domain base types (`SpaceId`, `AccountId`, `CategoryId`, `TransactionId`, `CurrencyCode` default `VND`), Application API / UI Contract interfaces, Input/Output DTOs, and Result/Error sealed models.
+-3. **P01-003 — Repository Interfaces & Space Isolation Guard (Core) [`NOT STARTED`]:**
+-   - Define `SpaceRepository`, `ManifestRepository`, `BackupRepository`, `LocalCachePort` (optional Android non-authoritative local cache; `Room` or `DataStore` evaluated in `P01`, not pre-approved), and `AuthGateway` interfaces with mandatory `spaceId` scoping.
++3. **P01-003 — Repository Interfaces & Space Isolation Guard (Core) [`COMPLETE — PATCH GENERATED / SYNC PENDING` beyond `567d15f`]:**
++   - Define `SpaceRepository`, `ManifestRepository`, `BackupRepository`, `LocalCachePort` (optional non-authoritative local cache port; no concrete Room/DataStore technology selected), `AuthGateway`, and pure `SpaceIsolationGuard` / `PortSpaceGuard` enforcing explicit `SpaceId` scoping.
+ 4. **P01-004 — Google Identity Services & Drive OAuth Separation (Infra):**
+    - Implement Google Sign-In via Google Identity Services and separate Drive OAuth request (`https://www.googleapis.com/auth/drive.appdata`).
+    - Implement mandatory signed-in account vs Drive-authorized account verification guard.
+diff --git a/PROJECT_STATE/EVIDENCE_INDEX.md b/PROJECT_STATE/EVIDENCE_INDEX.md
+index f66d07d..45ed865 100644
+--- a/PROJECT_STATE/EVIDENCE_INDEX.md
++++ b/PROJECT_STATE/EVIDENCE_INDEX.md
+@@ -170,5 +170,20 @@
+   - `PROJECT_STATE/P01-002.patch` matched `git diff 584ca0f..8b6b3d4` excluding `P01-002.patch` and `P01-002-SHA256-MANIFEST.txt` byte-for-byte.
+ - **Test Evidence Boundary:** Test results (`21/21` PASS, `compile_applet` PASS, `:app:assembleDebug` PASS) originate from `EVID-P01-002` / `P01-002-EXECUTION-REPORT.md` and were NOT independently re-executed during this documentation-only closeout.
+ - **Authorized Scope:** Updated ONLY `MASTER_STATE.md`, `CURRENT_TASK.md`, `TASK_REGISTRY.md`, and `EVIDENCE_INDEX.md`; preserved all source code, tests, Gradle files, `metadata.json`, keystores, Financial Rules, frozen ADRs, and historical `P00`/`P01-001` artifacts; `P01-003` remains `NOT STARTED`.
+-- **Deliverables Generated (inside `/PROJECT_STATE/`):** `P01-002-FINAL-SYNC-RECONCILIATION-REPORT.md`, `P01-002-FINAL-SYNC-RECONCILIATION.patch`, `P01-002-FINAL-SYNC-SHA256-MANIFEST.txt` (**`PATCH GENERATED — SYNC PENDING`** beyond `8b6b3d4`).
++- **Deliverables Generated (inside `/PROJECT_STATE/`):** `P01-002-FINAL-SYNC-RECONCILIATION-REPORT.md`, `P01-002-FINAL-SYNC-RECONCILIATION.patch`, `P01-002-FINAL-SYNC-SHA256-MANIFEST.txt` (**`SYNCED & VERIFIED ON GITHUB/MAIN`** at commit `567d15f1f6da4147266fc8af817d2b508bc40b79`, parent `8b6b3d434592c05c936fad82591293a428ed5e34`; `122/122` GitHub blobs matched AI Studio workspace prior to `P01-003`).
++
++### `EVID-P01-003` — Repository Interfaces & Space Isolation Guard (2026-12-15)
++- **Task:** `P01-003` (Strict Governance / Owner Authorized / Core Only)
++- **Verified `GitHub/main` Baseline:** `567d15f1f6da4147266fc8af817d2b508bc40b79` (parent `8b6b3d434592c05c936fad82591293a428ed5e34`, `122/122` blobs matched AI Studio workspace prior to edits).
++- **Implementation Delivered:**
++  - `:domain`: `SpaceIsolationGuard.kt` (`SpaceOwned`, `SpaceIsolationViolationReason`, `SpaceIsolationException`, `SpaceIsolationGuard`) and `SpaceIsolationGuardTest.kt`.
++  - `:application`: `PortModels.kt`, `PortSpaceGuard.kt`, `SpaceRepository.kt`, `ManifestRepository.kt` (explicitly separating global manifest registry ops from per-`SpaceId` ops), `BackupRepository.kt`, `LocalCachePort.kt` (strictly optional, non-authoritative, invalidation reasons), `AuthGateway.kt` (global account/session-scoped exception without artificial `SpaceId`), and `RepositoryPortsAndIsolationTest.kt`.
++- **Build, Test & Boundary Verification:**
++  - `compile_applet`: `Build succeeded - the applet is compiled`.
++  - `JAVA_TOOL_OPTIONS="-Duser.home=/home/appuser" ./gradlew :domain:test :application:test :infrastructure:testDebugUnitTest :app:testDebugUnitTest :app:assembleDebug --no-daemon --rerun-tasks --console=plain`: `69` actionable tasks executed, `BUILD SUCCESSFUL`, **`29/29` tests PASS (`0` failures, `0` errors, `0` skipped)**: `:domain:test` (`9/9`), `:application:test` (`13/13`), `:infrastructure:testDebugUnitTest` (`1/1`), `:app:testDebugUnitTest` (`6/6`, including `ArchitectureBoundaryTest` `4/4`).
++  - Gradle `compileClasspath`: `:domain` depends only on `kotlin-stdlib:2.4.21`; `:application` depends only on `:domain` and `kotlin-stdlib:2.4.21`; `:app` `debugCompileClasspath` depends only on `:application`.
++- **Non-Modification Verification:** Zero edits to `:infrastructure/**`, `:app/**`, Gradle build scripts, `metadata.json`, `debug.keystore*`, `signingConfigs`, `FINANCIAL_RULES.md`, frozen ADRs, or historical `P00`/`P01-001*`/`P01-002*` artifacts; `P01-004`–`P01-007` remain `NOT STARTED`.
++- **Deliverables Generated (inside `/PROJECT_STATE/`):** `P01-003-EXECUTION-REPORT.md`, `P01-003-CHANGED-FILES.md`, `P01-003-SHA256-MANIFEST.txt`, `P01-003.patch`.
++- **GitHub Sync Status (`EVID-P01-003`):** **`PATCH GENERATED — SYNC PENDING`** beyond verified `GitHub/main` HEAD `567d15f1f6da4147266fc8af817d2b508bc40b79`.
++
+ 
+diff --git a/PROJECT_STATE/MASTER_STATE.md b/PROJECT_STATE/MASTER_STATE.md
+index bbffd98..4e0edc4 100644
+--- a/PROJECT_STATE/MASTER_STATE.md
++++ b/PROJECT_STATE/MASTER_STATE.md
+@@ -2,7 +2,7 @@
+ 
+ **Document ID:** P00-MASTER-STATE  
+ **Last Updated:** 2026-12-15  
+-**Current Phase:** `P01 — Project and Storage Foundation` *(Stage: `P01-001`..`P01-001R3-FINAL` [`584ca0f`] & `P01-002` [`8b6b3d4`] `COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`; `P01-002-FINAL-SYNC-RECONCILIATION` `PATCH GENERATED — SYNC PENDING` beyond `8b6b3d4`; `P01-003` `NOT STARTED`)*  
++**Current Phase:** `P01 — Project and Storage Foundation` *(Stage: `P01-001`..`P01-002-FINAL-SYNC` [`567d15f`] `COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`; `P01-003` `COMPLETE — PATCH GENERATED / SYNC PENDING` beyond `567d15f`; `P01-004` `NOT STARTED`)*  
+ **Phase P00 Status:** `COMPLETE & APPROVED` *(Owner approved `P00-008` closure; `P00-008R2` `e997620`, `P00-008R3` `95a30a5`, `P00-008R3R1` `530722c`, `d19c06b`, and `461b452` are `SYNCED & VERIFIED ON GITHUB/MAIN`)*  
+ 
+ ---
+@@ -12,7 +12,7 @@
+ | Phase | Name | Status | Gate Note |
+ | :--- | :--- | :--- | :--- |
+ | **P00** | Foundation | `COMPLETE` | `P00-DOC-001` through `461b452` (`COMPLETE & APPROVED`, `SYNCED & VERIFIED ON GITHUB/MAIN`) |
+-| **P01** | Project and Storage Foundation | `IN PROGRESS` | `P01-001`..`P01-001R3-FINAL` (`584ca0f`) & `P01-002` (`8b6b3d4`) **`COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`** (`CONF-004` `DEFERRED`; `P01-002` tests `21/21` PASS reported in `EVID-P01-002`, not re-run in closeout); `P01-002-FINAL-SYNC-RECONCILIATION` `PATCH GENERATED — SYNC PENDING`; **`P01-003` `NOT STARTED`** |
++| **P01** | Project and Storage Foundation | `IN PROGRESS` | `P01-001`..`P01-002-FINAL-SYNC` (`567d15f`) **`COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`** (`CONF-004` `DEFERRED` — cache port abstract only); **`P01-003` `COMPLETE — PATCH GENERATED / SYNC PENDING`** beyond `567d15f` (`29/29` tests PASS); **`P01-004`–`P01-007` `NOT STARTED`** |
+ | **P02** | Financial Core | `NOT STARTED` | Blocked until `P01` COMPLETE |
+ | **P03** | Accounts and Transfers | `NOT STARTED` | Blocked until `P02` COMPLETE |
+ | **P04** | UI Foundation and Transaction UX | `NOT STARTED` | Blocked until `P03` COMPLETE |
+@@ -39,10 +39,11 @@
+   - `7bedb18f4db8e113abd8a86b59edc4c50fa50bde` (`2026-12-15T05:40:22Z`, parent `737d6ed12036222e1c38e4fb480e9b3323b7130e`): `P01-001R2` Owner Option B `/metadata.json` finalization & post-sync governance reconciliation (`10` changed paths: `metadata.json` + `9` `/PROJECT_STATE/` docs/artifacts; `103/103` GitHub blobs matched).
+   - `d843568b418ca16ba54303c43c123707ca2c23ce` (`2026-12-16T01:20:05Z`, parent `7bedb18f4db8e113abd8a86b59edc4c50fa50bde`): `P01-001R3` final sync reconciliation (`9` changed paths all inside `/PROJECT_STATE/`; `106/106` blobs matched).
+   - `584ca0f71018c7796b424c33aaefbea5352f5236` (`2026-12-16T02:21:00Z`, parent `d843568b418ca16ba54303c43c123707ca2c23ce`): `P01-001R3-FINAL` governance state reconciliation (`docs(state): update project state for P01-001R3-FINAL reconciliation`; `6` modified docs inside `/PROJECT_STATE/`, `0` application source changes).
+-  - `8b6b3d434592c05c936fad82591293a428ed5e34` (`2026-12-16T10:28:44+07:00`, parent `584ca0f71018c7796b424c33aaefbea5352f5236`): `P01-002` Domain & Application Contracts + deliverables (`docs(state): update project state to mark P01-002 complete`; `19` changed paths: `3` `:domain` files, `6` `:application` files, `6` modified `/PROJECT_STATE/` docs, `4` added `P01-002*` deliverables; `119/119` GitHub blobs matched AI Studio workspace `100%` and `21/21` manifest entries verified).
++  - `8b6b3d434592c05c936fad82591293a428ed5e34` (`2026-12-16T10:28:44+07:00`, parent `584ca0f71018c7796b424c33aaefbea5352f5236`): `P01-002` Domain & Application Contracts + deliverables (`docs(state): update project state to mark P01-002 complete`; `19` changed paths).
++  - `567d15f1f6da4147266fc8af817d2b508bc40b79` (parent `8b6b3d434592c05c936fad82591293a428ed5e34`, verified `P01-003` baseline): `P01-002-FINAL-SYNC` closeout reconciliation (`docs(state): update project state for P01-002 sync reconciliation`; `122/122` GitHub blobs matched AI Studio workspace `100%` prior to `P01-003` edits).
+ - **Development Environment & Target Platform:** Google AI Studio -> **Android application (Kotlin + Jetpack Compose)** (`ADR-018`).
+-- **Workspace Git Connectivity (`FIND-002` Operational Environment Constraint):** `P01-001` (`737d6ed`), `P01-001R2` (`7bedb18`), `P01-001R3` (`d843568`), `P01-001R3-FINAL` (`584ca0f`), and `P01-002` (`8b6b3d434592c05c936fad82591293a428ed5e34`) are all **`COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`**. Because the AI Studio container has **no `.git` directory, no `origin` remote, and no GitHub push credentials**, the `P01-002-FINAL-SYNC-RECONCILIATION` closeout state update is exported as `PROJECT_STATE/P01-002-FINAL-SYNC-RECONCILIATION.patch` + `PROJECT_STATE/P01-002-FINAL-SYNC-SHA256-MANIFEST.txt` against `8b6b3d434592c05c936fad82591293a428ed5e34` (`PATCH GENERATED — SYNC PENDING`).
+-- **Application Code & Metadata Status:** Domain base types (`SpaceId`, `AccountId`, `CategoryId`, `TransactionId`, `CurrencyCode` default `VND`) and Application API / UI Contracts (`ContractIdentifiers`, `AppResult`/`AppError`, DTOs, `FinPilotApplicationApi`, internal `DomainContractMapper`) are synced on `GitHub/main` at `8b6b3d4` (`21/21` unit/boundary/Robolectric tests, `compile_applet`, and `:app:assembleDebug` reported PASS in `EVID-P01-002`; not independently re-executed during this documentation-only closeout). Zero edits to `:infrastructure`, `:app`, `metadata.json`, `debug.keystore*`, `signingConfigs`, `FINANCIAL_RULES.md`, or frozen ADRs.
++- **Workspace Git Connectivity (`FIND-002` Operational Environment Constraint):** `P01-001` (`737d6ed`), `P01-001R2` (`7bedb18`), `P01-001R3` (`d843568`), `P01-001R3-FINAL` (`584ca0f`), `P01-002` (`8b6b3d4`), and `P01-002-FINAL-SYNC` (`567d15f1f6da4147266fc8af817d2b508bc40b79`) are all **`COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`**. Because the AI Studio container has **no `.git` directory, no `origin` remote, and no GitHub push credentials**, `P01-003` deliverables are exported as `PROJECT_STATE/P01-003.patch` + `PROJECT_STATE/P01-003-SHA256-MANIFEST.txt` against `567d15f1f6da4147266fc8af817d2b508bc40b79` (`PATCH GENERATED — SYNC PENDING`).
++- **Application Code & Metadata Status:** Domain base types, pure `SpaceIsolationGuard` (`SpaceOwned`, `SpaceIsolationException`), Application UI Contracts, and Repository/Gateway Ports (`SpaceRepository`, `ManifestRepository`, `BackupRepository`, `LocalCachePort`, `AuthGateway`, `PortSpaceGuard`) are implemented in `:domain` and `:application` (`29/29` unit/boundary/Robolectric tests PASS, `compile_applet` PASS, `:app:assembleDebug` PASS). Zero edits to `:infrastructure`, `:app`, Gradle files, `metadata.json`, `debug.keystore*`, `signingConfigs`, `FINANCIAL_RULES.md`, or frozen ADRs.
+ 
+ ---
+ 
+@@ -53,12 +54,12 @@
+ | `CONF-001` (`FIND-003`) | Removed `firebase-bom`, `firebase-ai`, `firebase-appcheck-*`, `google-services`, `secrets` plugin, `googleServices.missing.passthrough`, and commented `firebase-firestore` / `firebase-auth` | Firestore, Firebase Auth, Firebase RTDB, Cloud SQL, and AI advisory strictly excluded (`ADR-006`, `ADR-012`) | **Resolved & `SYNCED & VERIFIED ON GITHUB/MAIN` (`737d6ed`)** |
+ | `CONF-002` (`FIND-003`) | `.env.example` cleaned (`737d6ed`); Owner Option B `/metadata.json` (`"name": "FinPilot"`, `"description": "Personal finance management Android application."`, `MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API` preserved) synced (`7bedb18`) | AI financial advisory excluded from MVP (`ADR-012`); Option B approved by Owner | **Resolved & `SYNCED & VERIFIED ON GITHUB/MAIN` (`737d6ed` + `7bedb18`)** |
+ | `CONF-003` (`FIND-003`) | Android project identity (`737d6ed`) and `metadata.json` `"name"` / `"description"` (`7bedb18`) aligned to **FinPilot** | Canonical product identity is **FinPilot** | **Resolved & `SYNCED & VERIFIED ON GITHUB/MAIN` (`737d6ed` + `7bedb18`)** |
+-| `CONF-004` (`FIND-003`) | Unused `androidx.room.*` / KSP `room-compiler` removed (`737d6ed`); neither `Room` nor `DataStore` implemented in `:infrastructure` or `:domain` | Optional **Android non-authoritative local cache** only (`ADR-009`, `ADR-018`); Drive `AppDataFolder` is source of truth | **Validly `DEFERRED` to `P01-003`/`P01-006` (no premature cache added)** |
+-| `CONF-005` (`FIND-002`) | `P01-001` (`737d6ed`), `P01-001R2` (`7bedb18`), `P01-001R3` (`d843568`), `P01-001R3-FINAL` (`584ca0f`), and `P01-002` (`8b6b3d434592c05c936fad82591293a428ed5e34`) are all **`COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`**. Container lacks `.git`/push credentials (`FIND-002`), so this closeout state update is exported via `PROJECT_STATE/P01-002-FINAL-SYNC-RECONCILIATION.patch` | `hungnh06tlu-svg/FinPilot` (`main`) is canonical repository truth (`AI_GOVERNANCE.md` §5) | **`P01-002` `COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN` (`8b6b3d4`)**; closeout docs `PATCH GENERATED — SYNC PENDING` |
++| `CONF-004` (`FIND-003`) | Unused `androidx.room.*` / KSP `room-compiler` removed (`737d6ed`); `P01-003` defined strictly abstract `LocalCachePort` (no concrete Room/DataStore/SQLite implementation or dependencies) | Optional **Android non-authoritative local cache** only (`ADR-009`, `ADR-018`); Drive `AppDataFolder` is source of truth | **Abstract `LocalCachePort` defined (`P01-003`); concrete cache evaluation remains `DEFERRED` to `P01-006`** |
++| `CONF-005` (`FIND-002`) | `P01-001`..`P01-002-FINAL-SYNC` (`567d15f1f6da4147266fc8af817d2b508bc40b79`) are **`COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`**. Container lacks `.git`/push credentials (`FIND-002`), so `P01-003` changes are exported via `PROJECT_STATE/P01-003.patch` + `PROJECT_STATE/P01-003-SHA256-MANIFEST.txt` | `hungnh06tlu-svg/FinPilot` (`main`) is canonical repository truth (`AI_GOVERNANCE.md` §5) | **`P01-003` `COMPLETE — PATCH GENERATED / SYNC PENDING` beyond `567d15f`** |
+ 
+ ---
+ 
+ ## 4. Next Authorized Step
+ 
+-1. **Optional GitHub Sync (Closeout Docs):** Apply `PROJECT_STATE/P01-002-FINAL-SYNC-RECONCILIATION.patch` + deliverables onto `GitHub/main` commit `8b6b3d434592c05c936fad82591293a428ed5e34`.
+-2. **Next Core Task (`NOT STARTED`):** **`P01-003 — Repository Interfaces & Space Isolation Guard`** MUST REMAIN **`NOT STARTED`** and MUST NOT begin without explicit separate owner authorization.
++1. **GitHub Sync (`P01-003`):** Apply `PROJECT_STATE/P01-003.patch` + `P01-003-SHA256-MANIFEST.txt` onto `GitHub/main` commit `567d15f1f6da4147266fc8af817d2b508bc40b79` and verify live sync on `main`.
++2. **Next Core Task (`NOT STARTED`):** **`P01-004 — Google Identity Services & Separate Drive OAuth`** (as well as `P01-005`, `P01-006`, `P01-007`) MUST REMAIN **`NOT STARTED`** and MUST NOT begin without explicit separate owner authorization.
+diff --git a/PROJECT_STATE/P01-003-CHANGED-FILES.md b/PROJECT_STATE/P01-003-CHANGED-FILES.md
+new file mode 100644
+index 0000000..e5484e3
+--- /dev/null
++++ b/PROJECT_STATE/P01-003-CHANGED-FILES.md
+@@ -0,0 +1,46 @@
++# P01-003 CHANGED FILES — FinPilot
++
++**Task:** `P01-003 — Repository Interfaces & Space Isolation Guard`  
++**Verified Baseline Commit:** `567d15f1f6da4147266fc8af817d2b508bc40b79`  
++**Execution Date:** 2026-12-15  
++
++---
++
++## 1. Created Implementation & Test Files (`10`)
++
++### `:domain` Module (`2`)
++1. `domain/src/main/kotlin/com/hungnh06tlu/finpilot/domain/isolation/SpaceIsolationGuard.kt` — `SpaceOwned` marker, `SpaceIsolationViolationReason`, `SpaceIsolationException`, and pure Kotlin `SpaceIsolationGuard` enforcing explicit `SpaceId` validation and cross-Space mismatch rejection.
++2. `domain/src/test/kotlin/com/hungnh06tlu/finpilot/domain/isolation/SpaceIsolationGuardTest.kt` — Pure JVM unit tests verifying matching `SpaceId` acceptance, cross-Space rejection, mixed-collection rejection, and rejection of null/blank/invalid `SpaceId` inputs.
++
++### `:application` Module (`8`)
++3. `application/src/main/kotlin/com/hungnh06tlu/finpilot/application/port/PortModels.kt` — Immutable port models (`BackupHandle`, `SpaceRemoteMetadata`, `SpaceDocumentSnapshot`, `SpaceDocumentWrite`, `SpaceDeletePrecondition`, `ManifestSpaceEntry`, `SpaceManifestSnapshot`, `SpaceManifestWrite`, `SpaceBackupDescriptor`, `CreateSpaceBackupRequest`, `SpaceBackupSnapshot`, `CacheInvalidationReason`, `CachedSpaceEntry`, `DriveScopeStatus`, `AccountMatchStatus`, `AuthenticatedAccount`, `AuthSessionSnapshot`).
++4. `application/src/main/kotlin/com/hungnh06tlu/finpilot/application/port/PortSpaceGuard.kt` — Application-layer guard bridge (`PortSpaceGuard`, `SpaceIsolationException.toAppError()`) mapping Domain `SpaceIsolationGuard` failures into existing `AppResult`/`AppError` models without duplicating `SpaceId` or `AppError`.
++5. `application/src/main/kotlin/com/hungnh06tlu/finpilot/application/port/SpaceRepository.kt` — Space-scoped `SpaceRepository` persistence port requiring explicit `SpaceId` on all operations.
++6. `application/src/main/kotlin/com/hungnh06tlu/finpilot/application/port/ManifestRepository.kt` — `ManifestRepository` explicitly distinguishing global registry operations (`loadGlobalManifest`, `saveGlobalManifest`) from per-`SpaceId` manifest operations (`getSpaceEntry`, `upsertSpaceEntry`, `removeSpaceEntry`, `setActiveSpace`).
++7. `application/src/main/kotlin/com/hungnh06tlu/finpilot/application/port/BackupRepository.kt` — Space-scoped `BackupRepository` port requiring explicit `SpaceId` for listing, creating, loading, and pruning backups.
++8. `application/src/main/kotlin/com/hungnh06tlu/finpilot/application/port/LocalCachePort.kt` — Strictly optional, non-authoritative `LocalCachePort` with explicit `SpaceId` operations and documented cache invalidation/purge triggers (`ACCOUNT_SWITCH`, `SIGN_OUT`, `SPACE_SWITCH`, `INTEGRITY_MISMATCH`).
++9. `application/src/main/kotlin/com/hungnh06tlu/finpilot/application/port/AuthGateway.kt` — Account/session-global `AuthGateway` port without artificial `SpaceId` coupling.
++10. `application/src/test/kotlin/com/hungnh06tlu/finpilot/application/port/RepositoryPortsAndIsolationTest.kt` — Pure JVM tests verifying Space-scoped port signatures, `ManifestRepository` global-vs-Space split, `AuthGateway` global identity scope, `PortSpaceGuard` & fake in-memory isolation/cache semantics, and Presentation boundary isolation.
++
++---
++
++## 2. Modified Governance Documents (`6`, inside `/PROJECT_STATE/`)
++1. `PROJECT_STATE/MASTER_STATE.md`
++2. `PROJECT_STATE/CURRENT_TASK.md`
++3. `PROJECT_STATE/TASK_REGISTRY.md`
++4. `PROJECT_STATE/EVIDENCE_INDEX.md`
++5. `PROJECT_STATE/DETAILED_PLAN.md`
++6. `PROJECT_STATE/CHANGELOG.md`
++
++---
++
++## 3. Created Governance Deliverables (`4`, inside `/PROJECT_STATE/`)
++1. `PROJECT_STATE/P01-003-EXECUTION-REPORT.md` *(included in `P01-003.patch`)*
++2. `PROJECT_STATE/P01-003-CHANGED-FILES.md` *(included in `P01-003.patch`)*
++3. `PROJECT_STATE/P01-003.patch` *(Git patch against `567d15f1f6da4147266fc8af817d2b508bc40b79`)*
++4. `PROJECT_STATE/P01-003-SHA256-MANIFEST.txt` *(SHA-256 verification manifest)*
++
++---
++
++## 4. Explicitly Unchanged Files
++- Zero changes to `:infrastructure/**`, `:app/**`, `build.gradle.kts`, `settings.gradle.kts`, `gradle/libs.versions.toml`, `metadata.json`, `debug.keystore`, `debug.keystore.base64`, `FINANCIAL_RULES.md`, `ARCHITECTURE_DECISION_LOG.md`, `P01-002` source/test files, or any historical `P00`/`P01-001*`/`P01-002*` artifact.
+diff --git a/PROJECT_STATE/P01-003-EXECUTION-REPORT.md b/PROJECT_STATE/P01-003-EXECUTION-REPORT.md
+new file mode 100644
+index 0000000..b479213
+--- /dev/null
++++ b/PROJECT_STATE/P01-003-EXECUTION-REPORT.md
+@@ -0,0 +1,76 @@
++# P01-003 EXECUTION REPORT — FinPilot
++
++**Project:** FinPilot  
++**Canonical Repository:** `https://github.com/hungnh06tlu-svg/FinPilot` (`main`)  
++**Task:** `P01-003 — Repository Interfaces & Space Isolation Guard`  
++**Verified Baseline Commit:** `567d15f1f6da4147266fc8af817d2b508bc40b79` *(parent `8b6b3d434592c05c936fad82591293a428ed5e34`)*  
++**Execution Date:** 2026-12-15  
++**Mode:** `STRICT GOVERNANCE / OWNER AUTHORIZED / CORE ONLY`  
++
++---
++
++## 1. Scope and Owner Authorization
++- **Owner Authorization:** Explicitly authorized by project owner for `P01-003 — Repository Interfaces & Space Isolation Guard` (`CORE ONLY`).
++- **Authorized Scope:**
++  - Define minimal, testable abstractions in `:domain` and `:application`: `SpaceRepository`, `ManifestRepository`, `BackupRepository`, `LocalCachePort`, `AuthGateway`, and reusable `SpaceIsolationGuard` / `PortSpaceGuard`.
++  - Add pure JVM unit tests covering Space isolation enforcement, repository port signatures, global semantic exceptions, optional non-authoritative cache contracts, and 4-layer dependency boundaries.
++  - Update current-state `/PROJECT_STATE/` docs and generate `P01-003` deliverables.
++- **Explicit Exclusions Observed:** Zero edits to `:infrastructure/**`, `:app/**`, Gradle files, `metadata.json`, `debug.keystore*`, `signingConfigs`, `FINANCIAL_RULES.md`, frozen ADRs, or historical `P00`/`P01-001*`/`P01-002*` artifacts; no Google Sign-In/Drive SDK/AppDataFolder/write-queue/Room/DataStore/P02 entity/Compose UI/Firebase/Gemini code added; `P01-004`–`P01-007` remain `NOT STARTED`.
++
++## 2. Verified Baseline and Pre-Execution Audit
++- Verified live `GitHub/main` HEAD == `567d15f1f6da4147266fc8af817d2b508bc40b79` (parent `8b6b3d434592c05c936fad82591293a428ed5e34`, commit message `docs(state): update project state for P01-002 sync reconciliation`).
++- Compared all `122/122` tracked GitHub blobs at `567d15f` against the AI Studio workspace (`MISSING_IN_WS: []`, `MISMATCHED_IN_WS: []`; extra workspace files were solely `debug.keystore` and `debug.keystore.base64`).
++- Read all required `/PROJECT_STATE/` governance, architecture, storage, sync, financial, and plan documents prior to making any edits.
++
++## 3. Existing Architecture and Code Findings
++- `:domain` (`kotlin-jvm`, `kotlin-stdlib` only) already contained `SpaceId`, `AccountId`, `CategoryId`, `TransactionId`, and `CurrencyCode` (`VND` default).
++- `:application` (`kotlin-jvm`, depends only on `:domain`) already contained Presentation-facing `FinPilotApplicationApi`, `SpaceRef`, `SpaceContext`, `AppResult`/`AppError` (including `CrossSpaceViolation`, `AuthorizationError`, `ConflictError`), `SpaceKind`, `BackupKind`, and internal `DomainContractMapper`.
++- `:infrastructure` (`android-library`) depends on `:application` and `:domain`; `:app` (`android-application`) depends exclusively on `:application`.
++
++## 4. Implementation Details and Interface Placement Rationale
++- **`:domain` (`com.hungnh06tlu.finpilot.domain.isolation.SpaceIsolationGuard`):**
++  - Placed `SpaceOwned`, `SpaceIsolationViolationReason`, `SpaceIsolationException`, and pure `SpaceIsolationGuard` in `:domain` because Space Isolation (`FINANCIAL_RULES.md` §2) is a Domain Core invariant independent of Android, UI, and persistence providers (`ADR-017`). Future `P02`/`P03` Domain entities and Application services can invoke it directly.
++- **`:application` (`com.hungnh06tlu.finpilot.application.port`):**
++  - Placed `SpaceRepository`, `ManifestRepository`, `BackupRepository`, `LocalCachePort`, `AuthGateway`, `PortModels.kt`, and `PortSpaceGuard.kt` in `:application.port` so ports reuse `SpaceId` / `CurrencyCode` (`:domain`) and `AppResult` / `AppError` / `SpaceKind` / `BackupKind` (`:application.contract`) without duplicating `SpaceId`, `SpaceRef`, `AppResult`, or `AppError`, and without introducing Android/Drive/cache-provider dependencies into `:domain` or `:application`.
++  - Kept `FinPilotApplicationApi` (`com.hungnh06tlu.finpilot.application.contract`) completely untouched and isolated from `:application.port` and `:domain`.
++
++## 5. Space Isolation Design and Global-Operation Exceptions
++- **Space-Scoped Repositories (`SpaceRepository`, `BackupRepository`):** Every read, exists, metadata, save, delete, list, backup-create, and backup-load operation requires explicit `SpaceId`. Write/backup payloads implement `SpaceOwned` (`override val spaceId: SpaceId`), verified against the parameter `SpaceId` via `SpaceIsolationGuard` / `PortSpaceGuard` before mutation. No unscoped cross-Space list/query methods exist.
++- **`ManifestRepository` Global Registry Exception (`ADR-007`):** `loadGlobalManifest()` and `saveGlobalManifest(...)` operate on the user's central `manifest.json` index and are explicitly separated from Space-scoped operations (`getSpaceEntry`, `upsertSpaceEntry`, `removeSpaceEntry`, `setActiveSpace`), all of which require explicit `SpaceId`.
++- **`AuthGateway` Global Identity Exception (`ADR-004`):** Authentication and Drive `drive.appdata` scope verification (`getCurrentSession`, `verifyAccountMatch`, `requestSignIn`, `requestDriveAppDataScope`, `signOut`) belong to account/session identity, not a Space; no artificial `SpaceId` parameter is added.
++- **`LocalCachePort` Non-Authoritative & Optional Cache (`ADR-009`, `ADR-018`):** `readSpaceCache`, `writeSpaceCache`, and `invalidateSpaceCache` require explicit `SpaceId`, while `purgeAllCaches(reason)` supports explicit global invalidation on `ACCOUNT_SWITCH`, `SIGN_OUT`, `INTEGRITY_MISMATCH`, or `MANUAL_CLEAR`. No concrete `Room`/`DataStore`/SQLite library or dependency was added.
++
++## 6. Exact Changed-File List
++See `PROJECT_STATE/P01-003-CHANGED-FILES.md` for the itemized list (`2` files in `:domain`, `8` files in `:application`, `6` updated `/PROJECT_STATE/` docs, and `4` `P01-003` deliverables).
++
++## 7. Test/Build Commands and Actual Results
++- **`compile_applet`:** Exit `0` — `Build succeeded - the applet is compiled`.
++- **`JAVA_TOOL_OPTIONS="-Duser.home=/home/appuser" ./gradlew :domain:test :application:test :infrastructure:testDebugUnitTest :app:testDebugUnitTest :app:assembleDebug --no-daemon --rerun-tasks --console=plain`:** Exit `0` (`69 actionable tasks: 69 executed`, `BUILD SUCCESSFUL`).
++  - `:domain:test`: `9/9 PASS` (`DomainLayerBoundaryTest`: `1/1`, `DomainBaseTypesTest`: `5/5`, `SpaceIsolationGuardTest`: `3/3`)
++  - `:application:test`: `13/13 PASS` (`ApplicationLayerBoundaryTest`: `1/1`, `ApplicationContractsTest`: `7/7`, `RepositoryPortsAndIsolationTest`: `5/5`)
++  - `:infrastructure:testDebugUnitTest`: `1/1 PASS` (`InfrastructureLayerBoundaryTest`: `1/1`)
++  - `:app:testDebugUnitTest`: `6/6 PASS` (`ArchitectureBoundaryTest`: `4/4`, `ExampleRobolectricTest`: `1/1`, `ExampleUnitTest`: `1/1`)
++  - **Total:** **`29/29 PASS` (`0` failures, `0` errors, `0` skipped)**.
++
++## 8. Architecture/Dependency Boundary Verification
++- **`JAVA_TOOL_OPTIONS="-Duser.home=/home/appuser" ./gradlew :domain:dependencies --configuration compileClasspath :application:dependencies --configuration compileClasspath :app:dependencies --configuration debugCompileClasspath --no-daemon --console=plain`:**
++  - `:domain` `compileClasspath`: `org.jetbrains.kotlin:kotlin-stdlib:2.4.21` ONLY.
++  - `:application` `compileClasspath`: `org.jetbrains.kotlin:kotlin-stdlib:2.4.21` + `project :domain` ONLY.
++  - `:app` `debugCompileClasspath`: depends ONLY on `project :application` (zero direct `:domain` or `:infrastructure` dependency).
++- `ArchitectureBoundaryTest` (`4/4 PASS`), `ApplicationContractsTest.publicApplicationContractSurfaceDoesNotExposeDomainOrInfraTypes`, and `RepositoryPortsAndIsolationTest.presentationContractAndAppSourcesDoNotExposeOrImportPortsOrDomain` verified strict 4-layer isolation (`ADR-013`–`ADR-017`).
++
++## 9. Regression and Non-Modification Verification
++- All `21` prior unit/boundary/Robolectric tests continue to pass alongside `8` new `P01-003` tests (`29/29 PASS`).
++- Verified zero edits to `:infrastructure/**`, `:app/**`, Gradle build/catalog files, `metadata.json`, `debug.keystore*`, `signingConfigs`, `FINANCIAL_RULES.md`, frozen ADRs, `P01-002` source/test files, and historical `P00`/`P01-001*`/`P01-002*` artifacts.
++
++## 10. Unresolved Findings and Final Status
++- **`FIND-002`:** AI Studio lacks `.git`/push credentials; `P01-003` changes are exported via `PROJECT_STATE/P01-003.patch` + `PROJECT_STATE/P01-003-SHA256-MANIFEST.txt`.
++- **`CONF-004`:** Concrete local cache evaluation (`Room` vs `DataStore` vs none) remains `DEFERRED` to `P01-006`.
++- **Container Robolectric note:** Running Robolectric `:app:testDebugUnitTest` as `root` requires `JAVA_TOOL_OPTIONS="-Duser.home=/home/appuser"`.
++- **Final Status:** **`COMPLETE — PATCH GENERATED / SYNC PENDING`** (all 10 acceptance criteria verified PASS).
++
++## 11. GitHub Synchronization Status
++- **`PATCH GENERATED — SYNC PENDING`** beyond verified `GitHub/main` parent commit `567d15f1f6da4147266fc8af817d2b508bc40b79`.
++
++## 12. Next Task and Authorization Gate
++- **`P01-004 — Google Identity Services & Separate Drive OAuth`** (along with `P01-005`, `P01-006`, `P01-007`) remains **`NOT STARTED`** and blocked until external GitHub sync verification and separate explicit owner authorization.
+diff --git a/PROJECT_STATE/TASK_REGISTRY.md b/PROJECT_STATE/TASK_REGISTRY.md
+index c2debed..07be90f 100644
+--- a/PROJECT_STATE/TASK_REGISTRY.md
++++ b/PROJECT_STATE/TASK_REGISTRY.md
+@@ -2,7 +2,7 @@
+ 
+ **Document ID:** P00-TASKS  
+ **Phase:** P01 — Project and Storage Foundation  
+-**Task:** P01-002 (Domain & Application Contracts — `COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN` at `8b6b3d4`; `P01-003` `NOT STARTED`)  
++**Task:** P01-003 (Repository Interfaces & Space Isolation Guard — `COMPLETE — PATCH GENERATED / SYNC PENDING` beyond `567d15f`; `P01-004` `NOT STARTED`)  
+ **Last Updated:** 2026-12-15  
+ 
+ ---
+@@ -37,8 +37,8 @@
+ | Task ID | Title | Workstream | Dependencies | Status |
+ | :--- | :--- | :--- | :--- | :--- |
+ | `P01-001` | Repository & 4-Layer Module Foundation (Template Cleanup) | Core + Config | `P00-008` (`COMPLETE & APPROVED`) + explicit owner authorization | `COMPLETE` *(`P01-001` [`737d6ed`], `P01-001R2` [`7bedb18`], `P01-001R3` [`d843568`], & `P01-001R3-FINAL` [`584ca0f`] `COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`; `CONF-004` `DEFERRED`; refs `EVID-P01-001`, `EVID-P01-001R2`, `EVID-P01-001R3`, `EVID-P01-001R3-FINAL`)* |
+-| `P01-002` | Domain & Application Contracts (UI Contract & DTOs) | Core | `P01-001` + explicit owner authorization | `COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN` *(commit `8b6b3d434592c05c936fad82591293a428ed5e34`, parent `584ca0f`; `21/21` tests PASS reported in `EVID-P01-002`; ref `EVID-P01-002`, `EVID-P01-002-FINAL-SYNC`)* |
+-| `P01-003` | Repository Interfaces & Space Isolation Guard | Core | `P01-002` | `NOT STARTED` |
++| `P01-002` | Domain & Application Contracts (UI Contract & DTOs) | Core | `P01-001` + explicit owner authorization | `COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN` *(commit `8b6b3d4` + closeout `567d15f`; `21/21` tests PASS reported in `EVID-P01-002`; ref `EVID-P01-002`, `EVID-P01-002-FINAL-SYNC`)* |
++| `P01-003` | Repository Interfaces & Space Isolation Guard | Core | `P01-002` + explicit owner authorization | `COMPLETE — PATCH GENERATED / SYNC PENDING` *(beyond `567d15f`; `29/29` tests PASS; ref `EVID-P01-003`)* |
+ | `P01-004` | Google Identity Services & Separate Drive OAuth | Infra | `P01-003` | `NOT STARTED` |
+ | `P01-005` | AppDataFolder Client, Manifest & Per-Space Files + Versioning | Infra | `P01-004` | `NOT STARTED` |
+ | `P01-006` | Serialized Write Queue, Conflict Detection, Retry & Backup Design | Infra + App | `P01-005` | `NOT STARTED` |
+diff --git a/application/src/main/kotlin/com/hungnh06tlu/finpilot/application/port/AuthGateway.kt b/application/src/main/kotlin/com/hungnh06tlu/finpilot/application/port/AuthGateway.kt
+new file mode 100644
+index 0000000..2615e61
+--- /dev/null
++++ b/application/src/main/kotlin/com/hungnh06tlu/finpilot/application/port/AuthGateway.kt
+@@ -0,0 +1,25 @@
++package com.hungnh06tlu.finpilot.application.port
++
++import com.hungnh06tlu.finpilot.application.contract.AppResult
++
++/**
++ * Port for Google Sign-In session identity and separate Drive `drive.appdata` authorization
++ * (`ADR-004`, `DRIVE_SYNC_RULES.md` §1).
++ *
++ * Semantic exception:
++ * - Authentication and Drive OAuth scope verification are account/session-global operations,
++ *   not owned by any single Space. Therefore [AuthGateway] intentionally takes no `SpaceId`
++ *   parameter and enforces account-matching globally before any Drive I/O.
++ */
++interface AuthGateway {
++
++  suspend fun getCurrentSession(): AppResult<AuthSessionSnapshot>
++
++  suspend fun verifyAccountMatch(): AppResult<AuthSessionSnapshot>
++
++  suspend fun requestSignIn(): AppResult<AuthSessionSnapshot>
++
++  suspend fun requestDriveAppDataScope(): AppResult<AuthSessionSnapshot>
++
++  suspend fun signOut(): AppResult<Unit>
++}
+diff --git a/application/src/main/kotlin/com/hungnh06tlu/finpilot/application/port/BackupRepository.kt b/application/src/main/kotlin/com/hungnh06tlu/finpilot/application/port/BackupRepository.kt
+new file mode 100644
+index 0000000..4428560
+--- /dev/null
++++ b/application/src/main/kotlin/com/hungnh06tlu/finpilot/application/port/BackupRepository.kt
+@@ -0,0 +1,30 @@
++package com.hungnh06tlu.finpilot.application.port
++
++import com.hungnh06tlu.finpilot.application.contract.AppResult
++import com.hungnh06tlu.finpilot.domain.model.SpaceId
++
++/**
++ * Space-scoped port for AppDataFolder backup snapshots (`DRIVE_BACKUP_RESTORE.md` §2).
++ *
++ * Every listing, creation, loading, and retention-pruning operation MUST identify its
++ * target [SpaceId] explicitly and verify ownership before reading or mutating backup payloads.
++ */
++interface BackupRepository {
++
++  suspend fun listSpaceBackups(spaceId: SpaceId): AppResult<List<SpaceBackupDescriptor>>
++
++  suspend fun createSpaceBackup(
++    spaceId: SpaceId,
++    request: CreateSpaceBackupRequest,
++  ): AppResult<SpaceBackupDescriptor>
++
++  suspend fun loadSpaceBackup(
++    spaceId: SpaceId,
++    backupHandle: BackupHandle,
++  ): AppResult<SpaceBackupSnapshot>
++
++  suspend fun deleteSpaceBackup(
++    spaceId: SpaceId,
++    backupHandle: BackupHandle,
++  ): AppResult<Unit>
++}
+diff --git a/application/src/main/kotlin/com/hungnh06tlu/finpilot/application/port/LocalCachePort.kt b/application/src/main/kotlin/com/hungnh06tlu/finpilot/application/port/LocalCachePort.kt
+new file mode 100644
+index 0000000..f2b0842
+--- /dev/null
++++ b/application/src/main/kotlin/com/hungnh06tlu/finpilot/application/port/LocalCachePort.kt
+@@ -0,0 +1,38 @@
++package com.hungnh06tlu.finpilot.application.port
++
++import com.hungnh06tlu.finpilot.application.contract.AppResult
++import com.hungnh06tlu.finpilot.domain.model.SpaceId
++
++/**
++ * Optional, strictly **non-authoritative** local cache port (`ADR-009`, `ADR-018`,
++ * `DATA_STORAGE_CONTRACT.md` §5).
++ *
++ * Architectural & isolation constraints:
++ * - Google Drive `AppDataFolder` remains the sole authoritative cloud source of truth.
++ * - Implementations may be no-op / absent; no specific cache technology (`Room`, `DataStore`,
++ *   or SQLite) is selected or mandated by this port.
++ * - Every Space-specific cache read, write, or invalidation MUST carry an explicit [SpaceId]
++ *   and reject mismatched entry ownership before writing.
++ * - Cache entries MUST be invalidated/purged on:
++ *   - [CacheInvalidationReason.ACCOUNT_SWITCH] (purge all entries via [purgeAllCaches])
++ *   - [CacheInvalidationReason.SIGN_OUT] (purge all entries via [purgeAllCaches])
++ *   - [CacheInvalidationReason.INTEGRITY_MISMATCH] (invalidate affected Space or purge all)
++ *   - [CacheInvalidationReason.SPACE_SWITCH] / [CacheInvalidationReason.RESTORE_COMPLETED]
++ *     (invalidate target Space via [invalidateSpaceCache])
++ */
++interface LocalCachePort {
++
++  suspend fun readSpaceCache(spaceId: SpaceId): AppResult<CachedSpaceEntry?>
++
++  suspend fun writeSpaceCache(
++    spaceId: SpaceId,
++    entry: CachedSpaceEntry,
++  ): AppResult<Unit>
++
++  suspend fun invalidateSpaceCache(
++    spaceId: SpaceId,
++    reason: CacheInvalidationReason,
++  ): AppResult<Unit>
++
++  suspend fun purgeAllCaches(reason: CacheInvalidationReason): AppResult<Unit>
++}
+diff --git a/application/src/main/kotlin/com/hungnh06tlu/finpilot/application/port/ManifestRepository.kt b/application/src/main/kotlin/com/hungnh06tlu/finpilot/application/port/ManifestRepository.kt
+new file mode 100644
+index 0000000..d71e308
+--- /dev/null
++++ b/application/src/main/kotlin/com/hungnh06tlu/finpilot/application/port/ManifestRepository.kt
+@@ -0,0 +1,42 @@
++package com.hungnh06tlu.finpilot.application.port
++
++import com.hungnh06tlu.finpilot.application.contract.AppResult
++import com.hungnh06tlu.finpilot.domain.model.SpaceId
++
++/**
++ * Port for the central Space registry (`manifest.json`, `DATA_STORAGE_CONTRACT.md` §4.1).
++ *
++ * Semantic exception (`ADR-007`):
++ * - [loadGlobalManifest] and [saveGlobalManifest] are explicitly global registry operations
++ *   because `manifest.json` indexes all Spaces owned by the authenticated user.
++ * - All per-Space manifest operations ([getSpaceEntry], [upsertSpaceEntry], [removeSpaceEntry],
++ *   and [setActiveSpace]) MUST carry an explicit [SpaceId] and enforce Space ownership checks.
++ */
++interface ManifestRepository {
++
++  // --- Global Registry Operations (Explicit Exception) ---
++
++  suspend fun loadGlobalManifest(): AppResult<SpaceManifestSnapshot?>
++
++  suspend fun saveGlobalManifest(manifest: SpaceManifestWrite): AppResult<SpaceManifestSnapshot>
++
++  // --- Per-Space Manifest Operations (Explicit SpaceId Required) ---
++
++  suspend fun getSpaceEntry(spaceId: SpaceId): AppResult<ManifestSpaceEntry?>
++
++  suspend fun upsertSpaceEntry(
++    spaceId: SpaceId,
++    entry: ManifestSpaceEntry,
++    expectedManifestRevision: Long?,
++  ): AppResult<SpaceManifestSnapshot>
++
++  suspend fun removeSpaceEntry(
++    spaceId: SpaceId,
++    expectedManifestRevision: Long?,
++  ): AppResult<SpaceManifestSnapshot>
++
++  suspend fun setActiveSpace(
++    spaceId: SpaceId,
++    expectedManifestRevision: Long?,
++  ): AppResult<SpaceManifestSnapshot>
++}
+diff --git a/application/src/main/kotlin/com/hungnh06tlu/finpilot/application/port/PortModels.kt b/application/src/main/kotlin/com/hungnh06tlu/finpilot/application/port/PortModels.kt
+new file mode 100644
+index 0000000..8be6f4c
+--- /dev/null
++++ b/application/src/main/kotlin/com/hungnh06tlu/finpilot/application/port/PortModels.kt
+@@ -0,0 +1,302 @@
++package com.hungnh06tlu.finpilot.application.port
++
++import com.hungnh06tlu.finpilot.application.contract.BackupKind
++import com.hungnh06tlu.finpilot.application.contract.ContractIdValidator
++import com.hungnh06tlu.finpilot.application.contract.SpaceKind
++import com.hungnh06tlu.finpilot.domain.isolation.SpaceOwned
++import com.hungnh06tlu.finpilot.domain.model.CurrencyCode
++import com.hungnh06tlu.finpilot.domain.model.SpaceId
++import java.util.Collections
++
++/**
++ * Strongly typed handle identifying a Space backup snapshot stored in AppDataFolder.
++ */
++@JvmInline
++value class BackupHandle(val value: String) {
++  init {
++    ContractIdValidator.validate(value, "BackupHandle")
++  }
++
++  override fun toString(): String = value
++}
++
++// --- Space Repository Port Models (`space_<spaceId>.json`) ---
++
++data class SpaceRemoteMetadata(
++  override val spaceId: SpaceId,
++  val remoteRevision: Long?,
++  val remoteVersion: String?,
++  val modifiedAtEpochMillis: Long?,
++  val md5Checksum: String?,
++) : SpaceOwned
++
++data class SpaceDocumentSnapshot(
++  override val spaceId: SpaceId,
++  val schemaVersion: Int,
++  val revision: Long,
++  val lastClientOperationId: String?,
++  val payloadSha256: String,
++  val serializedPayload: String,
++  val updatedAtEpochMillis: Long,
++  val remoteMetadata: SpaceRemoteMetadata? = null,
++) : SpaceOwned {
++  init {
++    require(schemaVersion > 0) { "schemaVersion must be positive, was $schemaVersion." }
++    require(revision > 0) { "revision must be positive, was $revision." }
++    require(payloadSha256.isNotBlank()) { "payloadSha256 must not be blank." }
++    if (remoteMetadata != null) {
++      require(remoteMetadata.spaceId == spaceId) {
++        "remoteMetadata.spaceId (${remoteMetadata.spaceId}) must match spaceId ($spaceId)."
++      }
++    }
++  }
++}
++
++data class SpaceDocumentWrite(
++  override val spaceId: SpaceId,
++  val schemaVersion: Int,
++  val nextRevision: Long,
++  val expectedRevision: Long?,
++  val expectedRemoteVersion: String?,
++  val clientOperationId: String,
++  val payloadSha256: String,
++  val serializedPayload: String,
++  val updatedAtEpochMillis: Long,
++) : SpaceOwned {
++  init {
++    require(schemaVersion > 0) { "schemaVersion must be positive, was $schemaVersion." }
++    require(nextRevision > 0) { "nextRevision must be positive, was $nextRevision." }
++    require(clientOperationId.isNotBlank()) { "clientOperationId must not be blank." }
++    require(payloadSha256.isNotBlank()) { "payloadSha256 must not be blank." }
++  }
++}
++
++data class SpaceDeletePrecondition(
++  override val spaceId: SpaceId,
++  val expectedRevision: Long?,
++  val expectedRemoteVersion: String?,
++) : SpaceOwned
++
++// --- Manifest Repository Port Models (`manifest.json`) ---
++
++data class ManifestSpaceEntry(
++  override val spaceId: SpaceId,
++  val name: String,
++  val kind: SpaceKind,
++  val currency: CurrencyCode = CurrencyCode.DEFAULT,
++  val lastKnownRevision: Long,
++  val archived: Boolean,
++  val createdAtEpochMillis: Long,
++  val updatedAtEpochMillis: Long,
++) : SpaceOwned {
++  init {
++    require(name.isNotBlank()) { "ManifestSpaceEntry name must not be blank." }
++    require(lastKnownRevision >= 0) { "lastKnownRevision must not be negative, was $lastKnownRevision." }
++  }
++}
++
++class SpaceManifestSnapshot(
++  val schemaVersion: Int,
++  val manifestRevision: Long,
++  val ownerAccountId: String,
++  val activeSpaceId: SpaceId?,
++  spaces: List<ManifestSpaceEntry>,
++  val updatedAtEpochMillis: Long,
++) {
++  val spaces: List<ManifestSpaceEntry> = Collections.unmodifiableList(spaces.toList())
++
++  init {
++    require(schemaVersion > 0) { "schemaVersion must be positive, was $schemaVersion." }
++    require(manifestRevision >= 0) { "manifestRevision must not be negative, was $manifestRevision." }
++    require(ownerAccountId.isNotBlank()) { "ownerAccountId must not be blank." }
++    val distinctIds = this.spaces.mapTo(HashSet()) { it.spaceId }
++    require(distinctIds.size == this.spaces.size) {
++      "SpaceManifestSnapshot must not contain duplicate spaceId entries."
++    }
++  }
++
++  override fun equals(other: Any?): Boolean =
++    this === other ||
++      (other is SpaceManifestSnapshot &&
++        schemaVersion == other.schemaVersion &&
++        manifestRevision == other.manifestRevision &&
++        ownerAccountId == other.ownerAccountId &&
++        activeSpaceId == other.activeSpaceId &&
++        spaces == other.spaces &&
++        updatedAtEpochMillis == other.updatedAtEpochMillis)
++
++  override fun hashCode(): Int {
++    var result = schemaVersion
++    result = 31 * result + manifestRevision.hashCode()
++    result = 31 * result + ownerAccountId.hashCode()
++    result = 31 * result + (activeSpaceId?.hashCode() ?: 0)
++    result = 31 * result + spaces.hashCode()
++    result = 31 * result + updatedAtEpochMillis.hashCode()
++    return result
++  }
++
++  override fun toString(): String =
++    "SpaceManifestSnapshot(schemaVersion=$schemaVersion, manifestRevision=$manifestRevision, " +
++      "ownerAccountId=$ownerAccountId, activeSpaceId=$activeSpaceId, spaces=$spaces, " +
++      "updatedAtEpochMillis=$updatedAtEpochMillis)"
++}
++
++class SpaceManifestWrite(
++  val schemaVersion: Int,
++  val nextManifestRevision: Long,
++  val expectedManifestRevision: Long?,
++  val ownerAccountId: String,
++  val activeSpaceId: SpaceId?,
++  spaces: List<ManifestSpaceEntry>,
++  val updatedAtEpochMillis: Long,
++) {
++  val spaces: List<ManifestSpaceEntry> = Collections.unmodifiableList(spaces.toList())
++
++  init {
++    require(schemaVersion > 0) { "schemaVersion must be positive, was $schemaVersion." }
++    require(nextManifestRevision > 0) { "nextManifestRevision must be positive, was $nextManifestRevision." }
++    require(ownerAccountId.isNotBlank()) { "ownerAccountId must not be blank." }
++    val distinctIds = this.spaces.mapTo(HashSet()) { it.spaceId }
++    require(distinctIds.size == this.spaces.size) {
++      "SpaceManifestWrite must not contain duplicate spaceId entries."
++    }
++  }
++
++  override fun equals(other: Any?): Boolean =
++    this === other ||
++      (other is SpaceManifestWrite &&
++        schemaVersion == other.schemaVersion &&
++        nextManifestRevision == other.nextManifestRevision &&
++        expectedManifestRevision == other.expectedManifestRevision &&
++        ownerAccountId == other.ownerAccountId &&
++        activeSpaceId == other.activeSpaceId &&
++        spaces == other.spaces &&
++        updatedAtEpochMillis == other.updatedAtEpochMillis)
++
++  override fun hashCode(): Int {
++    var result = schemaVersion
++    result = 31 * result + nextManifestRevision.hashCode()
++    result = 31 * result + (expectedManifestRevision?.hashCode() ?: 0)
++    result = 31 * result + ownerAccountId.hashCode()
++    result = 31 * result + (activeSpaceId?.hashCode() ?: 0)
++    result = 31 * result + spaces.hashCode()
++    result = 31 * result + updatedAtEpochMillis.hashCode()
++    return result
++  }
++
++  override fun toString(): String =
++    "SpaceManifestWrite(schemaVersion=$schemaVersion, nextManifestRevision=$nextManifestRevision, " +
++      "expectedManifestRevision=$expectedManifestRevision, ownerAccountId=$ownerAccountId, " +
++      "activeSpaceId=$activeSpaceId, spaces=$spaces, updatedAtEpochMillis=$updatedAtEpochMillis)"
++}
++
++// --- Backup Repository Port Models (`backup_<spaceId>_*.json`) ---
++
++data class SpaceBackupDescriptor(
++  val backupHandle: BackupHandle,
++  override val spaceId: SpaceId,
++  val kind: BackupKind,
++  val sourceRevision: Long,
++  val schemaVersion: Int,
++  val payloadSha256: String,
++  val createdAtEpochMillis: Long,
++) : SpaceOwned {
++  init {
++    require(sourceRevision >= 0) { "sourceRevision must not be negative, was $sourceRevision." }
++    require(schemaVersion > 0) { "schemaVersion must be positive, was $schemaVersion." }
++    require(payloadSha256.isNotBlank()) { "payloadSha256 must not be blank." }
++  }
++}
++
++data class CreateSpaceBackupRequest(
++  override val spaceId: SpaceId,
++  val kind: BackupKind,
++  val sourceRevision: Long,
++  val schemaVersion: Int,
++  val payloadSha256: String,
++  val serializedPayload: String,
++  val createdAtEpochMillis: Long,
++) : SpaceOwned {
++  init {
++    require(sourceRevision >= 0) { "sourceRevision must not be negative, was $sourceRevision." }
++    require(schemaVersion > 0) { "schemaVersion must be positive, was $schemaVersion." }
++    require(payloadSha256.isNotBlank()) { "payloadSha256 must not be blank." }
++  }
++}
++
++data class SpaceBackupSnapshot(
++  val descriptor: SpaceBackupDescriptor,
++  val serializedPayload: String,
++) : SpaceOwned {
++  override val spaceId: SpaceId
++    get() = descriptor.spaceId
++}
++
++// --- Optional Non-Authoritative Local Cache Port Models (`DATA_STORAGE_CONTRACT.md` §5) ---
++
++enum class CacheInvalidationReason {
++  ACCOUNT_SWITCH,
++  SIGN_OUT,
++  SPACE_SWITCH,
++  INTEGRITY_MISMATCH,
++  RESTORE_COMPLETED,
++  MANUAL_CLEAR,
++}
++
++data class CachedSpaceEntry(
++  override val spaceId: SpaceId,
++  val cachedRevision: Long,
++  val schemaVersion: Int,
++  val driveModifiedTimeEpochMillis: Long?,
++  val driveMd5Checksum: String?,
++  val payloadSha256: String,
++  val serializedPayload: String,
++  val cachedAtEpochMillis: Long,
++) : SpaceOwned {
++  init {
++    require(cachedRevision >= 0) { "cachedRevision must not be negative, was $cachedRevision." }
++    require(schemaVersion > 0) { "schemaVersion must be positive, was $schemaVersion." }
++    require(payloadSha256.isNotBlank()) { "payloadSha256 must not be blank." }
++  }
++}
++
++// --- Auth Gateway Port Models (`ADR-004`, `DRIVE_SYNC_RULES.md` §1) ---
++
++enum class DriveScopeStatus {
++  GRANTED,
++  MISSING,
++  REVOKED_OR_EXPIRED,
++}
++
++enum class AccountMatchStatus {
++  MATCHED,
++  MISMATCH,
++  NOT_SIGNED_IN,
++  DRIVE_SCOPE_MISSING,
++  UNVERIFIED,
++}
++
++data class AuthenticatedAccount(
++  val accountId: String,
++  val email: String?,
++  val displayName: String?,
++) {
++  init {
++    require(accountId.isNotBlank()) { "accountId must not be blank." }
++  }
++}
++
++data class AuthSessionSnapshot(
++  val signedInAccount: AuthenticatedAccount?,
++  val driveScopeStatus: DriveScopeStatus,
++  val driveAccountId: String?,
++  val accountMatchStatus: AccountMatchStatus,
++) {
++  val isReadyForDriveIo: Boolean
++    get() =
++      signedInAccount != null &&
++        driveScopeStatus == DriveScopeStatus.GRANTED &&
++        accountMatchStatus == AccountMatchStatus.MATCHED &&
++        !driveAccountId.isNullOrBlank() &&
++        driveAccountId == signedInAccount.accountId
++}
+diff --git a/application/src/main/kotlin/com/hungnh06tlu/finpilot/application/port/PortSpaceGuard.kt b/application/src/main/kotlin/com/hungnh06tlu/finpilot/application/port/PortSpaceGuard.kt
+new file mode 100644
+index 0000000..c82baef
+--- /dev/null
++++ b/application/src/main/kotlin/com/hungnh06tlu/finpilot/application/port/PortSpaceGuard.kt
+@@ -0,0 +1,72 @@
++package com.hungnh06tlu.finpilot.application.port
++
++import com.hungnh06tlu.finpilot.application.contract.AppError
++import com.hungnh06tlu.finpilot.application.contract.AppResult
++import com.hungnh06tlu.finpilot.application.contract.SpaceRef
++import com.hungnh06tlu.finpilot.domain.isolation.SpaceIsolationException
++import com.hungnh06tlu.finpilot.domain.isolation.SpaceIsolationGuard
++import com.hungnh06tlu.finpilot.domain.isolation.SpaceIsolationViolationReason
++import com.hungnh06tlu.finpilot.domain.isolation.SpaceOwned
++import com.hungnh06tlu.finpilot.domain.model.SpaceId
++
++/**
++ * Application-layer bridge translating Domain [SpaceIsolationGuard] checks into
++ * structured [AppResult] / [AppError] failures without duplicating [SpaceId] or [AppError].
++ */
++object PortSpaceGuard {
++
++  fun verifySpaceOwnership(
++    expectedSpaceId: SpaceId,
++    record: SpaceOwned?,
++    resourceLabel: String = "record",
++  ): AppResult<SpaceId> =
++    try {
++      AppResult.Success(SpaceIsolationGuard.requireOwnedBySpace(expectedSpaceId, record, resourceLabel))
++    } catch (ex: SpaceIsolationException) {
++      AppResult.Failure(ex.toAppError())
++    }
++
++  fun <T : SpaceOwned> verifyAllOwnedBySpace(
++    expectedSpaceId: SpaceId,
++    records: Iterable<T>,
++    resourceLabel: String = "records",
++  ): AppResult<SpaceId> =
++    try {
++      AppResult.Success(SpaceIsolationGuard.requireAllOwnedBySpace(expectedSpaceId, records, resourceLabel))
++    } catch (ex: SpaceIsolationException) {
++      AppResult.Failure(ex.toAppError())
++    }
++
++  fun verifySameSpace(
++    expectedSpaceId: SpaceId,
++    actualSpaceId: SpaceId?,
++    resourceLabel: String = "record",
++  ): AppResult<SpaceId> =
++    try {
++      AppResult.Success(SpaceIsolationGuard.requireSameSpace(expectedSpaceId, actualSpaceId, resourceLabel))
++    } catch (ex: SpaceIsolationException) {
++      AppResult.Failure(ex.toAppError())
++    }
++}
++
++fun SpaceIsolationException.toAppError(): AppError {
++  val msg = message ?: "Space isolation check failed."
++  return when (reason) {
++    SpaceIsolationViolationReason.CROSS_SPACE_MISMATCH -> {
++      val expected = expectedSpaceId
++      if (expected != null) {
++        AppError.CrossSpaceViolation(
++          expectedSpace = SpaceRef(expected.value),
++          actualSpace = actualSpaceId?.let { SpaceRef(it.value) },
++          message = msg,
++        )
++      } else {
++        AppError.ValidationError(field = "spaceId", message = msg)
++      }
++    }
++    SpaceIsolationViolationReason.MISSING_SPACE_ID,
++    SpaceIsolationViolationReason.INVALID_SPACE_ID -> {
++      AppError.ValidationError(field = "spaceId", message = msg)
++    }
++  }
++}
+diff --git a/application/src/main/kotlin/com/hungnh06tlu/finpilot/application/port/SpaceRepository.kt b/application/src/main/kotlin/com/hungnh06tlu/finpilot/application/port/SpaceRepository.kt
+new file mode 100644
+index 0000000..3217911
+--- /dev/null
++++ b/application/src/main/kotlin/com/hungnh06tlu/finpilot/application/port/SpaceRepository.kt
+@@ -0,0 +1,32 @@
++package com.hungnh06tlu.finpilot.application.port
++
++import com.hungnh06tlu.finpilot.application.contract.AppResult
++import com.hungnh06tlu.finpilot.domain.model.SpaceId
++
++/**
++ * Space-scoped persistence port for primary Space ledger documents (`space_<spaceId>.json`, `ADR-007`).
++ *
++ * Space Isolation rule:
++ * - Every read, existence check, metadata check, write, and deletion operation MUST carry
++ *   an explicit [SpaceId] and MUST never fall back to an unscoped cross-Space query.
++ * - Any mismatch between the requested [spaceId] and payload [SpaceOwned.spaceId] MUST be rejected
++ *   before mutation.
++ */
++interface SpaceRepository {
++
++  suspend fun loadSpace(spaceId: SpaceId): AppResult<SpaceDocumentSnapshot?>
++
++  suspend fun exists(spaceId: SpaceId): AppResult<Boolean>
++
++  suspend fun fetchRemoteMetadata(spaceId: SpaceId): AppResult<SpaceRemoteMetadata?>
++
++  suspend fun saveSpace(
++    spaceId: SpaceId,
++    document: SpaceDocumentWrite,
++  ): AppResult<SpaceDocumentSnapshot>
++
++  suspend fun deleteSpaceData(
++    spaceId: SpaceId,
++    precondition: SpaceDeletePrecondition,
++  ): AppResult<Unit>
++}
+diff --git a/application/src/test/kotlin/com/hungnh06tlu/finpilot/application/port/RepositoryPortsAndIsolationTest.kt b/application/src/test/kotlin/com/hungnh06tlu/finpilot/application/port/RepositoryPortsAndIsolationTest.kt
+new file mode 100644
+index 0000000..cd76f24
+--- /dev/null
++++ b/application/src/test/kotlin/com/hungnh06tlu/finpilot/application/port/RepositoryPortsAndIsolationTest.kt
+@@ -0,0 +1,477 @@
++package com.hungnh06tlu.finpilot.application.port
++
++import com.hungnh06tlu.finpilot.application.contract.AppError
++import com.hungnh06tlu.finpilot.application.contract.AppResult
++import com.hungnh06tlu.finpilot.application.contract.BackupKind
++import com.hungnh06tlu.finpilot.application.contract.FinPilotApplicationApi
++import com.hungnh06tlu.finpilot.application.contract.SpaceKind
++import com.hungnh06tlu.finpilot.application.contract.SpaceRef
++import com.hungnh06tlu.finpilot.domain.model.CurrencyCode
++import com.hungnh06tlu.finpilot.domain.model.SpaceId
++import java.io.File
++import kotlin.coroutines.Continuation
++import kotlin.coroutines.EmptyCoroutineContext
++import kotlin.coroutines.startCoroutine
++import org.junit.Assert.assertEquals
++import org.junit.Assert.assertFalse
++import org.junit.Assert.assertNull
++import org.junit.Assert.assertTrue
++import org.junit.Test
++
++class RepositoryPortsAndIsolationTest {
++
++  private fun <T> runSuspend(block: suspend () -> T): T {
++    var outcome: Result<T>? = null
++    block.startCoroutine(
++      object : Continuation<T> {
++        override val context = EmptyCoroutineContext
++
++        override fun resumeWith(result: Result<T>) {
++          outcome = result
++        }
++      },
++    )
++    return outcome!!.getOrThrow()
++  }
++
++  @Test
++  fun spaceScopedRepositoryMethodsRequireExplicitSpaceIdAndManifestSeparatesGlobalOps() {
++    val spaceMethods = SpaceRepository::class.java.declaredMethods
++    assertTrue(spaceMethods.isNotEmpty())
++    for (method in spaceMethods) {
++      assertTrue(
++        "SpaceRepository.${method.name} must require SpaceId",
++        method.parameterTypes.any { it == String::class.java || it == SpaceId::class.java } &&
++          method.parameterTypes.firstOrNull()?.let { it == String::class.java || it == SpaceId::class.java } == true,
++      )
++    }
++
++    val backupMethods = BackupRepository::class.java.declaredMethods
++    assertTrue(backupMethods.isNotEmpty())
++    for (method in backupMethods) {
++      assertTrue(
++        "BackupRepository.${method.name} must require SpaceId",
++        method.parameterTypes.firstOrNull()?.let { it == String::class.java || it == SpaceId::class.java } == true,
++      )
++    }
++
++    val manifestMethods = ManifestRepository::class.java.declaredMethods
++    val manifestLogicalNames = manifestMethods.map { it.name.substringBefore('-') }.toSet()
++    assertEquals(
++      setOf("loadGlobalManifest", "saveGlobalManifest", "getSpaceEntry", "upsertSpaceEntry", "removeSpaceEntry", "setActiveSpace"),
++      manifestLogicalNames,
++    )
++    val loadGlobal = manifestMethods.single { it.name == "loadGlobalManifest" }
++    assertEquals(1, loadGlobal.parameterTypes.size) // Continuation only, no SpaceId
++    for (scopedName in listOf("getSpaceEntry", "upsertSpaceEntry", "removeSpaceEntry", "setActiveSpace")) {
++      val method = manifestMethods.single { it.name.substringBefore('-') == scopedName }
++      val firstParam = method.parameterTypes.firstOrNull()
++      assertTrue(
++        "ManifestRepository.$scopedName must take SpaceId first",
++        firstParam == String::class.java || firstParam == SpaceId::class.java,
++      )
++    }
++
++    val cacheMethods = LocalCachePort::class.java.declaredMethods
++    for (scopedName in listOf("readSpaceCache", "writeSpaceCache", "invalidateSpaceCache")) {
++      val method = cacheMethods.single { it.name.substringBefore('-') == scopedName }
++      val firstParam = method.parameterTypes.firstOrNull()
++      assertTrue(
++        "LocalCachePort.$scopedName must take SpaceId first",
++        firstParam == String::class.java || firstParam == SpaceId::class.java,
++      )
++    }
++    val purgeMethod = cacheMethods.single { it.name == "purgeAllCaches" }
++    assertEquals(
++      listOf(CacheInvalidationReason::class.java, Continuation::class.java),
++      purgeMethod.parameterTypes.toList(),
++    )
++  }
++
++  @Test
++  fun authGatewayRemainsAccountAndSessionScopedWithoutSpaceCoupling() {
++    for (method in AuthGateway::class.java.declaredMethods) {
++      for (param in method.parameterTypes) {
++        assertFalse(
++          "AuthGateway.${method.name} must not accept SpaceId/SpaceRef",
++          param == SpaceId::class.java || param == SpaceRef::class.java,
++        )
++      }
++    }
++
++    val matched =
++      AuthSessionSnapshot(
++        signedInAccount = AuthenticatedAccount("sub-123", "owner@example.com", "Owner"),
++        driveScopeStatus = DriveScopeStatus.GRANTED,
++        driveAccountId = "sub-123",
++        accountMatchStatus = AccountMatchStatus.MATCHED,
++      )
++    assertTrue(matched.isReadyForDriveIo)
++
++    val mismatched =
++      AuthSessionSnapshot(
++        signedInAccount = AuthenticatedAccount("sub-123", "owner@example.com", "Owner"),
++        driveScopeStatus = DriveScopeStatus.GRANTED,
++        driveAccountId = "sub-999",
++        accountMatchStatus = AccountMatchStatus.MISMATCH,
++      )
++    assertFalse(mismatched.isReadyForDriveIo)
++
++    val missingScope =
++      AuthSessionSnapshot(
++        signedInAccount = AuthenticatedAccount("sub-123", "owner@example.com", "Owner"),
++        driveScopeStatus = DriveScopeStatus.MISSING,
++        driveAccountId = null,
++        accountMatchStatus = AccountMatchStatus.DRIVE_SCOPE_MISSING,
++      )
++    assertFalse(missingScope.isReadyForDriveIo)
++  }
++
++  @Test
++  fun portSpaceGuardAcceptsMatchingSpaceAndRejectsCrossSpaceOrMissingOwnership() {
++    val spaceA = SpaceId("space_a")
++    val spaceB = SpaceId("space_b")
++    val entryA =
++      ManifestSpaceEntry(
++        spaceId = spaceA,
++        name = "Personal",
++        kind = SpaceKind.PERSONAL,
++        currency = CurrencyCode.VND,
++        lastKnownRevision = 1L,
++        archived = false,
++        createdAtEpochMillis = 1_000L,
++        updatedAtEpochMillis = 1_000L,
++      )
++
++    val ok = PortSpaceGuard.verifySpaceOwnership(spaceA, entryA, "ManifestSpaceEntry")
++    assertTrue(ok.isSuccess)
++    assertEquals(spaceA, ok.getOrNull())
++
++    val mismatch = PortSpaceGuard.verifySpaceOwnership(spaceB, entryA, "ManifestSpaceEntry")
++    assertTrue(mismatch.isFailure)
++    val crossErr = mismatch.errorOrNull() as AppError.CrossSpaceViolation
++    assertEquals(SpaceRef("space_b"), crossErr.expectedSpace)
++    assertEquals(SpaceRef("space_a"), crossErr.actualSpace)
++
++    val missing = PortSpaceGuard.verifySpaceOwnership(spaceA, null, "ManifestSpaceEntry")
++    assertTrue(missing.isFailure)
++    assertTrue(missing.errorOrNull() is AppError.ValidationError)
++  }
++
++  @Test
++  fun fakeSpaceBackupAndCachePortsEnforceIsolationAndNonAuthoritativeCacheSemantics() {
++    val spaceA = SpaceId("space_a")
++    val spaceB = SpaceId("space_b")
++
++    val spaceRepo = InMemorySpaceRepoDouble()
++    val manifestRepo = InMemoryManifestRepoDouble()
++    val backupRepo = InMemoryBackupRepoDouble()
++    val cachePort = InMemoryNonAuthoritativeCacheDouble()
++
++    val docA =
++      SpaceDocumentWrite(
++        spaceId = spaceA,
++        schemaVersion = 1,
++        nextRevision = 1L,
++        expectedRevision = null,
++        expectedRemoteVersion = null,
++        clientOperationId = "op-1",
++        payloadSha256 = "sha256-a",
++        serializedPayload = "{\"spaceId\":\"space_a\"}",
++        updatedAtEpochMillis = 100L,
++      )
++    val crossWriteResult = runSuspend { spaceRepo.saveSpace(spaceB, docA) }
++    assertTrue(crossWriteResult.isFailure)
++    assertTrue(crossWriteResult.errorOrNull() is AppError.CrossSpaceViolation)
++    assertFalse(runSuspend { spaceRepo.exists(spaceB) }.getOrNull() == true)
++
++    val validSave = runSuspend { spaceRepo.saveSpace(spaceA, docA) }
++    assertTrue(validSave.isSuccess)
++    assertEquals(spaceA, validSave.getOrNull()?.spaceId)
++
++    val entryA =
++      ManifestSpaceEntry(
++        spaceId = spaceA,
++        name = "Personal",
++        kind = SpaceKind.PERSONAL,
++        currency = CurrencyCode.VND,
++        lastKnownRevision = 1L,
++        archived = false,
++        createdAtEpochMillis = 100L,
++        updatedAtEpochMillis = 100L,
++      )
++    assertTrue(runSuspend { manifestRepo.upsertSpaceEntry(spaceB, entryA, null) }.errorOrNull() is AppError.CrossSpaceViolation)
++    assertTrue(runSuspend { manifestRepo.upsertSpaceEntry(spaceA, entryA, null) }.isSuccess)
++    assertEquals(entryA, runSuspend { manifestRepo.getSpaceEntry(spaceA) }.getOrNull())
++
++    val backupReqA =
++      CreateSpaceBackupRequest(
++        spaceId = spaceA,
++        kind = BackupKind.PRE_RESTORE,
++        sourceRevision = 1L,
++        schemaVersion = 1,
++        payloadSha256 = "sha256-a",
++        serializedPayload = "{\"spaceId\":\"space_a\"}",
++        createdAtEpochMillis = 200L,
++      )
++    assertTrue(runSuspend { backupRepo.createSpaceBackup(spaceB, backupReqA) }.errorOrNull() is AppError.CrossSpaceViolation)
++    val createdBackup = runSuspend { backupRepo.createSpaceBackup(spaceA, backupReqA) }.getOrNull()!!
++    assertEquals(1, runSuspend { backupRepo.listSpaceBackups(spaceA) }.getOrNull()?.size)
++    assertEquals(0, runSuspend { backupRepo.listSpaceBackups(spaceB) }.getOrNull()?.size)
++    assertTrue(runSuspend { backupRepo.loadSpaceBackup(spaceB, createdBackup.backupHandle) }.errorOrNull() is AppError.NotFoundError)
++
++    val cacheEntryA =
++      CachedSpaceEntry(
++        spaceId = spaceA,
++        cachedRevision = 1L,
++        schemaVersion = 1,
++        driveModifiedTimeEpochMillis = 200L,
++        driveMd5Checksum = "md5-a",
++        payloadSha256 = "sha256-a",
++        serializedPayload = "{\"spaceId\":\"space_a\"}",
++        cachedAtEpochMillis = 210L,
++      )
++    assertTrue(runSuspend { cachePort.writeSpaceCache(spaceB, cacheEntryA) }.errorOrNull() is AppError.CrossSpaceViolation)
++    assertTrue(runSuspend { cachePort.writeSpaceCache(spaceA, cacheEntryA) }.isSuccess)
++    assertEquals(cacheEntryA, runSuspend { cachePort.readSpaceCache(spaceA) }.getOrNull())
++    assertTrue(runSuspend { cachePort.invalidateSpaceCache(spaceA, CacheInvalidationReason.INTEGRITY_MISMATCH) }.isSuccess)
++    assertNull(runSuspend { cachePort.readSpaceCache(spaceA) }.getOrNull())
++
++    assertTrue(runSuspend { cachePort.writeSpaceCache(spaceA, cacheEntryA) }.isSuccess)
++    assertTrue(runSuspend { cachePort.purgeAllCaches(CacheInvalidationReason.ACCOUNT_SWITCH) }.isSuccess)
++    assertNull(runSuspend { cachePort.readSpaceCache(spaceA) }.getOrNull())
++  }
++
++  @Test
++  fun presentationContractAndAppSourcesDoNotExposeOrImportPortsOrDomain() {
++    for (method in FinPilotApplicationApi::class.java.methods) {
++      val returnName = method.returnType.name
++      assertFalse(
++        "Presentation API must not expose port type: $returnName",
++        returnName.startsWith("com.hungnh06tlu.finpilot.application.port."),
++      )
++      for (param in method.parameterTypes) {
++        val paramName = param.name
++        assertFalse(
++          "Presentation API must not accept port type: $paramName",
++          paramName.startsWith("com.hungnh06tlu.finpilot.application.port."),
++        )
++      }
++    }
++
++    var current: File? = File(".").canonicalFile
++    while (current != null && !File(current, "settings.gradle.kts").exists()) {
++      current = current.parentFile
++    }
++    val root = requireNotNull(current) { "Could not locate project root" }
++    val appSources = File(root, "app/src/main").walkTopDown().filter { it.isFile && it.extension == "kt" }.toList()
++    assertTrue(appSources.isNotEmpty())
++    for (file in appSources) {
++      val lines = file.readLines()
++      for (forbidden in listOf(
++        "import com.hungnh06tlu.finpilot.application.port.",
++        "import com.hungnh06tlu.finpilot.domain.",
++        "import com.hungnh06tlu.finpilot.infrastructure.",
++      )) {
++        assertTrue(
++          "Forbidden import $forbidden in ${file.path}",
++          lines.none { it.trim().startsWith(forbidden) },
++        )
++      }
++    }
++  }
++
++  private class InMemorySpaceRepoDouble : SpaceRepository {
++    private val store = LinkedHashMap<SpaceId, SpaceDocumentSnapshot>()
++
++    override suspend fun loadSpace(spaceId: SpaceId): AppResult<SpaceDocumentSnapshot?> =
++      AppResult.Success(store[spaceId])
++
++    override suspend fun exists(spaceId: SpaceId): AppResult<Boolean> =
++      AppResult.Success(store.containsKey(spaceId))
++
++    override suspend fun fetchRemoteMetadata(spaceId: SpaceId): AppResult<SpaceRemoteMetadata?> =
++      AppResult.Success(store[spaceId]?.remoteMetadata)
++
++    override suspend fun saveSpace(spaceId: SpaceId, document: SpaceDocumentWrite): AppResult<SpaceDocumentSnapshot> {
++      val guard = PortSpaceGuard.verifySpaceOwnership(spaceId, document, "SpaceDocumentWrite")
++      if (guard is AppResult.Failure) return guard
++      val snapshot =
++        SpaceDocumentSnapshot(
++          spaceId = spaceId,
++          schemaVersion = document.schemaVersion,
++          revision = document.nextRevision,
++          lastClientOperationId = document.clientOperationId,
++          payloadSha256 = document.payloadSha256,
++          serializedPayload = document.serializedPayload,
++          updatedAtEpochMillis = document.updatedAtEpochMillis,
++        )
++      store[spaceId] = snapshot
++      return AppResult.Success(snapshot)
++    }
++
++    override suspend fun deleteSpaceData(spaceId: SpaceId, precondition: SpaceDeletePrecondition): AppResult<Unit> {
++      val guard = PortSpaceGuard.verifySpaceOwnership(spaceId, precondition, "SpaceDeletePrecondition")
++      if (guard is AppResult.Failure) return guard
++      store.remove(spaceId)
++      return AppResult.Success(Unit)
++    }
++  }
++
++  private class InMemoryManifestRepoDouble : ManifestRepository {
++    private var snapshot: SpaceManifestSnapshot? = null
++
++    override suspend fun loadGlobalManifest(): AppResult<SpaceManifestSnapshot?> = AppResult.Success(snapshot)
++
++    override suspend fun saveGlobalManifest(manifest: SpaceManifestWrite): AppResult<SpaceManifestSnapshot> {
++      val next =
++        SpaceManifestSnapshot(
++          schemaVersion = manifest.schemaVersion,
++          manifestRevision = manifest.nextManifestRevision,
++          ownerAccountId = manifest.ownerAccountId,
++          activeSpaceId = manifest.activeSpaceId,
++          spaces = manifest.spaces,
++          updatedAtEpochMillis = manifest.updatedAtEpochMillis,
++        )
++      snapshot = next
++      return AppResult.Success(next)
++    }
++
++    override suspend fun getSpaceEntry(spaceId: SpaceId): AppResult<ManifestSpaceEntry?> =
++      AppResult.Success(snapshot?.spaces?.firstOrNull { it.spaceId == spaceId })
++
++    override suspend fun upsertSpaceEntry(
++      spaceId: SpaceId,
++      entry: ManifestSpaceEntry,
++      expectedManifestRevision: Long?,
++    ): AppResult<SpaceManifestSnapshot> {
++      val guard = PortSpaceGuard.verifySpaceOwnership(spaceId, entry, "ManifestSpaceEntry")
++      if (guard is AppResult.Failure) return guard
++      val current = snapshot
++      val updatedEntries = (current?.spaces ?: emptyList()).filterNot { it.spaceId == spaceId } + entry
++      val next =
++        SpaceManifestSnapshot(
++          schemaVersion = 1,
++          manifestRevision = (current?.manifestRevision ?: 0L) + 1L,
++          ownerAccountId = current?.ownerAccountId ?: "sub-123",
++          activeSpaceId = current?.activeSpaceId ?: spaceId,
++          spaces = updatedEntries,
++          updatedAtEpochMillis = entry.updatedAtEpochMillis,
++        )
++      snapshot = next
++      return AppResult.Success(next)
++    }
++
++    override suspend fun removeSpaceEntry(spaceId: SpaceId, expectedManifestRevision: Long?): AppResult<SpaceManifestSnapshot> {
++      val current = snapshot ?: return AppResult.Failure(
++        AppError.NotFoundError(
++          com.hungnh06tlu.finpilot.application.contract.ResourceKind.SPACE,
++          spaceId.value,
++          "Manifest not initialized",
++        ),
++      )
++      val next =
++        SpaceManifestSnapshot(
++          schemaVersion = current.schemaVersion,
++          manifestRevision = current.manifestRevision + 1L,
++          ownerAccountId = current.ownerAccountId,
++          activeSpaceId = if (current.activeSpaceId == spaceId) null else current.activeSpaceId,
++          spaces = current.spaces.filterNot { it.spaceId == spaceId },
++          updatedAtEpochMillis = current.updatedAtEpochMillis + 1L,
++        )
++      snapshot = next
++      return AppResult.Success(next)
++    }
++
++    override suspend fun setActiveSpace(spaceId: SpaceId, expectedManifestRevision: Long?): AppResult<SpaceManifestSnapshot> {
++      val current = snapshot ?: return AppResult.Failure(
++        AppError.NotFoundError(
++          com.hungnh06tlu.finpilot.application.contract.ResourceKind.SPACE,
++          spaceId.value,
++          "Manifest not initialized",
++        ),
++      )
++      val next =
++        SpaceManifestSnapshot(
++          schemaVersion = current.schemaVersion,
++          manifestRevision = current.manifestRevision + 1L,
++          ownerAccountId = current.ownerAccountId,
++          activeSpaceId = spaceId,
++          spaces = current.spaces,
++          updatedAtEpochMillis = current.updatedAtEpochMillis + 1L,
++        )
++      snapshot = next
++      return AppResult.Success(next)
++    }
++  }
++
++  private class InMemoryBackupRepoDouble : BackupRepository {
++    private val perSpace = LinkedHashMap<SpaceId, MutableList<SpaceBackupSnapshot>>()
++    private var seq = 0
++
++    override suspend fun listSpaceBackups(spaceId: SpaceId): AppResult<List<SpaceBackupDescriptor>> =
++      AppResult.Success((perSpace[spaceId] ?: emptyList()).map { it.descriptor })
++
++    override suspend fun createSpaceBackup(
++      spaceId: SpaceId,
++      request: CreateSpaceBackupRequest,
++    ): AppResult<SpaceBackupDescriptor> {
++      val guard = PortSpaceGuard.verifySpaceOwnership(spaceId, request, "CreateSpaceBackupRequest")
++      if (guard is AppResult.Failure) return guard
++      seq += 1
++      val descriptor =
++        SpaceBackupDescriptor(
++          backupHandle = BackupHandle("bkp_$seq"),
++          spaceId = spaceId,
++          kind = request.kind,
++          sourceRevision = request.sourceRevision,
++          schemaVersion = request.schemaVersion,
++          payloadSha256 = request.payloadSha256,
++          createdAtEpochMillis = request.createdAtEpochMillis,
++        )
++      perSpace.getOrPut(spaceId) { mutableListOf() }.add(SpaceBackupSnapshot(descriptor, request.serializedPayload))
++      return AppResult.Success(descriptor)
++    }
++
++    override suspend fun loadSpaceBackup(spaceId: SpaceId, backupHandle: BackupHandle): AppResult<SpaceBackupSnapshot> {
++      val hit = perSpace[spaceId]?.firstOrNull { it.descriptor.backupHandle == backupHandle }
++        ?: return AppResult.Failure(
++          AppError.NotFoundError(
++            com.hungnh06tlu.finpilot.application.contract.ResourceKind.BACKUP,
++            backupHandle.value,
++            "Backup not found in Space '${spaceId.value}'.",
++          ),
++        )
++      return AppResult.Success(hit)
++    }
++
++    override suspend fun deleteSpaceBackup(spaceId: SpaceId, backupHandle: BackupHandle): AppResult<Unit> {
++      perSpace[spaceId]?.removeAll { it.descriptor.backupHandle == backupHandle }
++      return AppResult.Success(Unit)
++    }
++  }
++
++  private class InMemoryNonAuthoritativeCacheDouble : LocalCachePort {
++    private val entries = LinkedHashMap<SpaceId, CachedSpaceEntry>()
++
++    override suspend fun readSpaceCache(spaceId: SpaceId): AppResult<CachedSpaceEntry?> =
++      AppResult.Success(entries[spaceId])
++
++    override suspend fun writeSpaceCache(spaceId: SpaceId, entry: CachedSpaceEntry): AppResult<Unit> {
++      val guard = PortSpaceGuard.verifySpaceOwnership(spaceId, entry, "CachedSpaceEntry")
++      if (guard is AppResult.Failure) return guard
++      entries[spaceId] = entry
++      return AppResult.Success(Unit)
++    }
++
++    override suspend fun invalidateSpaceCache(spaceId: SpaceId, reason: CacheInvalidationReason): AppResult<Unit> {
++      entries.remove(spaceId)
++      return AppResult.Success(Unit)
++    }
++
++    override suspend fun purgeAllCaches(reason: CacheInvalidationReason): AppResult<Unit> {
++      entries.clear()
++      return AppResult.Success(Unit)
++    }
++  }
++}
+diff --git a/domain/src/main/kotlin/com/hungnh06tlu/finpilot/domain/isolation/SpaceIsolationGuard.kt b/domain/src/main/kotlin/com/hungnh06tlu/finpilot/domain/isolation/SpaceIsolationGuard.kt
+new file mode 100644
+index 0000000..0a0ac14
+--- /dev/null
++++ b/domain/src/main/kotlin/com/hungnh06tlu/finpilot/domain/isolation/SpaceIsolationGuard.kt
+@@ -0,0 +1,143 @@
++package com.hungnh06tlu.finpilot.domain.isolation
++
++import com.hungnh06tlu.finpilot.domain.model.SpaceId
++
++/**
++ * Marker interface for Domain/Application records that belong to exactly one FinPilot Space
++ * (`FINANCIAL_RULES.md` §2, `ADR-001`).
++ */
++interface SpaceOwned {
++  val spaceId: SpaceId
++}
++
++/**
++ * Deterministic failure reasons for Space Isolation verification.
++ */
++enum class SpaceIsolationViolationReason {
++  MISSING_SPACE_ID,
++  INVALID_SPACE_ID,
++  CROSS_SPACE_MISMATCH,
++}
++
++/**
++ * Pure Domain exception raised when a Space-scoped invariant or ownership boundary is violated.
++ */
++class SpaceIsolationException(
++  val reason: SpaceIsolationViolationReason,
++  val expectedSpaceId: SpaceId? = null,
++  val actualSpaceId: SpaceId? = null,
++  val resourceLabel: String? = null,
++  message: String,
++  cause: Throwable? = null,
++) : IllegalStateException(message, cause)
++
++/**
++ * Reusable pure Kotlin guard enforcing single-Space isolation (`FINANCIAL_RULES.md` §2).
++ *
++ * Ensures that Space-scoped operations and repository boundaries never silently fall back
++ * to unscoped cross-Space queries and deterministically reject missing, malformed, or
++ * mismatched Space identifiers before any mutation.
++ */
++object SpaceIsolationGuard {
++
++  fun requireValidSpaceId(
++    rawSpaceId: String?,
++    resourceLabel: String = "operation",
++  ): SpaceId {
++    if (rawSpaceId == null) {
++      throw SpaceIsolationException(
++        reason = SpaceIsolationViolationReason.MISSING_SPACE_ID,
++        resourceLabel = resourceLabel,
++        message = "Missing required SpaceId for $resourceLabel.",
++      )
++    }
++    return try {
++      SpaceId(rawSpaceId)
++    } catch (ex: IllegalArgumentException) {
++      throw SpaceIsolationException(
++        reason = SpaceIsolationViolationReason.INVALID_SPACE_ID,
++        resourceLabel = resourceLabel,
++        message = "Invalid SpaceId for $resourceLabel: ${ex.message}",
++        cause = ex,
++      )
++    }
++  }
++
++  fun requirePresentSpaceId(
++    spaceId: SpaceId?,
++    resourceLabel: String = "operation",
++  ): SpaceId {
++    if (spaceId == null) {
++      throw SpaceIsolationException(
++        reason = SpaceIsolationViolationReason.MISSING_SPACE_ID,
++        resourceLabel = resourceLabel,
++        message = "Missing required SpaceId for $resourceLabel.",
++      )
++    }
++    return requireValidSpaceId(spaceId.value, resourceLabel)
++  }
++
++  fun requireSameSpace(
++    expectedSpaceId: SpaceId,
++    actualSpaceId: SpaceId?,
++    resourceLabel: String = "record",
++  ): SpaceId {
++    val validExpected = requirePresentSpaceId(expectedSpaceId, "expected $resourceLabel")
++    if (actualSpaceId == null) {
++      throw SpaceIsolationException(
++        reason = SpaceIsolationViolationReason.MISSING_SPACE_ID,
++        expectedSpaceId = validExpected,
++        actualSpaceId = null,
++        resourceLabel = resourceLabel,
++        message = "Missing SpaceId on $resourceLabel; expected '$validExpected'.",
++      )
++    }
++    val validActual = requireValidSpaceId(actualSpaceId.value, "actual $resourceLabel")
++    if (validExpected != validActual) {
++      throw SpaceIsolationException(
++        reason = SpaceIsolationViolationReason.CROSS_SPACE_MISMATCH,
++        expectedSpaceId = validExpected,
++        actualSpaceId = validActual,
++        resourceLabel = resourceLabel,
++        message =
++          "Cross-Space isolation violation on $resourceLabel: expected '$validExpected' but found '$validActual'.",
++      )
++    }
++    return validExpected
++  }
++
++  fun requireOwnedBySpace(
++    expectedSpaceId: SpaceId,
++    record: SpaceOwned?,
++    resourceLabel: String = "record",
++  ): SpaceId = requireSameSpace(expectedSpaceId, record?.spaceId, resourceLabel)
++
++  fun <T : SpaceOwned> requireAllOwnedBySpace(
++    expectedSpaceId: SpaceId,
++    records: Iterable<T>,
++    resourceLabel: String = "records",
++  ): SpaceId {
++    val validExpected = requirePresentSpaceId(expectedSpaceId, "expected $resourceLabel")
++    for (record in records) {
++      requireOwnedBySpace(validExpected, record, resourceLabel)
++    }
++    return validExpected
++  }
++
++  fun requireSameSpaceForAll(
++    expectedSpaceId: SpaceId,
++    actualSpaceIds: Iterable<SpaceId?>,
++    resourceLabel: String = "references",
++  ): SpaceId {
++    val validExpected = requirePresentSpaceId(expectedSpaceId, "expected $resourceLabel")
++    for (actualSpaceId in actualSpaceIds) {
++      requireSameSpace(validExpected, actualSpaceId, resourceLabel)
++    }
++    return validExpected
++  }
++
++  fun isSameSpace(
++    expectedSpaceId: SpaceId,
++    actualSpaceId: SpaceId?,
++  ): Boolean = actualSpaceId != null && expectedSpaceId == actualSpaceId
++}
+diff --git a/domain/src/test/kotlin/com/hungnh06tlu/finpilot/domain/isolation/SpaceIsolationGuardTest.kt b/domain/src/test/kotlin/com/hungnh06tlu/finpilot/domain/isolation/SpaceIsolationGuardTest.kt
+new file mode 100644
+index 0000000..59bf910
+--- /dev/null
++++ b/domain/src/test/kotlin/com/hungnh06tlu/finpilot/domain/isolation/SpaceIsolationGuardTest.kt
+@@ -0,0 +1,112 @@
++package com.hungnh06tlu.finpilot.domain.isolation
++
++import com.hungnh06tlu.finpilot.domain.model.SpaceId
++import org.junit.Assert.assertEquals
++import org.junit.Assert.assertFalse
++import org.junit.Assert.assertNull
++import org.junit.Assert.assertThrows
++import org.junit.Assert.assertTrue
++import org.junit.Test
++
++class SpaceIsolationGuardTest {
++
++  private data class SampleRecord(
++    override val spaceId: SpaceId,
++    val label: String,
++  ) : SpaceOwned
++
++  @Test
++  fun matchingSpaceIdentifiersAreAccepted() {
++    val spaceA = SpaceId("space_personal")
++    val record = SampleRecord(spaceId = spaceA, label = "Cash")
++    val records = listOf(record, SampleRecord(spaceId = SpaceId("space_personal"), label = "Bank"))
++
++    assertEquals(spaceA, SpaceIsolationGuard.requirePresentSpaceId(spaceA, "loadSpace"))
++    assertEquals(spaceA, SpaceIsolationGuard.requireValidSpaceId("space_personal", "loadSpace"))
++    assertEquals(spaceA, SpaceIsolationGuard.requireSameSpace(spaceA, SpaceId("space_personal"), "account"))
++    assertEquals(spaceA, SpaceIsolationGuard.requireOwnedBySpace(spaceA, record, "account"))
++    assertEquals(spaceA, SpaceIsolationGuard.requireAllOwnedBySpace(spaceA, records, "accounts"))
++    assertEquals(spaceA, SpaceIsolationGuard.requireSameSpaceForAll(spaceA, listOf(spaceA, SpaceId("space_personal"))))
++    assertTrue(SpaceIsolationGuard.isSameSpace(spaceA, SpaceId("space_personal")))
++  }
++
++  @Test
++  fun mismatchedSpaceIdentifiersAreRejectedDeterministically() {
++    val expected = SpaceId("space_personal")
++    val actual = SpaceId("space_business")
++    val mismatchedRecord = SampleRecord(spaceId = actual, label = "Business Wallet")
++
++    val sameSpaceEx =
++      assertThrows(SpaceIsolationException::class.java) {
++        SpaceIsolationGuard.requireSameSpace(expected, actual, "account")
++      }
++    assertEquals(SpaceIsolationViolationReason.CROSS_SPACE_MISMATCH, sameSpaceEx.reason)
++    assertEquals(expected, sameSpaceEx.expectedSpaceId)
++    assertEquals(actual, sameSpaceEx.actualSpaceId)
++
++    val ownedEx =
++      assertThrows(SpaceIsolationException::class.java) {
++        SpaceIsolationGuard.requireOwnedBySpace(expected, mismatchedRecord, "account")
++      }
++    assertEquals(SpaceIsolationViolationReason.CROSS_SPACE_MISMATCH, ownedEx.reason)
++    assertEquals(expected, ownedEx.expectedSpaceId)
++    assertEquals(actual, ownedEx.actualSpaceId)
++
++    val mixedRecords =
++      listOf(
++        SampleRecord(spaceId = expected, label = "Personal Cash"),
++        mismatchedRecord,
++      )
++    val collectionEx =
++      assertThrows(SpaceIsolationException::class.java) {
++        SpaceIsolationGuard.requireAllOwnedBySpace(expected, mixedRecords, "accounts")
++      }
++    assertEquals(SpaceIsolationViolationReason.CROSS_SPACE_MISMATCH, collectionEx.reason)
++    assertEquals(expected, collectionEx.expectedSpaceId)
++    assertEquals(actual, collectionEx.actualSpaceId)
++
++    assertFalse(SpaceIsolationGuard.isSameSpace(expected, actual))
++  }
++
++  @Test
++  fun missingOrInvalidSpaceIdentityCannotSilentlyBypassGuard() {
++    val expected = SpaceId("space_family")
++
++    val nullPresentEx =
++      assertThrows(SpaceIsolationException::class.java) {
++        SpaceIsolationGuard.requirePresentSpaceId(null, "loadSpace")
++      }
++    assertEquals(SpaceIsolationViolationReason.MISSING_SPACE_ID, nullPresentEx.reason)
++    assertNull(nullPresentEx.actualSpaceId)
++
++    val nullRecordEx =
++      assertThrows(SpaceIsolationException::class.java) {
++        SpaceIsolationGuard.requireOwnedBySpace(expected, null, "transaction")
++      }
++    assertEquals(SpaceIsolationViolationReason.MISSING_SPACE_ID, nullRecordEx.reason)
++    assertEquals(expected, nullRecordEx.expectedSpaceId)
++
++    val nullRawEx =
++      assertThrows(SpaceIsolationException::class.java) {
++        SpaceIsolationGuard.requireValidSpaceId(null, "manifestEntry")
++      }
++    assertEquals(SpaceIsolationViolationReason.MISSING_SPACE_ID, nullRawEx.reason)
++
++    val invalidRawInputs = listOf("", "   ", " space", "space ", "bad space", "bad/id", "../up", "a".repeat(129))
++    for (invalid in invalidRawInputs) {
++      val ex =
++        assertThrows(SpaceIsolationException::class.java) {
++          SpaceIsolationGuard.requireValidSpaceId(invalid, "manifestEntry")
++        }
++      assertEquals(SpaceIsolationViolationReason.INVALID_SPACE_ID, ex.reason)
++    }
++
++    val listWithNull = listOf(expected, null)
++    val listNullEx =
++      assertThrows(SpaceIsolationException::class.java) {
++        SpaceIsolationGuard.requireSameSpaceForAll(expected, listWithNull, "transferAccounts")
++      }
++    assertEquals(SpaceIsolationViolationReason.MISSING_SPACE_ID, listNullEx.reason)
++    assertFalse(SpaceIsolationGuard.isSameSpace(expected, null))
++  }
++}

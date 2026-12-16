@@ -1,31 +1,31 @@
 # CURRENT TASK — FinPilot
 
-**Active Task ID:** `P01-002`  
-**Title:** `P01-002 — Domain & Application Contracts (UI Contract & DTOs)`  
+**Active Task ID:** `P01-003`  
+**Title:** `P01-003 — Repository Interfaces & Space Isolation Guard`  
 **Phase:** `P01 — Project and Storage Foundation`  
-**Status:** `COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN` *(commit `8b6b3d434592c05c936fad82591293a428ed5e34`, parent `584ca0f71018c7796b424c33aaefbea5352f5236`; closeout doc patch `PATCH GENERATED — SYNC PENDING`; `P01-003` `NOT STARTED`)*  
+**Status:** `COMPLETE — PATCH GENERATED / SYNC PENDING` *(executed cleanly from verified baseline `567d15f1f6da4147266fc8af817d2b508bc40b79`; `29/29` tests PASS; `P01-004` `NOT STARTED`)*  
 **Last Updated:** 2026-12-15  
 
 ---
 
 ## 1. Handoff Context
 
-- Phase `P00` (`P00-DOC-001` through `461b45279f91868cb789b0526d1cc5674cda81cb`) and `P01-001` / `P01-001R2` / `P01-001R3` / `P01-001R3-FINAL` (`737d6ed` -> `7bedb18` -> `d843568` -> `584ca0f71018c7796b424c33aaefbea5352f5236`) are all **`COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`** (`CONF-004` `DEFERRED`).
-- `P01-002` (Owner-authorized, Core-only) is **`COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`** at commit `8b6b3d434592c05c936fad82591293a428ed5e34` (parent `584ca0f71018c7796b424c33aaefbea5352f5236`, `19` changed paths, `119/119` GitHub blobs matched AI Studio workspace `100%`, `21/21` manifest entries verified):
-  - **Domain (`:domain`):** Strongly typed, validated, immutable `SpaceId`, `AccountId`, `CategoryId`, `TransactionId`, and `CurrencyCode` (`VND` default, canonical uppercase normalization, zero floating-point math) plus `DomainBaseTypesTest`.
-  - **Application (`:application`):** Presentation-safe strongly typed contract identifiers & `SpaceContext` (`SpaceRef`, `AccountRef`, `CategoryRef`, `TransactionRef`, `ContractCurrency`), structured `AppResult`/`AppError` sealed models, immutable Input/Output DTOs (`Collections.unmodifiableList` defensive copies, `Long` integer amounts), `FinPilotApplicationApi` sub-contracts, internal `DomainContractMapper`, and `ApplicationContractsTest`.
-  - **Verification Note:** `compile_applet` PASS, `:app:assembleDebug` PASS, full test run `21/21 PASS` (`:domain:test` `6/6`, `:application:test` `8/8`, `:infrastructure:testDebugUnitTest` `1/1`, `:app:testDebugUnitTest` `6/6`), and Gradle `compileClasspath` isolation were reported by AI Studio in `P01-002-EXECUTION-REPORT.md` / `EVID-P01-002` and were NOT independently re-executed during this documentation-only GitHub sync reconciliation.
-- `P01-003` MUST REMAIN **`NOT STARTED`** and MUST NOT start without separate explicit owner authorization.
+- Phase `P00` (`P00-DOC-001` through `461b45279f91868cb789b0526d1cc5674cda81cb`) and `P01-001`..`P01-002-FINAL-SYNC` (`567d15f1f6da4147266fc8af817d2b508bc40b79`) are **`COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`**.
+- `P01-003` (Owner-authorized, Core-only) was executed against verified `GitHub/main` baseline `567d15f1f6da4147266fc8af817d2b508bc40b79`:
+  - **Domain (`:domain`, `com.hungnh06tlu.finpilot.domain.isolation`):** Added `SpaceOwned`, `SpaceIsolationViolationReason`, `SpaceIsolationException`, and pure Kotlin `SpaceIsolationGuard` enforcing explicit `SpaceId` validation and cross-Space rejection before state mutation, plus `SpaceIsolationGuardTest` (`3/3 PASS`).
+  - **Application (`:application`, `com.hungnh06tlu.finpilot.application.port`):** Added `PortModels.kt`, `PortSpaceGuard.kt` (reusing `SpaceId`, `AppResult`, `AppError`), `SpaceRepository`, `ManifestRepository` (explicitly distinguishing global registry methods from per-`SpaceId` operations), `BackupRepository`, `LocalCachePort` (strictly optional, non-authoritative, explicit invalidation reasons), and `AuthGateway` (explicitly account/session-global without artificial `SpaceId` coupling), plus `RepositoryPortsAndIsolationTest` (`5/5 PASS`).
+  - **Verification:** `compile_applet` PASS, `:app:assembleDebug` PASS, full test run `29/29 PASS` (`:domain:test` `9/9`, `:application:test` `13/13`, `:infrastructure:testDebugUnitTest` `1/1`, `:app:testDebugUnitTest` `6/6`), and Gradle `compileClasspath` confirmed `:domain` (`kotlin-stdlib` only), `:application` (`:domain` only), and `:app` (`:application` only).
+- `P01-004`, `P01-005`, `P01-006`, and `P01-007` MUST REMAIN **`NOT STARTED`** and MUST NOT start without separate explicit owner authorization.
 
 ---
 
 ## 2. Unresolved Findings
 
-1. **`FIND-002` (GitHub Sync Status):** `P01-002` implementation and artifacts are **`COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`** at `8b6b3d434592c05c936fad82591293a428ed5e34`. Because AI Studio lacks `.git`/push credentials, the `P01-002-FINAL-SYNC-RECONCILIATION` closeout update (`4` `/PROJECT_STATE/` docs) is exported as `PATCH GENERATED — SYNC PENDING` beyond `8b6b3d4`.
-2. **`CONF-004` (Local Cache Evaluation):** Non-authoritative local cache (`Room` vs `DataStore` vs none) remains deferred to `P01-003` / `P01-006`.
+1. **`FIND-002` (GitHub Sync Pending for `P01-003`):** AI Studio container lacks `.git`/push credentials; `PROJECT_STATE/P01-003.patch` + `PROJECT_STATE/P01-003-SHA256-MANIFEST.txt` are generated against `567d15f1f6da4147266fc8af817d2b508bc40b79` (`PATCH GENERATED — SYNC PENDING`).
+2. **`CONF-004` (Local Cache Evaluation):** `LocalCachePort` is strictly abstract and non-authoritative; concrete local cache evaluation (`Room` vs `DataStore` vs none) remains deferred to `P01-006`.
 3. **Container Robolectric `user.home` Note:** Running `:app:testDebugUnitTest` as `uid=0(root)` requires `JAVA_TOOL_OPTIONS="-Duser.home=/home/appuser"` to locate cached offline Robolectric artifacts.
 
 ---
 
 ## 3. Next Task (Blocked Until Explicit Owner Authorization)
-- **`P01-003` — Repository Interfaces & Space Isolation Guard** — `NOT STARTED` (awaiting separate owner authorization).
+- **`P01-004` — Google Identity Services & Separate Drive OAuth** — `NOT STARTED` (awaiting post-sync verification and separate owner authorization).

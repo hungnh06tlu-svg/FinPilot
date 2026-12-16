@@ -34,10 +34,10 @@ Prerequisite: `P00-008` `COMPLETE & APPROVED` *(Satisfied via `P00-008R2`, `SYNC
 1. **P01-001 — Repository & Module Foundation (Core + Config) [`COMPLETE` — `P01-001` (`737d6ed`), `P01-001R2` (`7bedb18`), `P01-001R3` (`d843568`), & `P01-001R3-FINAL` (`584ca0f`) `SYNCED & VERIFIED ON GITHUB/MAIN`; `CONF-004` `DEFERRED`]:**
    - Reconcile Android Gradle project (`FinPilot` naming, unique `applicationId`, and owner-approved cleanup of excluded Firebase/AI dependencies and `.env.example` `GEMINI_API_KEY` noise; `FIND-003` / `CONF-001`–`CONF-004`).
    - Establish strict 4-layer package/module structure (`domain`, `application`, `infrastructure`, `presentation`) enforcing dependency rules (`ADR-013`–`ADR-018`) and patch/manifest export workflow (`FIND-002`).
-2. **P01-002 — Domain & Application Contracts (Core) [`COMPLETE — PATCH GENERATED / SYNC PENDING` beyond `584ca0f`]:**
+2. **P01-002 — Domain & Application Contracts (Core) [`COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN` at `8b6b3d4` / `567d15f`]:**
    - Define initial Domain base types (`SpaceId`, `AccountId`, `CategoryId`, `TransactionId`, `CurrencyCode` default `VND`), Application API / UI Contract interfaces, Input/Output DTOs, and Result/Error sealed models.
-3. **P01-003 — Repository Interfaces & Space Isolation Guard (Core) [`NOT STARTED`]:**
-   - Define `SpaceRepository`, `ManifestRepository`, `BackupRepository`, `LocalCachePort` (optional Android non-authoritative local cache; `Room` or `DataStore` evaluated in `P01`, not pre-approved), and `AuthGateway` interfaces with mandatory `spaceId` scoping.
+3. **P01-003 — Repository Interfaces & Space Isolation Guard (Core) [`COMPLETE — PATCH GENERATED / SYNC PENDING` beyond `567d15f`]:**
+   - Define `SpaceRepository`, `ManifestRepository`, `BackupRepository`, `LocalCachePort` (optional non-authoritative local cache port; no concrete Room/DataStore technology selected), `AuthGateway`, and pure `SpaceIsolationGuard` / `PortSpaceGuard` enforcing explicit `SpaceId` scoping.
 4. **P01-004 — Google Identity Services & Drive OAuth Separation (Infra):**
    - Implement Google Sign-In via Google Identity Services and separate Drive OAuth request (`https://www.googleapis.com/auth/drive.appdata`).
    - Implement mandatory signed-in account vs Drive-authorized account verification guard.

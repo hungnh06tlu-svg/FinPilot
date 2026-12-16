@@ -170,5 +170,20 @@
   - `PROJECT_STATE/P01-002.patch` matched `git diff 584ca0f..8b6b3d4` excluding `P01-002.patch` and `P01-002-SHA256-MANIFEST.txt` byte-for-byte.
 - **Test Evidence Boundary:** Test results (`21/21` PASS, `compile_applet` PASS, `:app:assembleDebug` PASS) originate from `EVID-P01-002` / `P01-002-EXECUTION-REPORT.md` and were NOT independently re-executed during this documentation-only closeout.
 - **Authorized Scope:** Updated ONLY `MASTER_STATE.md`, `CURRENT_TASK.md`, `TASK_REGISTRY.md`, and `EVIDENCE_INDEX.md`; preserved all source code, tests, Gradle files, `metadata.json`, keystores, Financial Rules, frozen ADRs, and historical `P00`/`P01-001` artifacts; `P01-003` remains `NOT STARTED`.
-- **Deliverables Generated (inside `/PROJECT_STATE/`):** `P01-002-FINAL-SYNC-RECONCILIATION-REPORT.md`, `P01-002-FINAL-SYNC-RECONCILIATION.patch`, `P01-002-FINAL-SYNC-SHA256-MANIFEST.txt` (**`PATCH GENERATED — SYNC PENDING`** beyond `8b6b3d4`).
+- **Deliverables Generated (inside `/PROJECT_STATE/`):** `P01-002-FINAL-SYNC-RECONCILIATION-REPORT.md`, `P01-002-FINAL-SYNC-RECONCILIATION.patch`, `P01-002-FINAL-SYNC-SHA256-MANIFEST.txt` (**`SYNCED & VERIFIED ON GITHUB/MAIN`** at commit `567d15f1f6da4147266fc8af817d2b508bc40b79`, parent `8b6b3d434592c05c936fad82591293a428ed5e34`; `122/122` GitHub blobs matched AI Studio workspace prior to `P01-003`).
+
+### `EVID-P01-003` — Repository Interfaces & Space Isolation Guard (2026-12-15)
+- **Task:** `P01-003` (Strict Governance / Owner Authorized / Core Only)
+- **Verified `GitHub/main` Baseline:** `567d15f1f6da4147266fc8af817d2b508bc40b79` (parent `8b6b3d434592c05c936fad82591293a428ed5e34`, `122/122` blobs matched AI Studio workspace prior to edits).
+- **Implementation Delivered:**
+  - `:domain`: `SpaceIsolationGuard.kt` (`SpaceOwned`, `SpaceIsolationViolationReason`, `SpaceIsolationException`, `SpaceIsolationGuard`) and `SpaceIsolationGuardTest.kt`.
+  - `:application`: `PortModels.kt`, `PortSpaceGuard.kt`, `SpaceRepository.kt`, `ManifestRepository.kt` (explicitly separating global manifest registry ops from per-`SpaceId` ops), `BackupRepository.kt`, `LocalCachePort.kt` (strictly optional, non-authoritative, invalidation reasons), `AuthGateway.kt` (global account/session-scoped exception without artificial `SpaceId`), and `RepositoryPortsAndIsolationTest.kt`.
+- **Build, Test & Boundary Verification:**
+  - `compile_applet`: `Build succeeded - the applet is compiled`.
+  - `JAVA_TOOL_OPTIONS="-Duser.home=/home/appuser" ./gradlew :domain:test :application:test :infrastructure:testDebugUnitTest :app:testDebugUnitTest :app:assembleDebug --no-daemon --rerun-tasks --console=plain`: `69` actionable tasks executed, `BUILD SUCCESSFUL`, **`29/29` tests PASS (`0` failures, `0` errors, `0` skipped)**: `:domain:test` (`9/9`), `:application:test` (`13/13`), `:infrastructure:testDebugUnitTest` (`1/1`), `:app:testDebugUnitTest` (`6/6`, including `ArchitectureBoundaryTest` `4/4`).
+  - Gradle `compileClasspath`: `:domain` depends only on `kotlin-stdlib:2.4.21`; `:application` depends only on `:domain` and `kotlin-stdlib:2.4.21`; `:app` `debugCompileClasspath` depends only on `:application`.
+- **Non-Modification Verification:** Zero edits to `:infrastructure/**`, `:app/**`, Gradle build scripts, `metadata.json`, `debug.keystore*`, `signingConfigs`, `FINANCIAL_RULES.md`, frozen ADRs, or historical `P00`/`P01-001*`/`P01-002*` artifacts; `P01-004`–`P01-007` remain `NOT STARTED`.
+- **Deliverables Generated (inside `/PROJECT_STATE/`):** `P01-003-EXECUTION-REPORT.md`, `P01-003-CHANGED-FILES.md`, `P01-003-SHA256-MANIFEST.txt`, `P01-003.patch`.
+- **GitHub Sync Status (`EVID-P01-003`):** **`PATCH GENERATED — SYNC PENDING`** beyond verified `GitHub/main` HEAD `567d15f1f6da4147266fc8af817d2b508bc40b79`.
+
 
