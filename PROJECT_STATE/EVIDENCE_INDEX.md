@@ -233,3 +233,12 @@
   - Gradle dependency graphs verified: `:domain` (`kotlin-stdlib` only), `:application` (`:domain` + `kotlin-stdlib` only), `:app` (`:application` only), `:infrastructure` (`:application`, `:domain`, `nimbus-jose-jwt:10.11.1`).
 - **Deliverables Generated (inside `/PROJECT_STATE/`):** `P01-004R2-EXECUTION-REPORT.md`, `P01-004R2-CHANGED-FILES.md`, `P01-004R2-SECURITY-TEST-REPORT.md`, `P01-004R2.patch`, `P01-004R2-SHA256-MANIFEST.txt` (`PATCH GENERATED — SYNC PENDING` beyond `161885e9af029f6294e3ecebc64f47a2c3beac44`).
 - **Disposition:** `FIND-SEC-001`..`FIND-SEC-003`, `FIND-AUTH-001` implemented & verified in tests; `FIND-SYNC-001` partially reconciled in docs (full closure awaits `P01-004R2` GitHub sync); `FIND-ARCH-001` & `FIND-EXT-001` remain pending owner/external configuration; `P01-005`–`P01-007` remain `NOT STARTED / LOCKED`.
+
+
+### `EVID-P01-004R2-FINAL-RECONCILIATION` — Post-Sync Governance Closeout (2026-12-17)
+- **Reconciliation HEAD:** GitHub/main `4a372cce1b25f90f70e8f7a94b3bdac39e81392d` (`2026-12-17T00:48:04Z`), parent `161885e9af029f6294e3ecebc64f47a2c3beac44`.
+- **GitHub verification:** Branch endpoint confirmed `main` at `4a372cce...`; commit metadata confirmed parent `161885e9...`; GitHub compare confirmed 1 commit ahead, 0 behind, and 22 changed paths. The changed paths include P01-004R2 source, tests, dependencies, governance, patch, manifest and reports.
+- **Disposition:** `P01-004R2 IMPLEMENTED & SYNCED ON GITHUB/MAIN`; `FIND-SYNC-001` resolved for R2 synchronization. This confirms repository presence and commit ancestry; this reconciliation did not independently rerun Gradle, reapply the patch in a local Git worktree, or recompute all SHA-256 entries.
+- **Reported tests retained as reported evidence:** AI Studio execution artifacts report `48/48` PASS, `compile_applet` PASS, `:app:assembleDebug` PASS and dependency boundaries PASS; not independently rerun here.
+- **Remaining gates:** `FIND-ARCH-001` (composition-root owner/ADR decision) and `FIND-EXT-001` (Google Cloud OAuth registration and live Play Services/Drive E2E) remain open. `P01-005`–`P01-007` remain `NOT STARTED / LOCKED`.
+- Earlier `PATCH GENERATED — SYNC PENDING` statements describe the pre-sync state and are superseded for current repository status.
