@@ -1,8 +1,23 @@
+## [2026-12-17] — P01-004R2-FINAL-RECONCILIATION: Post-Sync Governance Closeout (`IMPLEMENTED & SYNCED ON GITHUB/MAIN`)
+
+### Verified Repository State
+- GitHub `main` HEAD at reconciliation start: `4a372cce1b25f90f70e8f7a94b3bdac39e81392d` (`2026-12-17T00:48:04Z`), parent `161885e9af029f6294e3ecebc64f47a2c3beac44`.
+- GitHub compare from `161885e9...` to `main`: 1 commit ahead, 0 behind, 22 changed paths, including P01-004R2 source, tests, dependencies, governance and deliverables.
+- Reconciled `MASTER_STATE.md`, `CURRENT_TASK.md`, `TASK_REGISTRY.md`, `EVIDENCE_INDEX.md`, `DETAILED_PLAN.md`, and this `CHANGELOG.md`; added `P01-004R2-FINAL-RECONCILIATION-REPORT.md`.
+- `FIND-SYNC-001` is resolved for P01-004R2 synchronization. Earlier pending-sync statements describe the pre-sync state and are superseded for current status.
+
+### Verification Limits & Open Gates
+- AI Studio reports `48/48` tests PASS, `compile_applet` PASS, `:app:assembleDebug` PASS and architecture boundaries PASS. This documentation-only reconciliation did not rerun Gradle, reapply the patch locally, or independently recompute all SHA-256 entries.
+- `FIND-ARCH-001` and `FIND-EXT-001` remain open. P01-004 is not marked fully complete.
+- `P01-005`–`P01-007` remain `NOT STARTED / LOCKED`; no next-task authorization is implied.
+
+---
+
 # CHANGELOG — FinPilot
 
 **Document ID:** P00-CHANGELOG  
 **Phase:** P01 — Project and Storage Foundation  
-**Last Updated:** 2026-12-16  
+**Last Updated:** 2026-12-17  
 
 ---
 
