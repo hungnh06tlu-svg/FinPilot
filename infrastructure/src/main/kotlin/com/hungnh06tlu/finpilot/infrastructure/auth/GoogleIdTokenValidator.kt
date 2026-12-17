@@ -1,8 +1,13 @@
 package com.hungnh06tlu.finpilot.infrastructure.auth
 
-import android.util.Base64
-import org.json.JSONArray
-import org.json.JSONObject
+import com.nimbusds.jose.JWSAlgorithm
+import com.nimbusds.jose.crypto.RSASSAVerifier
+import com.nimbusds.jose.jwk.KeyOperation
+import com.nimbusds.jose.jwk.KeyUse
+import com.nimbusds.jwt.JWTClaimsSet
+import com.nimbusds.jwt.SignedJWT
+import java.text.ParseException
+import java.util.Date
 
 data class ValidatedGoogleIdToken(
   val subject: String,
@@ -11,6 +16,7 @@ data class ValidatedGoogleIdToken(
   val displayName: String?,
   val issuer: String,
   val audience: String,
+  val issuedAtEpochSeconds: Long,
   val expiresAtEpochSeconds: Long,
   val nonce: String?,
 )
@@ -24,26 +30,36 @@ class InvalidGoogleIdTokenException(message: String, cause: Throwable? = null) :
   IllegalArgumentException(message, cause)
 
 /**
- * Validates Google ID token JWT structure and OpenID Connect claims (`sub`, `iss`, `aud`, `exp`,
- * `nonce`, `email`, `email_verified`, `name`) on-device.
+ * Cryptographically verifies Google ID tokens (RS256 over JWKS from
+ * `https://www.googleapis.com/oauth2/v3/certs`) and strictly validates OpenID Connect claims
+ * only AFTER signature verification succeeds.
  *
- * Limitations:
- * - Validates JWT format, non-`none` signature algorithm header, issuer, audience, expiration,
- *   and nonce binding.
- * - Full cryptographic JWK RS256 signature verification against Google's public certs is not
- *   performed locally in offline/zero-backend mode and relies on Android Credential Manager /
- *   Google Play Services issuing the token unless an online JWKS verifier is added later.
+ * Security invariants:
+ * - Parses strictly 3-segment JWS (`SignedJWT.parse`), rejecting malformed/plain/encrypted tokens.
+ * - Pins `alg == RS256`; rejects `none`, `HS256`, and all non-RS256 algorithms.
+ * - Rejects embedded header `jwk`, `jku`, `x5u`, and non-empty `crit` headers.
+ * - Requires non-blank `kid` and verifies RS256 signature against Google's JWKS before trusting any claim.
+ * - Validates `iss`, `aud` (+ `azp` for multi-audience), `exp`, `iat`, optional `nbf`, `sub`,
+ *   `nonce`, and `email` / `email_verified`.
  */
 class GoogleIdTokenValidator(
+  private val jwksProvider: GoogleJwksProvider = OkHttpGoogleJwksProvider(),
   private val nowEpochSeconds: () -> Long = { System.currentTimeMillis() / 1000L },
 ) {
 
-  fun validate(
+  suspend fun validate(
     rawIdToken: String,
     expectedAudience: String?,
     expectedNonce: String? = null,
     clockSkewSeconds: Long = 60L,
   ): ValidatedGoogleIdToken {
+    if (clockSkewSeconds !in 0L..FinPilotOAuthConstants.MAX_CLOCK_SKEW_SECONDS) {
+      throw InvalidGoogleIdTokenException("Configured clock skew allowance is out of range.")
+    }
+    val requiredAudience = expectedAudience?.trim()
+    if (requiredAudience.isNullOrBlank()) {
+      throw InvalidGoogleIdTokenException("Expected Google OAuth client ID audience is missing.")
+    }
     if (rawIdToken.isBlank()) {
       throw InvalidGoogleIdTokenException("Google ID token is blank.")
     }
@@ -52,52 +68,144 @@ class GoogleIdTokenValidator(
       throw InvalidGoogleIdTokenException("Google ID token does not have a valid 3-part JWT structure.")
     }
 
-    val headerJson = decodeJsonSegment(segments[0], "header")
-    val alg = headerJson.optString("alg", "").trim()
-    if (alg.isBlank() || alg.equals("none", ignoreCase = true)) {
-      throw InvalidGoogleIdTokenException("Google ID token header uses an unsupported signature algorithm.")
+    val signedJwt =
+      try {
+        SignedJWT.parse(rawIdToken)
+      } catch (ex: ParseException) {
+        throw InvalidGoogleIdTokenException("Google ID token could not be parsed as a signed JWT.", ex)
+      }
+
+    val header = signedJwt.header
+    if (header.algorithm != JWSAlgorithm.RS256) {
+      throw InvalidGoogleIdTokenException("Google ID token header must use RS256 signature algorithm.")
+    }
+    if (!header.criticalParams.isNullOrEmpty()) {
+      throw InvalidGoogleIdTokenException("Google ID token header contains unsupported critical parameters.")
+    }
+    if (header.getJWK() != null || header.getJWKURL() != null || header.getX509CertURL() != null) {
+      throw InvalidGoogleIdTokenException("Google ID token header contains disallowed inline key reference.")
+    }
+    val kid = header.keyID?.trim()
+    if (kid.isNullOrBlank()) {
+      throw InvalidGoogleIdTokenException("Google ID token header is missing required 'kid'.")
     }
 
-    val payloadJson = decodeJsonSegment(segments[1], "payload")
+    val rsaKey =
+      when (val resolution = jwksProvider.resolvePublicRsaKey(kid)) {
+        is JwksKeyResolution.Found -> resolution.rsaKey
+        is JwksKeyResolution.Failed ->
+          throw InvalidGoogleIdTokenException(resolution.reason, resolution.cause)
+      }
 
-    val issuer = payloadJson.optString("iss", "").trim()
+    if ((rsaKey.keyUse != null && rsaKey.keyUse != KeyUse.SIGNATURE) ||
+      (rsaKey.algorithm != null && rsaKey.algorithm != JWSAlgorithm.RS256) ||
+      (!rsaKey.keyOperations.isNullOrEmpty() && KeyOperation.VERIFY !in rsaKey.keyOperations)
+    ) {
+      throw InvalidGoogleIdTokenException("Selected Google JWK is not valid for RS256 signature verification.")
+    }
+
+    val signatureValid =
+      try {
+        val verifier = RSASSAVerifier(rsaKey)
+        signedJwt.verify(verifier)
+      } catch (ex: Exception) {
+        throw InvalidGoogleIdTokenException("Google ID token RS256 signature verification failed.", ex)
+      }
+    if (!signatureValid) {
+      throw InvalidGoogleIdTokenException("Google ID token RS256 signature is invalid.")
+    }
+
+    // Claims are accessed and trusted ONLY after cryptographic RS256 signature verification succeeds.
+    val claims: JWTClaimsSet =
+      try {
+        signedJwt.jwtClaimsSet
+      } catch (ex: Exception) {
+        throw InvalidGoogleIdTokenException("Google ID token payload is not a valid JWT claims set.", ex)
+      }
+
+    val issuer = claims.issuer?.trim().orEmpty()
     if (issuer !in ALLOWED_ISSUERS) {
       throw InvalidGoogleIdTokenException("Google ID token issuer is invalid.")
     }
 
-    val subject = payloadJson.optString("sub", "").trim()
+    val subject = claims.subject?.trim().orEmpty()
     if (subject.isBlank()) {
       throw InvalidGoogleIdTokenException("Google ID token is missing required 'sub' claim.")
     }
 
-    val audience = extractPrimaryAudience(payloadJson)
-    if (audience.isBlank()) {
+    val audiences = claims.audience.orEmpty().map { it.trim() }.filter { it.isNotBlank() }
+    if (audiences.isEmpty()) {
       throw InvalidGoogleIdTokenException("Google ID token is missing required 'aud' claim.")
     }
-    if (!expectedAudience.isNullOrBlank() && audience != expectedAudience.trim()) {
+    if (requiredAudience !in audiences) {
       throw InvalidGoogleIdTokenException("Google ID token audience does not match configured client ID.")
     }
-
-    if (!payloadJson.has("exp")) {
-      throw InvalidGoogleIdTokenException("Google ID token is missing required 'exp' claim.")
+    if (audiences.size > 1) {
+      val azp = readOptionalStringClaim(claims, "azp")
+      if (azp != requiredAudience) {
+        throw InvalidGoogleIdTokenException("Google ID token multi-audience 'azp' does not match configured client ID.")
+      }
     }
-    val expSeconds = payloadJson.optLong("exp", -1L)
+
+    val currentTimeSeconds = nowEpochSeconds()
+
+    val expDate: Date =
+      claims.expirationTime
+        ?: throw InvalidGoogleIdTokenException("Google ID token is missing required 'exp' claim.")
+    val expSeconds = expDate.time / 1000L
     if (expSeconds <= 0L) {
       throw InvalidGoogleIdTokenException("Google ID token 'exp' claim is invalid.")
     }
-    val currentTimeSeconds = nowEpochSeconds()
     if (expSeconds + clockSkewSeconds <= currentTimeSeconds) {
       throw InvalidGoogleIdTokenException("Google ID token is expired.")
     }
 
-    val tokenNonce = payloadJson.optString("nonce", "").trim().ifBlank { null }
-    if (expectedNonce != null && tokenNonce != expectedNonce) {
-      throw InvalidGoogleIdTokenException("Google ID token nonce mismatch.")
+    val iatDate: Date =
+      claims.issueTime
+        ?: throw InvalidGoogleIdTokenException("Google ID token is missing required 'iat' claim.")
+    val iatSeconds = iatDate.time / 1000L
+    if (iatSeconds <= 0L) {
+      throw InvalidGoogleIdTokenException("Google ID token 'iat' claim is invalid.")
+    }
+    if (iatSeconds - clockSkewSeconds > currentTimeSeconds) {
+      throw InvalidGoogleIdTokenException("Google ID token 'iat' claim is in the future.")
+    }
+    if (iatSeconds > expSeconds) {
+      throw InvalidGoogleIdTokenException("Google ID token 'iat' claim exceeds expiration time.")
     }
 
-    val rawEmail = payloadJson.optString("email", "").trim().ifBlank { null }
-    val emailVerified = parseBooleanClaim(payloadJson, "email_verified")
-    val displayName = payloadJson.optString("name", "").trim().ifBlank { null }
+    val nbfDate = claims.notBeforeTime
+    if (nbfDate != null) {
+      val nbfSeconds = nbfDate.time / 1000L
+      if (nbfSeconds <= 0L) {
+        throw InvalidGoogleIdTokenException("Google ID token 'nbf' claim is invalid.")
+      }
+      if (nbfSeconds - clockSkewSeconds > currentTimeSeconds) {
+        throw InvalidGoogleIdTokenException("Google ID token is not valid yet ('nbf').")
+      }
+      if (nbfSeconds > expSeconds) {
+        throw InvalidGoogleIdTokenException("Google ID token 'nbf' claim exceeds expiration time.")
+      }
+    }
+
+    val tokenNonce = readOptionalStringClaim(claims, "nonce")
+    if (expectedNonce != null) {
+      if (expectedNonce.isBlank() || tokenNonce != expectedNonce.trim()) {
+        throw InvalidGoogleIdTokenException("Google ID token nonce mismatch.")
+      }
+    }
+
+    val rawEmail = readOptionalStringClaim(claims, "email")
+    if (rawEmail != null && !isValidEmailFormat(rawEmail)) {
+      throw InvalidGoogleIdTokenException("Google ID token 'email' claim format is invalid.")
+    }
+
+    val emailVerified = parseEmailVerifiedClaim(claims)
+    if (emailVerified && rawEmail == null) {
+      throw InvalidGoogleIdTokenException("Google ID token reports verified email without an email claim.")
+    }
+
+    val displayName = readOptionalStringClaim(claims, "name")
 
     return ValidatedGoogleIdToken(
       subject = subject,
@@ -105,43 +213,47 @@ class GoogleIdTokenValidator(
       emailVerified = emailVerified,
       displayName = displayName,
       issuer = issuer,
-      audience = audience,
+      audience = requiredAudience,
+      issuedAtEpochSeconds = iatSeconds,
       expiresAtEpochSeconds = expSeconds,
       nonce = tokenNonce,
     )
   }
 
-  private fun decodeJsonSegment(segment: String, label: String): JSONObject {
-    val decodedBytes =
-      try {
-        Base64.decode(segment, Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING)
-      } catch (ex: IllegalArgumentException) {
-        throw InvalidGoogleIdTokenException("Google ID token $label is not valid Base64URL.", ex)
-      }
-    return try {
-      JSONObject(String(decodedBytes, Charsets.UTF_8))
-    } catch (ex: Exception) {
-      throw InvalidGoogleIdTokenException("Google ID token $label is not valid JSON.", ex)
+  private fun readOptionalStringClaim(claims: JWTClaimsSet, key: String): String? {
+    val raw = claims.getClaim(key) ?: return null
+    if (raw !is String) {
+      throw InvalidGoogleIdTokenException("Google ID token '$key' claim must be a string.")
     }
+    return raw.trim().ifBlank { null }
   }
 
-  private fun extractPrimaryAudience(payloadJson: JSONObject): String {
-    val audValue = payloadJson.opt("aud") ?: return ""
-    return when (audValue) {
-      is String -> audValue.trim()
-      is JSONArray -> if (audValue.length() > 0) audValue.optString(0, "").trim() else ""
-      else -> ""
-    }
-  }
-
-  private fun parseBooleanClaim(payloadJson: JSONObject, key: String): Boolean {
-    if (!payloadJson.has(key)) return false
-    val raw = payloadJson.opt(key) ?: return false
+  private fun parseEmailVerifiedClaim(claims: JWTClaimsSet): Boolean {
+    val raw = claims.getClaim("email_verified") ?: return false
     return when (raw) {
       is Boolean -> raw
-      is String -> raw.equals("true", ignoreCase = true)
-      else -> false
+      is String ->
+        when {
+          raw.equals("true", ignoreCase = true) -> true
+          raw.equals("false", ignoreCase = true) -> false
+          else ->
+            throw InvalidGoogleIdTokenException("Google ID token 'email_verified' claim is invalid.")
+        }
+      else ->
+        throw InvalidGoogleIdTokenException("Google ID token 'email_verified' claim has invalid type.")
     }
+  }
+
+  private fun isValidEmailFormat(email: String): Boolean {
+    if (email.length > 320 || email.any { it.isWhitespace() || it.isISOControl() }) {
+      return false
+    }
+    val atIndex = email.indexOf('@')
+    if (atIndex <= 0 || atIndex != email.lastIndexOf('@') || atIndex == email.lastIndex) {
+      return false
+    }
+    val domain = email.substring(atIndex + 1)
+    return domain.contains('.') && !domain.startsWith('.') && !domain.endsWith('.')
   }
 
   companion object {

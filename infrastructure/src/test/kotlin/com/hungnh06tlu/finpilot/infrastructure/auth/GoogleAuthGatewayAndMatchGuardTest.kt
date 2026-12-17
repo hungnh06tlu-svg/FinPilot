@@ -14,8 +14,8 @@ import com.hungnh06tlu.finpilot.application.port.AuthGateway
 import com.hungnh06tlu.finpilot.application.port.AuthenticatedAccount
 import com.hungnh06tlu.finpilot.application.port.DriveScopeStatus
 import java.io.File
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.test.runTest
-import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -31,6 +31,8 @@ class GoogleAuthGatewayAndMatchGuardTest {
 
   private val nowSeconds = 1_765_900_000L
   private val testClientId = "test-web-client.apps.googleusercontent.com"
+  private val primaryKey = TestGoogleRsaKeyFixtures.generateRsaKey("kid-gateway-1")
+  private val attackerKey = TestGoogleRsaKeyFixtures.generateRsaKey("kid-gateway-1")
 
   @Test
   fun signInSuccessExtractsIdentityAndKeepsDriveScopeSeparate() = runTest {
@@ -68,6 +70,95 @@ class GoogleAuthGatewayAndMatchGuardTest {
     assertTrue(blockedToken.isFailure)
     val err = blockedToken.errorOrNull() as AppError.AuthorizationError
     assertEquals(AuthFailureReason.DRIVE_SCOPE_MISSING, err.reason)
+  }
+
+  @Test
+  fun invalidForgedOrUnverifiedSignatureIdTokenNeverEstablishesSessionOrEnablesDriveIo() = runTest {
+    val fakeCredential = FakeCredentialManagerAdapter()
+    val fakeDriveAuth = FakeDriveAuthorizationAdapter()
+    val fakeDriveAbout = FakeDriveAboutApiClient()
+    val jwksHealthy = AtomicBoolean(true)
+    val gateway =
+      createGateway(
+        credentialAdapter = fakeCredential,
+        driveAuthAdapter = fakeDriveAuth,
+        driveAboutApiClient = fakeDriveAbout,
+        jwksHealthy = jwksHealthy,
+      )
+
+    // 1. Forged RSA key signature claiming email_verified=true
+    val forgedToken =
+      TestGoogleRsaKeyFixtures.signRs256Jwt(
+        signingKey = attackerKey,
+        claims =
+          TestGoogleRsaKeyFixtures.googleClaims(
+            nowSeconds = nowSeconds,
+            subject = "forged-sub",
+            audience = testClientId,
+            nonce = "fixed-nonce",
+            email = "victim@gmail.com",
+            emailVerified = true,
+          ),
+      )
+    fakeCredential.nextSignInResult = SignInCredentialResult.Success(idToken = forgedToken)
+    val forgedResult = gateway.requestSignIn()
+    assertTrue(forgedResult.isFailure)
+    assertTrue(forgedResult.errorOrNull() is AppError.ValidationError)
+    assertNull(gateway.getCurrentSession().getOrNull()?.signedInAccount)
+    assertTrue(gateway.isSessionCacheWriteBlocked())
+    assertTrue(gateway.requestDriveAppDataScope().isFailure)
+    assertTrue(gateway.requireAuthorizedAccessToken().isFailure)
+
+    // 2. HS256 algorithm confusion token
+    val hs256Token =
+      TestGoogleRsaKeyFixtures.signHs256Jwt(
+        secretBytes = ByteArray(32) { 7 },
+        kid = primaryKey.kid,
+        claims =
+          TestGoogleRsaKeyFixtures.googleClaims(
+            nowSeconds = nowSeconds,
+            audience = testClientId,
+            nonce = "fixed-nonce",
+          ),
+      )
+    fakeCredential.nextSignInResult = SignInCredentialResult.Success(idToken = hs256Token)
+    assertTrue(gateway.requestSignIn().errorOrNull() is AppError.ValidationError)
+    assertNull(gateway.getCurrentSession().getOrNull()?.signedInAccount)
+
+    // 3a. Valid token with rotated unknown kid when JWKS endpoint fails -> fail closed, no session
+    jwksHealthy.set(false)
+    val rotatedKey = TestGoogleRsaKeyFixtures.generateRsaKey("kid-rotated-unavailable")
+    val rotatedToken =
+      TestGoogleRsaKeyFixtures.signRs256Jwt(
+        signingKey = rotatedKey,
+        claims =
+          TestGoogleRsaKeyFixtures.googleClaims(
+            nowSeconds = nowSeconds,
+            subject = "sub-real",
+            audience = testClientId,
+            nonce = "fixed-nonce",
+            email = "alice@gmail.com",
+            emailVerified = true,
+          ),
+      )
+    fakeCredential.nextSignInResult = SignInCredentialResult.Success(idToken = rotatedToken)
+    assertTrue(gateway.requestSignIn().errorOrNull() is AppError.ValidationError)
+    assertNull(gateway.getCurrentSession().getOrNull()?.signedInAccount)
+    assertTrue(gateway.isSessionCacheWriteBlocked())
+
+    // 3b. Valid primary token on cold-cache gateway when JWKS endpoint fails -> fail closed
+    val coldOutageGateway =
+      createGateway(
+        credentialAdapter = fakeCredential,
+        driveAuthAdapter = fakeDriveAuth,
+        driveAboutApiClient = fakeDriveAbout,
+        jwksHealthy = AtomicBoolean(false),
+      )
+    val realToken = buildIdToken("sub-real", "alice@gmail.com", true, "Alice", "fixed-nonce")
+    fakeCredential.nextSignInResult = SignInCredentialResult.Success(idToken = realToken)
+    assertTrue(coldOutageGateway.requestSignIn().errorOrNull() is AppError.ValidationError)
+    assertNull(coldOutageGateway.getCurrentSession().getOrNull()?.signedInAccount)
+    assertTrue(coldOutageGateway.isSessionCacheWriteBlocked())
   }
 
   @Test
@@ -158,7 +249,7 @@ class GoogleAuthGatewayAndMatchGuardTest {
   }
 
   @Test
-  fun accountMismatchBlocksDriveIoBlocksCacheWritesAndAllowsReAuthorizationRecovery() = runTest {
+  fun accountMismatchAndAccountSwitchBlockDriveIoAndWipePriorDriveTokens() = runTest {
     val fakeCredential = FakeCredentialManagerAdapter()
     val fakeDriveAuth = FakeDriveAuthorizationAdapter()
     val fakeDriveAbout = FakeDriveAboutApiClient()
@@ -207,10 +298,23 @@ class GoogleAuthGatewayAndMatchGuardTest {
     assertTrue(recovered.isReadyForDriveIo)
     assertFalse(gateway.isSessionCacheWriteBlocked())
     assertEquals("ya29.alice-matching-token", gateway.requireAuthorizedAccessToken().getOrNull())
+
+    // Switching signed-in account wipes Alice's Drive authorization and blocks Drive I/O.
+    fakeCredential.nextSignInResult =
+      SignInCredentialResult.Success(
+        buildIdToken(sub = "sub-carol", email = "carol@gmail.com", emailVerified = true, name = "Carol", nonce = "fixed-nonce"),
+      )
+    val switched = gateway.requestSignIn().getOrNull()!!
+    assertEquals("sub-carol", switched.signedInAccount?.accountId)
+    assertEquals(DriveScopeStatus.MISSING, switched.driveScopeStatus)
+    assertEquals(AccountMatchStatus.DRIVE_SCOPE_MISSING, switched.accountMatchStatus)
+    assertFalse(switched.isReadyForDriveIo)
+    assertTrue(gateway.isSessionCacheWriteBlocked())
+    assertTrue(gateway.requireAuthorizedAccessToken().isFailure)
   }
 
   @Test
-  fun unverifiedEmailAndSubEqualsPermissionIdNeverAssumesMatch() = runTest {
+  fun unverifiedEmailDriveUnavailableAndSubEqualsPermissionIdNeverAssumeMatch() = runTest {
     val fakeCredential = FakeCredentialManagerAdapter()
     val fakeDriveAuth = FakeDriveAuthorizationAdapter()
     val fakeDriveAbout = FakeDriveAboutApiClient()
@@ -236,7 +340,21 @@ class GoogleAuthGatewayAndMatchGuardTest {
     assertTrue(gateway.isSessionCacheWriteBlocked())
     assertTrue(gateway.requireAuthorizedAccessToken().isFailure)
 
-    // Case 2: AccountMatchGuard directly refuses sub == permissionId when email is absent.
+    // Case 2: Drive about.get unavailable -> UNVERIFIED, Drive I/O & cache writes blocked
+    fakeCredential.nextSignInResult =
+      SignInCredentialResult.Success(
+        buildIdToken(sub = "sub-alice", email = "alice@gmail.com", emailVerified = true, name = "Alice", nonce = "fixed-nonce"),
+      )
+    assertTrue(gateway.requestSignIn().isSuccess)
+    fakeDriveAbout.nextResult = DriveAboutLookupResult.NetworkOrTransientError("Drive about.get offline")
+    val unavailable = gateway.requestDriveAppDataScope()
+    assertTrue(unavailable.isFailure)
+    assertEquals(AvailabilityReason.NETWORK_UNAVAILABLE, (unavailable.errorOrNull() as AppError.UnavailableError).reason)
+    assertEquals(AccountMatchStatus.UNVERIFIED, gateway.getCurrentSession().getOrNull()?.accountMatchStatus)
+    assertTrue(gateway.isSessionCacheWriteBlocked())
+    assertTrue(gateway.requireAuthorizedAccessToken().isFailure)
+
+    // Case 3: AccountMatchGuard directly refuses sub == permissionId when email is absent.
     val guardDecision =
       AccountMatchGuard.evaluate(
         signedInAccount = AuthenticatedAccount("same-value-123", email = null, displayName = "A"),
@@ -250,11 +368,12 @@ class GoogleAuthGatewayAndMatchGuardTest {
   }
 
   @Test
-  fun driveScopeDeniedRevokedAndSignOutInvalidateSessionAndTokens() = runTest {
+  fun driveScopeDeniedRevokedAndSignOutTruthfullyReportErrorsAndWipeSensitiveState() = runTest {
+    val logs = mutableListOf<String>()
     val fakeCredential = FakeCredentialManagerAdapter()
     val fakeDriveAuth = FakeDriveAuthorizationAdapter()
     val fakeDriveAbout = FakeDriveAboutApiClient()
-    val gateway = createGateway(fakeCredential, fakeDriveAuth, fakeDriveAbout)
+    val gateway = createGateway(fakeCredential, fakeDriveAuth, fakeDriveAbout, logs)
 
     // Cannot request Drive scope before Sign-In.
     val beforeSignIn = gateway.requestDriveAppDataScope()
@@ -285,18 +404,42 @@ class GoogleAuthGatewayAndMatchGuardTest {
     assertEquals(DriveScopeStatus.REVOKED_OR_EXPIRED, gateway.getCurrentSession().getOrNull()?.driveScopeStatus)
     assertTrue(gateway.requireAuthorizedAccessToken().isFailure)
 
-    // Re-grant and then signOut(): everything cleared + clearCredentialState called.
+    // Re-grant and then signOut() success: everything cleared + clearCredentialState called.
     fakeDriveAbout.nextResult =
       DriveAboutLookupResult.Success(DriveAboutUser("user@gmail.com", "User", "perm-1"))
     assertTrue(gateway.requestDriveAppDataScope().getOrNull()!!.isReadyForDriveIo)
 
     assertTrue(gateway.signOut().isSuccess)
     assertEquals(1, fakeCredential.clearSessionCount)
+    assertTrue(logs.contains("signout_completed"))
     val afterSignOut = gateway.getCurrentSession().getOrNull()!!
     assertNull(afterSignOut.signedInAccount)
     assertEquals(DriveScopeStatus.MISSING, afterSignOut.driveScopeStatus)
     assertEquals(AccountMatchStatus.NOT_SIGNED_IN, afterSignOut.accountMatchStatus)
     assertFalse(afterSignOut.isReadyForDriveIo)
+    assertTrue(gateway.isSessionCacheWriteBlocked())
+    assertTrue(gateway.requireAuthorizedAccessToken().isFailure)
+
+    // FIND-AUTH-001: If credential clearing fails, signOut() MUST still wipe local sensitive state
+    // AND return AppResult.Failure instead of falsely reporting success.
+    assertTrue(gateway.requestSignIn().isSuccess)
+    assertTrue(gateway.requestDriveAppDataScope().getOrNull()!!.isReadyForDriveIo)
+    fakeCredential.nextClearSessionResult = Result.failure(IllegalStateException("ClearCredentialState failed with raw-secret-should-not-leak"))
+
+    val failedSignOut = gateway.signOut()
+    assertTrue(failedSignOut.isFailure)
+    val err = failedSignOut.errorOrNull() as AppError.UnexpectedError
+    assertEquals("CREDENTIAL_CLEAR_FAILED", err.code)
+    assertFalse(err.message.contains("raw-secret-should-not-leak"))
+    assertTrue(logs.contains("signout_credential_clear_failed"))
+    assertFalse(logs.joinToString("\n").contains("raw-secret-should-not-leak"))
+
+    // Local session MUST still be completely wiped despite provider failure.
+    val sessionAfterFailedClear = gateway.getCurrentSession().getOrNull()!!
+    assertNull(sessionAfterFailedClear.signedInAccount)
+    assertEquals(DriveScopeStatus.MISSING, sessionAfterFailedClear.driveScopeStatus)
+    assertEquals(AccountMatchStatus.NOT_SIGNED_IN, sessionAfterFailedClear.accountMatchStatus)
+    assertFalse(sessionAfterFailedClear.isReadyForDriveIo)
     assertTrue(gateway.isSessionCacheWriteBlocked())
     assertTrue(gateway.requireAuthorizedAccessToken().isFailure)
   }
@@ -391,16 +534,40 @@ class GoogleAuthGatewayAndMatchGuardTest {
     driveAuthAdapter: DriveAuthorizationAdapter,
     driveAboutApiClient: DriveAboutApiClient,
     logs: MutableList<String>? = null,
-  ): GoogleAuthGateway =
-    GoogleAuthGateway(
+    jwksHealthy: AtomicBoolean = AtomicBoolean(true),
+  ): GoogleAuthGateway {
+    val jwksClient =
+      TestGoogleRsaKeyFixtures.mockOkHttpClient { req ->
+        if (jwksHealthy.get()) {
+          TestGoogleRsaKeyFixtures.jsonResponse(
+            request = req,
+            code = 200,
+            body = TestGoogleRsaKeyFixtures.jwksJson(primaryKey.publicJwk()),
+            headers = mapOf("Cache-Control" to "public, max-age=3600"),
+          )
+        } else {
+          TestGoogleRsaKeyFixtures.jsonResponse(
+            request = req,
+            code = 503,
+            body = """{"error":"unavailable"}""",
+          )
+        }
+      }
+    val validator =
+      GoogleIdTokenValidator(
+        jwksProvider = OkHttpGoogleJwksProvider(okHttpClient = jwksClient, nowEpochMillis = { nowSeconds * 1000L }),
+        nowEpochSeconds = { nowSeconds },
+      )
+    return GoogleAuthGateway(
       config = GoogleAuthConfig(serverClientId = testClientId),
       credentialManagerAdapter = credentialAdapter,
       driveAuthorizationAdapter = driveAuthAdapter,
       driveAboutApiClient = driveAboutApiClient,
-      idTokenValidator = GoogleIdTokenValidator(nowEpochSeconds = { nowSeconds }),
+      idTokenValidator = validator,
       nonceGenerator = { "fixed-nonce" },
       logger = AuthDiagnosticLogger { event -> logs?.add(event) },
     )
+  }
 
   private fun buildIdToken(
     sub: String,
@@ -408,25 +575,24 @@ class GoogleAuthGatewayAndMatchGuardTest {
     emailVerified: Boolean,
     name: String?,
     nonce: String,
-  ): String {
-    val payload =
-      JSONObject()
-        .put("iss", "https://accounts.google.com")
-        .put("sub", sub)
-        .put("aud", testClientId)
-        .put("exp", nowSeconds + 3600L)
-        .put("nonce", nonce)
-        .put("email_verified", emailVerified)
-    if (email != null) payload.put("email", email)
-    if (name != null) payload.put("name", name)
-    return GoogleIdTokenValidatorTest.buildFakeJwt(
-      header = JSONObject().put("alg", "RS256").put("typ", "JWT"),
-      payload = payload,
+  ): String =
+    TestGoogleRsaKeyFixtures.signRs256Jwt(
+      signingKey = primaryKey,
+      claims =
+        TestGoogleRsaKeyFixtures.googleClaims(
+          nowSeconds = nowSeconds,
+          subject = sub,
+          audience = testClientId,
+          nonce = nonce,
+          email = email,
+          emailVerified = emailVerified,
+          name = name,
+        ),
     )
-  }
 
   private class FakeCredentialManagerAdapter : CredentialManagerAdapter {
     var nextSignInResult: SignInCredentialResult = SignInCredentialResult.NoCredential("Unset")
+    var nextClearSessionResult: Result<Unit> = Result.success(Unit)
     var clearSessionCount: Int = 0
 
     override suspend fun signIn(
@@ -437,7 +603,7 @@ class GoogleAuthGatewayAndMatchGuardTest {
 
     override suspend fun clearSession(): Result<Unit> {
       clearSessionCount += 1
-      return Result.success(Unit)
+      return nextClearSessionResult
     }
   }
 

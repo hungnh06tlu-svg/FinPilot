@@ -38,10 +38,10 @@ Prerequisite: `P00-008` `COMPLETE & APPROVED` *(Satisfied via `P00-008R2`, `SYNC
    - Define initial Domain base types (`SpaceId`, `AccountId`, `CategoryId`, `TransactionId`, `CurrencyCode` default `VND`), Application API / UI Contract interfaces, Input/Output DTOs, and Result/Error sealed models.
 3. **P01-003 — Repository Interfaces & Space Isolation Guard (Core) [`COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN` at `f0acb3e` / `3fcec5b`]:**
    - Define `SpaceRepository`, `ManifestRepository`, `BackupRepository`, `LocalCachePort` (optional non-authoritative local cache port; no concrete Room/DataStore technology selected), `AuthGateway`, and pure `SpaceIsolationGuard` / `PortSpaceGuard` enforcing explicit `SpaceId` scoping.
-4. **P01-004 — Google Identity Services & Drive OAuth Separation (Infra) [`PARTIAL — IMPLEMENTATION COMPLETE / EXTERNAL CONFIGURATION PENDING`; `PATCH GENERATED — SYNC PENDING` beyond `3fcec5b`]:**
-   - Implement Google Sign-In via Credential Manager (`googleid`) and separate Drive OAuth request (`https://www.googleapis.com/auth/drive.appdata`) via `AuthorizationClient`.
-   - Implement mandatory signed-in account vs Drive-authorized account verification guard (`about.get` verified email comparison; blocks Drive I/O & cache writes on mismatch/unverified; external Google Cloud OAuth configuration pending).
-5. **P01-005 — AppDataFolder Client, Manifest & Per-Space Files (Infra):**
+4. **P01-004 — Google Identity Services & Drive OAuth Separation (Infra) [`REMEDIATION IMPLEMENTED — PENDING VERIFICATION` via `P01-004R2`; `381eb0c` & `P01-004R1` (`161885e9`) on `GitHub/main`; `P01-004R2` `PATCH GENERATED — SYNC PENDING` beyond `161885e9`]:**
+   - Implement Google Sign-In via Credential Manager (`googleid`) with `nimbus-jose-jwt` RS256/JWKS (`https://www.googleapis.com/oauth2/v3/certs`) cryptographic ID token verification (`P01-004R2`) and separate Drive OAuth request (`https://www.googleapis.com/auth/drive.appdata`) via `AuthorizationClient`.
+   - Implement mandatory signed-in account vs Drive-authorized account verification guard (`about.get` HTTPS-pinned verified email comparison; blocks Drive I/O & cache writes on mismatch/unverified; truthful `signOut()` error handling; composition root & external Google Cloud OAuth setup pending).
+5. **P01-005 — AppDataFolder Client, Manifest & Per-Space Files (Infra) [`NOT STARTED / LOCKED`]:**
    - Implement Drive `AppDataFolder` transport for `manifest.json` and `space_<spaceId>.json`.
    - Implement `schemaVersion` header validation and migration hook scaffolding.
 6. **P01-006 — Serialized Write Queue, Conflict Detection & Idempotent Retry (Infra/App):**

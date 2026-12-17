@@ -1,0 +1,3230 @@
+diff --git a/PROJECT_STATE/CHANGELOG.md b/PROJECT_STATE/CHANGELOG.md
+index 6458fac..0e86874 100644
+--- a/PROJECT_STATE/CHANGELOG.md
++++ b/PROJECT_STATE/CHANGELOG.md
+@@ -6,6 +6,24 @@
+ 
+ ---
+ 
++## [2026-12-16] — P01-004R2: Google ID Token Security Remediation (`REMEDIATION IMPLEMENTED — PENDING VERIFICATION`; `PATCH GENERATED — SYNC PENDING` beyond `161885e9`)
++
++### Changed & Added
++- Verified live `GitHub/main` HEAD `161885e9af029f6294e3ecebc64f47a2c3beac44` (`2026-12-16T06:48:07Z`, parent `381eb0c1aacf38c96abf57ad7a2bc2bd52638901`; `155/155` workspace blobs matched `100%` prior to edits; `P01-004R1` audit artifacts preserved unchanged).
++- Added `com.nimbusds:nimbus-jose-jwt:10.11.1` (Apache 2.0, zero runtime transitives) strictly to `:infrastructure`.
++- Implemented `OkHttpGoogleJwksProvider` pinned to `https://www.googleapis.com/oauth2/v3/certs` with disabled HTTP/SSL redirects, bounded timeouts, single-flight concurrency coalescing, `Cache-Control` / `Expires` / `ETag` / `304` handling, unknown-`kid` rotation + rate limits, duplicate-`kid` & weak/unsuitable key rejection, and fail-closed outage handling.
++- Updated `GoogleIdTokenValidator` (`RS256` + `kid` pinning, `alg=none`/`HS256`/unsupported algorithm rejection, inline `jwk`/`jku`/`x5u`/`crit` header rejection, RS256 verification before reading claims, and strict `iss`, `aud` (+ `azp`), `exp`, `iat`, `nbf`, `sub`, `nonce`, `email`, `email_verified` validation).
++- Enforced HTTPS + `www.googleapis.com` + path/port validation across `GoogleAuthConfig`, `OkHttpDriveAboutApiClient` (no redirects), and `OkHttpGoogleJwksProvider`.
++- Updated `GoogleAuthGateway.signOut()` (`FIND-AUTH-001`) to always wipe local volatile state while returning `AppResult.Failure(CREDENTIAL_CLEAR_FAILED)` if Credential Manager session clearing fails.
++- Replaced fake-signature tests with genuine RSA-2048 RS256 cryptographic and negative security tests (`TestGoogleRsaKeyFixtures`, `GoogleIdTokenValidatorTest`, `OkHttpDriveAboutApiClientTest`, `GoogleAuthGatewayAndMatchGuardTest`); verified `compile_applet` (`Build succeeded`), `:app:assembleDebug` (`BUILD SUCCESSFUL`), **`48/48` tests PASS** (`:domain` `9/9`, `:application` `13/13`, `:infrastructure` `20/20`, `:app` `6/6`), and 4-layer dependency boundaries.
++- Recorded `P01-004` (`381eb0c`) & `P01-004R1` (`161885e9`) presence on `GitHub/main` (`FIND-SYNC-001` partially reconciled; full closeout awaits `P01-004R2` GitHub sync) and generated `P01-004R2-EXECUTION-REPORT.md`, `P01-004R2-CHANGED-FILES.md`, `P01-004R2-SECURITY-TEST-REPORT.md`, `P01-004R2.patch`, and `P01-004R2-SHA256-MANIFEST.txt`.
++
++### Unchanged & Open
++- Preserved `P01-004R1-SUPPLEMENTARY-AUDIT-REPORT.md`, `P01-004R1-EVIDENCE-INDEX.md`, historical `P00`–`P01-004` deliverables, `:domain`, `:application`, `:app`, `metadata.json`, `.env.example`, `debug.keystore*`, `signingConfigs`, `FINANCIAL_RULES.md`, and frozen ADRs untouched.
++- `FIND-ARCH-001` (composition-root wiring) and `FIND-EXT-001` (external Google Cloud OAuth Client ID setup) remain open owner/external items; `P01-005`–`P01-007` remain `NOT STARTED / LOCKED`.
++
++---
++
+ ## [2026-12-16] — P01-004: Google Identity Services & Separate Drive OAuth (`PARTIAL — IMPLEMENTATION COMPLETE / EXTERNAL CONFIGURATION PENDING`; `PATCH GENERATED — SYNC PENDING` beyond `3fcec5b`)
+ 
+ ### Changed & Added
+diff --git a/PROJECT_STATE/CURRENT_TASK.md b/PROJECT_STATE/CURRENT_TASK.md
+index 1e4c719..867b840 100644
+--- a/PROJECT_STATE/CURRENT_TASK.md
++++ b/PROJECT_STATE/CURRENT_TASK.md
+@@ -1,9 +1,9 @@
+ # CURRENT TASK — FinPilot
+ 
+-**Active Task ID:** `P01-004`  
+-**Title:** `P01-004 — Google Identity Services & Separate Drive OAuth`  
++**Active Task ID:** `P01-004R2` *(remediating `P01-004`)*  
++**Title:** `P01-004R2 — Google ID Token Security Remediation`  
+ **Phase:** `P01 — Project and Storage Foundation`  
+-**Status:** `PARTIAL — IMPLEMENTATION COMPLETE / EXTERNAL CONFIGURATION PENDING` *(`PATCH GENERATED — SYNC PENDING` beyond verified baseline `3fcec5b1d316f539cdb5c30050a98087a9de2028`; `41/41` tests PASS; `P01-005`–`P01-007` `NOT STARTED`)*  
++**Status:** `REMEDIATION IMPLEMENTED — PENDING VERIFICATION` *(`P01-004` `381eb0c` & `P01-004R1` `161885e9` synced on `GitHub/main`; `P01-004R2` `PATCH GENERATED — SYNC PENDING` beyond verified baseline `161885e9af029f6294e3ecebc64f47a2c3beac44`; `48/48` tests PASS; `P01-005`–`P01-007` `NOT STARTED / LOCKED`)*  
+ **Last Updated:** 2026-12-16  
+ 
+ ---
+@@ -11,23 +11,27 @@
+ ## 1. Handoff Context
+ 
+ - Phase `P00` and `P01-001`..`P01-003-FINAL-SYNC` (`3fcec5b1d316f539cdb5c30050a98087a9de2028`) are **`COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`**.
+-- `P01-004` (Owner-authorized, Strict Governance / Minimal Implementation / Evidence-Driven) was executed against verified `GitHub/main` baseline `3fcec5b1d316f539cdb5c30050a98087a9de2028` (parent `f0acb3e72fa1b272a4f49b52c270a6147c1531b5`):
+-  - **`:application` (`PortModels.kt`):** Backward-compatibly added optional `driveAccountEmail: String? = null` to `AuthSessionSnapshot` and updated `isReadyForDriveIo` so verified email matching via Drive `about.get` works without conflating OpenID `sub` (`AuthenticatedAccount.accountId`) and Drive `permissionId`. `AuthGateway` interface and `FinPilotApplicationApi` remain untouched.
+-  - **`:infrastructure` (`com.hungnh06tlu.finpilot.infrastructure.auth`):** Implemented `GoogleAuthConfig`, `GoogleIdTokenValidator`, `AuthClientPorts` (`AuthActivityHost`, `DriveAccessTokenProvider`, adapter ports), `AndroidCredentialManagerAdapter` (Credential Manager + `googleid`, zero legacy `GoogleSignIn`), `PlayServicesDriveAuthorizationAdapter` (`AuthorizationClient`, strictly `https://www.googleapis.com/auth/drive.appdata` only), `OkHttpDriveAboutApiClient` (`drive/v3/about` user lookup), `AccountMatchGuard` (verified email comparison blocking Drive I/O and session cache writes on `MISMATCH`/`UNVERIFIED`/`DRIVE_SCOPE_MISSING`/`NOT_SIGNED_IN`, never comparing `sub` to `permissionId`), and `GoogleAuthGateway` (volatile memory-only token lifecycle, zero disk/log token leakage).
+-  - **Verification:** `compile_applet` PASS, `:app:assembleDebug` PASS, full test run **`41/41 PASS`** (`:domain:test` `9/9`, `:application:test` `13/13`, `:infrastructure:testDebugUnitTest` `13/13`, `:app:testDebugUnitTest` `6/6` including `ArchitectureBoundaryTest` `4/4`), and Gradle `compileClasspath` verified `:domain` (`kotlin-stdlib` only), `:application` (`:domain` only), and `:app` (`:application` only).
+-- **Composition-Root Boundary Preserved:** `:app` still depends exclusively on `:application` (`ADR-013`–`ADR-015`). Wiring `:infrastructure` implementations into `:app` (or a dedicated composition module) is deferred for explicit owner/ADR approval before UI auth integration (`P04-001`).
+-- `P01-005`, `P01-006`, and `P01-007` MUST REMAIN **`NOT STARTED`** and MUST NOT start without separate explicit owner authorization.
++- `P01-004` (`381eb0c1aacf38c96abf57ad7a2bc2bd52638901`) was audited under `P01-004R1` (`161885e9af029f6294e3ecebc64f47a2c3beac44`) with `FAIL — SECURITY FINDINGS` due to missing ID token RS256 cryptographic signature verification (`FIND-SEC-001`), missing cryptographic rejection tests (`FIND-SEC-002`), incomplete algorithm/claims/HTTPS checks (`FIND-SEC-003`), `signOut()` error swallowing (`FIND-AUTH-001`), and stale `P01-004` pending-sync docs (`FIND-SYNC-001`).
++- **`P01-004R2` Remediation Implemented (against verified `GitHub/main` baseline `161885e9af029f6294e3ecebc64f47a2c3beac44`):**
++  - Added `com.nimbusds:nimbus-jose-jwt:10.11.1` (Apache 2.0, zero runtime transitives) strictly to `:infrastructure`.
++  - Implemented `OkHttpGoogleJwksProvider` pinned to `https://www.googleapis.com/oauth2/v3/certs` with disabled HTTP/SSL redirects, bounded timeouts, single-flight concurrency coalescing, HTTP `Cache-Control`/`Expires`/`ETag`/`Last-Modified`/`304` support, unknown-`kid` key rotation refresh + rate bounds, duplicate/ambiguous `kid` rejection, unsuitable RSA key rejection (`>= 2048`-bit, `use=sig`, `alg=RS256`, `verify`), and strict fail-closed behavior.
++  - Updated `GoogleIdTokenValidator` to pin `alg == RS256`, require non-blank `kid`, reject inline `jwk`/`jku`/`x5u` and `crit` headers, verify `RS256` signature via `RSASSAVerifier` BEFORE reading/trusting any claims, and enforce `iss`, `aud` (+ `azp`), `exp`, `iat`, optional `nbf`, `sub`, `nonce`, and `email`/`email_verified`.
++  - Enforced strict HTTPS + `www.googleapis.com` + path/port validation on `GoogleAuthConfig.driveAboutEndpointUrl`, `GoogleAuthConfig.jwksEndpointUrl`, and `OkHttpDriveAboutApiClient` (with redirects disabled).
++  - Updated `GoogleAuthGateway.signOut()` (`FIND-AUTH-001`) to wipe volatile state unconditionally while returning `AppResult.Failure` (`CREDENTIAL_CLEAR_FAILED`) when Credential Manager session clearing fails.
++  - Replaced fake-signature tests with genuine RSA-2048 RS256 cryptographic and negative security tests: **`48/48` tests PASS** (`:domain:test` `9/9`, `:application:test` `13/13`, `:infrastructure:testDebugUnitTest` `20/20`, `:app:testDebugUnitTest` `6/6`), `compile_applet` PASS, `:app:assembleDebug` PASS.
++- `P01-005`, `P01-006`, and `P01-007` MUST REMAIN **`NOT STARTED / LOCKED`**.
+ 
+ ---
+ 
+ ## 2. Unresolved Findings
+ 
+-1. **`FIND-002` (AI Studio Git limitation):** The AI Studio container lacks `.git`/push credentials; `P01-004` changes are exported via `PROJECT_STATE/P01-004.patch` + `PROJECT_STATE/P01-004-SHA256-MANIFEST.txt` (`PATCH GENERATED — SYNC PENDING` beyond `3fcec5b1d316f539cdb5c30050a98087a9de2028`).
+-2. **External Google Cloud OAuth Configuration Pending (`CONF-006`):** Live end-to-end Google Sign-In and Drive `drive.appdata` consent on physical device/emulator require external Google Cloud Console setup (Android OAuth client for `com.hungnh06tlu.finpilot` + signing SHA-1 and Web application OAuth `serverClientId`). No OAuth client ID was fabricated or hardcoded.
+-3. **`CONF-004` (Local Cache Evaluation):** Concrete local cache evaluation (`Room` vs `DataStore` vs none) remains `DEFERRED` to `P01-006`.
+-4. **Container Robolectric `user.home` Note:** Running `:app:testDebugUnitTest` and `:infrastructure:testDebugUnitTest` as `root` requires `JAVA_TOOL_OPTIONS="-Duser.home=/home/appuser"` to locate cached offline Robolectric artifacts.
++1. **`FIND-SYNC-001` (GitHub Sync Status):** `P01-004` (`381eb0c`) and `P01-004R1` (`161885e9`) are verified on `GitHub/main`, and this document updates `P01-004` status accordingly; however `P01-004R2` itself is `PATCH GENERATED — SYNC PENDING` beyond `161885e9` because AI Studio lacks `.git`/push credentials (`FIND-002`). Full closeout awaits GitHub push + post-sync verification.
++2. **`FIND-ARCH-001` (Owner Decision Pending):** `:app` remains decoupled from `:infrastructure` (`ADR-013`–`ADR-015`); composition-root wiring awaits an explicit owner/ADR decision.
++3. **`FIND-EXT-001` (External Google Cloud OAuth Setup Pending):** Live Play Services `CredentialManager`, `AuthorizationClient`, and Drive `about.get` E2E verification await Google Cloud OAuth Client ID / SHA-1 setup and interactive device runtime.
++4. **`CONF-004` (Local Cache Evaluation):** Concrete local cache evaluation (`Room` vs `DataStore` vs none) remains `DEFERRED` to `P01-006`.
+ 
+ ---
+ 
+-## 3. Next Task (Blocked Until External Sync Verification & Explicit Owner Authorization)
+-- **`P01-005` — AppDataFolder Client, Manifest & Per-Space Files + Versioning** — `NOT STARTED` (requires GitHub sync of `P01-004` + separate explicit owner authorization; live Drive E2E verification additionally requires external Google Cloud OAuth setup).
++## 3. Next Task (Blocked Until External Sync, Verification & Explicit Owner Authorization)
++- **`P01-004` Post-Sync & Verification Closeout:** Sync `PROJECT_STATE/P01-004R2.patch` onto `161885e9af029f6294e3ecebc64f47a2c3beac44` and verify `P01-004R2` on `GitHub/main`.
++- **`P01-005` — AppDataFolder Client, Manifest & Per-Space Files + Versioning** — **`NOT STARTED / LOCKED`**.
+diff --git a/PROJECT_STATE/DETAILED_PLAN.md b/PROJECT_STATE/DETAILED_PLAN.md
+index e29c46f..dd1a40c 100644
+--- a/PROJECT_STATE/DETAILED_PLAN.md
++++ b/PROJECT_STATE/DETAILED_PLAN.md
+@@ -38,10 +38,10 @@ Prerequisite: `P00-008` `COMPLETE & APPROVED` *(Satisfied via `P00-008R2`, `SYNC
+    - Define initial Domain base types (`SpaceId`, `AccountId`, `CategoryId`, `TransactionId`, `CurrencyCode` default `VND`), Application API / UI Contract interfaces, Input/Output DTOs, and Result/Error sealed models.
+ 3. **P01-003 — Repository Interfaces & Space Isolation Guard (Core) [`COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN` at `f0acb3e` / `3fcec5b`]:**
+    - Define `SpaceRepository`, `ManifestRepository`, `BackupRepository`, `LocalCachePort` (optional non-authoritative local cache port; no concrete Room/DataStore technology selected), `AuthGateway`, and pure `SpaceIsolationGuard` / `PortSpaceGuard` enforcing explicit `SpaceId` scoping.
+-4. **P01-004 — Google Identity Services & Drive OAuth Separation (Infra) [`PARTIAL — IMPLEMENTATION COMPLETE / EXTERNAL CONFIGURATION PENDING`; `PATCH GENERATED — SYNC PENDING` beyond `3fcec5b`]:**
+-   - Implement Google Sign-In via Credential Manager (`googleid`) and separate Drive OAuth request (`https://www.googleapis.com/auth/drive.appdata`) via `AuthorizationClient`.
+-   - Implement mandatory signed-in account vs Drive-authorized account verification guard (`about.get` verified email comparison; blocks Drive I/O & cache writes on mismatch/unverified; external Google Cloud OAuth configuration pending).
+-5. **P01-005 — AppDataFolder Client, Manifest & Per-Space Files (Infra):**
++4. **P01-004 — Google Identity Services & Drive OAuth Separation (Infra) [`REMEDIATION IMPLEMENTED — PENDING VERIFICATION` via `P01-004R2`; `381eb0c` & `P01-004R1` (`161885e9`) on `GitHub/main`; `P01-004R2` `PATCH GENERATED — SYNC PENDING` beyond `161885e9`]:**
++   - Implement Google Sign-In via Credential Manager (`googleid`) with `nimbus-jose-jwt` RS256/JWKS (`https://www.googleapis.com/oauth2/v3/certs`) cryptographic ID token verification (`P01-004R2`) and separate Drive OAuth request (`https://www.googleapis.com/auth/drive.appdata`) via `AuthorizationClient`.
++   - Implement mandatory signed-in account vs Drive-authorized account verification guard (`about.get` HTTPS-pinned verified email comparison; blocks Drive I/O & cache writes on mismatch/unverified; truthful `signOut()` error handling; composition root & external Google Cloud OAuth setup pending).
++5. **P01-005 — AppDataFolder Client, Manifest & Per-Space Files (Infra) [`NOT STARTED / LOCKED`]:**
+    - Implement Drive `AppDataFolder` transport for `manifest.json` and `space_<spaceId>.json`.
+    - Implement `schemaVersion` header validation and migration hook scaffolding.
+ 6. **P01-006 — Serialized Write Queue, Conflict Detection & Idempotent Retry (Infra/App):**
+diff --git a/PROJECT_STATE/EVIDENCE_INDEX.md b/PROJECT_STATE/EVIDENCE_INDEX.md
+index 80b944c..6d1efe1 100644
+--- a/PROJECT_STATE/EVIDENCE_INDEX.md
++++ b/PROJECT_STATE/EVIDENCE_INDEX.md
+@@ -210,5 +210,26 @@
+ - **External Configuration & Composition-Root Findings:**
+   - No OAuth Web Client ID or Google Cloud Console Android OAuth registration exists in the project; none was fabricated or hardcoded (`PARTIAL — IMPLEMENTATION COMPLETE / EXTERNAL CONFIGURATION PENDING`).
+   - `:app` remains decoupled from `:infrastructure` (`ADR-013`–`ADR-015`); composition-root DI wiring requires explicit owner/ADR decision before `P04-001`.
+-- **Deliverables Generated (inside `/PROJECT_STATE/`):** `P01-004-EXECUTION-REPORT.md`, `P01-004-CHANGED-FILES.md`, `P01-004-SHA256-MANIFEST.txt`, `P01-004.patch` (`PATCH GENERATED — SYNC PENDING` beyond `3fcec5b1d316f539cdb5c30050a98087a9de2028`).
++- **Deliverables Generated (inside `/PROJECT_STATE/`):** `P01-004-EXECUTION-REPORT.md`, `P01-004-CHANGED-FILES.md`, `P01-004-SHA256-MANIFEST.txt`, `P01-004.patch` *(historical pre-sync record; subsequently synced to `GitHub/main` at commit `381eb0c1aacf38c96abf57ad7a2bc2bd52638901`)*.
+ 
++### `EVID-P01-004R1` — Supplementary Security & Sync Audit (2026-12-16)
++- **Task:** `P01-004R1` (Strict Governance / Read-Only / No Source Modification)
++- **Audited `GitHub/main` HEAD:** `381eb0c1aacf38c96abf57ad7a2bc2bd52638901` (`2026-12-16T05:26:46Z`, parent `3fcec5b1d316f539cdb5c30050a98087a9de2028`; `26` changed paths, `153/153` workspace blobs matched, `25/25` manifest SHA-256 entries verified, `P01-004.patch` matched `git diff` byte-for-byte).
++- **Verdict:** **`FAIL — SECURITY FINDINGS`** (`FIND-SEC-001` CRITICAL missing RS256/JWKS signature verification; `FIND-SEC-002` HIGH missing cryptographic tests; `FIND-SEC-003` MEDIUM alg/iat/nbf/HTTPS checks; `FIND-SYNC-001` MEDIUM stale pending-sync docs; `FIND-AUTH-001` LOW `signOut()` error swallowing; `FIND-ARCH-001`/`FIND-EXT-001` INFO).
++- **Deliverables (`SYNCED ON GITHUB/MAIN` at `161885e9af029f6294e3ecebc64f47a2c3beac44`):** `PROJECT_STATE/P01-004R1-SUPPLEMENTARY-AUDIT-REPORT.md`, `PROJECT_STATE/P01-004R1-EVIDENCE-INDEX.md`.
++
++### `EVID-P01-004R2` — Google ID Token Security Remediation (2026-12-16)
++- **Task:** `P01-004R2` (Owner-Authorized Security Remediation / Strict Scope / Evidence-Driven)
++- **Verified `GitHub/main` Baseline:** `161885e9af029f6294e3ecebc64f47a2c3beac44` (`2026-12-16T06:48:07Z`, parent `381eb0c1aacf38c96abf57ad7a2bc2bd52638901`; `155/155` workspace blobs matched `100%` prior to `P01-004R2` edits; both `P01-004R1` artifacts preserved untouched).
++- **Implementation Delivered:**
++  - Added `com.nimbusds:nimbus-jose-jwt:10.11.1` (Apache 2.0, zero runtime transitive deps) strictly to `:infrastructure`.
++  - Implemented `OkHttpGoogleJwksProvider` (`https://www.googleapis.com/oauth2/v3/certs`, no-redirect, bounded timeouts, single-flight coalescing, `Cache-Control`/`Expires`/`ETag`/`304` handling, unknown-`kid` rotation + rate bounds, duplicate-`kid` & weak/unsuitable key rejection, fail-closed on errors/expired cache).
++  - Updated `GoogleIdTokenValidator` (`RS256` + `kid` pinning, rejection of `none`/`HS256`/unsupported algs/`jwk`/`jku`/`x5u`/`crit`, cryptographic signature verification BEFORE reading claims, `iss`/`aud`/`azp`/`exp`/`iat`/`nbf`/`sub`/`nonce`/`email`/`email_verified` validation).
++  - Enforced strict HTTPS + `www.googleapis.com` + path/port pinning on `GoogleAuthConfig`, `OkHttpDriveAboutApiClient` (with no-redirect protection), and `OkHttpGoogleJwksProvider`.
++  - Remediated `FIND-AUTH-001` in `GoogleAuthGateway.signOut()` (always wipes volatile state; returns `AppResult.Failure` with `CREDENTIAL_CLEAR_FAILED` if Credential Manager cleanup fails).
++- **Build, Test & Boundary Verification:**
++  - `compile_applet`: `Build succeeded - the applet is compiled`.
++  - `JAVA_TOOL_OPTIONS="-Duser.home=/home/appuser" ./gradlew :domain:test :application:test :infrastructure:testDebugUnitTest :app:testDebugUnitTest :app:assembleDebug --no-daemon --rerun-tasks --console=plain`: `83 actionable tasks: 83 executed`, `BUILD SUCCESSFUL`, **`48/48` tests PASS (`0` failures, `0` errors, `0` skipped)**: `:domain:test` (`9/9`), `:application:test` (`13/13`), `:infrastructure:testDebugUnitTest` (`20/20` with real RSA-2048 cryptographic tests), `:app:testDebugUnitTest` (`6/6` including `ArchitectureBoundaryTest` `4/4`).
++  - Gradle dependency graphs verified: `:domain` (`kotlin-stdlib` only), `:application` (`:domain` + `kotlin-stdlib` only), `:app` (`:application` only), `:infrastructure` (`:application`, `:domain`, `nimbus-jose-jwt:10.11.1`).
++- **Deliverables Generated (inside `/PROJECT_STATE/`):** `P01-004R2-EXECUTION-REPORT.md`, `P01-004R2-CHANGED-FILES.md`, `P01-004R2-SECURITY-TEST-REPORT.md`, `P01-004R2.patch`, `P01-004R2-SHA256-MANIFEST.txt` (`PATCH GENERATED — SYNC PENDING` beyond `161885e9af029f6294e3ecebc64f47a2c3beac44`).
++- **Disposition:** `FIND-SEC-001`..`FIND-SEC-003`, `FIND-AUTH-001` implemented & verified in tests; `FIND-SYNC-001` partially reconciled in docs (full closure awaits `P01-004R2` GitHub sync); `FIND-ARCH-001` & `FIND-EXT-001` remain pending owner/external configuration; `P01-005`–`P01-007` remain `NOT STARTED / LOCKED`.
+diff --git a/PROJECT_STATE/MASTER_STATE.md b/PROJECT_STATE/MASTER_STATE.md
+index 1fe2b66..a09f212 100644
+--- a/PROJECT_STATE/MASTER_STATE.md
++++ b/PROJECT_STATE/MASTER_STATE.md
+@@ -2,7 +2,7 @@
+ 
+ **Document ID:** P00-MASTER-STATE  
+ **Last Updated:** 2026-12-16  
+-**Current Phase:** `P01 — Project and Storage Foundation` *(Stage: `P01-001`..`P01-003-FINAL-SYNC` [`3fcec5b`] `COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`; `P01-004` `PARTIAL — IMPLEMENTATION COMPLETE / EXTERNAL CONFIGURATION PENDING` [`PATCH GENERATED — SYNC PENDING` beyond `3fcec5b`]; `P01-005`–`P01-007` `NOT STARTED`)*  
++**Current Phase:** `P01 — Project and Storage Foundation` *(Stage: `P01-001`..`P01-003-FINAL-SYNC` [`3fcec5b`], `P01-004` [`381eb0c`], & `P01-004R1` [`161885e9`] `SYNCED ON GITHUB/MAIN`; **`P01-004` = `REMEDIATION IMPLEMENTED — PENDING VERIFICATION`** via `P01-004R2` [`PATCH GENERATED — SYNC PENDING` beyond `161885e9`]; `P01-005`–`P01-007` `NOT STARTED / LOCKED`)*  
+ **Phase P00 Status:** `COMPLETE & APPROVED` *(Owner approved `P00-008` closure; `P00-008R2` `e997620`, `P00-008R3` `95a30a5`, `P00-008R3R1` `530722c`, `d19c06b`, and `461b452` are `SYNCED & VERIFIED ON GITHUB/MAIN`)*  
+ 
+ ---
+@@ -12,7 +12,7 @@
+ | Phase | Name | Status | Gate Note |
+ | :--- | :--- | :--- | :--- |
+ | **P00** | Foundation | `COMPLETE` | `P00-DOC-001` through `461b452` (`COMPLETE & APPROVED`, `SYNCED & VERIFIED ON GITHUB/MAIN`) |
+-| **P01** | Project and Storage Foundation | `IN PROGRESS` | `P01-001`..`P01-003-FINAL-SYNC` (`3fcec5b`) **`COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`** (`CONF-004` `DEFERRED`); **`P01-004` `PARTIAL — IMPLEMENTATION COMPLETE / EXTERNAL CONFIGURATION PENDING`** (`41/41` tests PASS; `PATCH GENERATED — SYNC PENDING` beyond `3fcec5b`); **`P01-005`–`P01-007` `NOT STARTED`** |
++| **P01** | Project and Storage Foundation | `IN PROGRESS` | `P01-001`..`P01-003-FINAL-SYNC` (`3fcec5b`) **`COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`** (`CONF-004` `DEFERRED`); **`P01-004` `REMEDIATION IMPLEMENTED — PENDING VERIFICATION`** (`381eb0c` & `P01-004R1` `161885e9` on `GitHub/main`; `P01-004R2` RS256/JWKS remediation `48/48` tests PASS, `PATCH GENERATED — SYNC PENDING` beyond `161885e9`); **`P01-005`–`P01-007` `NOT STARTED / LOCKED`** |
+ | **P02** | Financial Core | `NOT STARTED` | Blocked until `P01` COMPLETE |
+ | **P03** | Accounts and Transfers | `NOT STARTED` | Blocked until `P02` COMPLETE |
+ | **P04** | UI Foundation and Transaction UX | `NOT STARTED` | Blocked until `P03` COMPLETE |
+@@ -43,13 +43,15 @@
+   - `567d15f1f6da4147266fc8af817d2b508bc40b79` (parent `8b6b3d434592c05c936fad82591293a428ed5e34`, verified `P01-003` baseline): `P01-002-FINAL-SYNC` closeout reconciliation (`docs(state): update project state for P01-002 sync reconciliation`; `122/122` GitHub blobs matched AI Studio workspace `100%` prior to `P01-003` edits).
+   - `f0acb3e72fa1b272a4f49b52c270a6147c1531b5` (parent `567d15f1f6da4147266fc8af817d2b508bc40b79`): `P01-003` Domain `SpaceIsolationGuard` and Application Repository/Gateway Ports + deliverables (`20` changed paths).
+   - `3fcec5b1d316f539cdb5c30050a98087a9de2028` (parent `f0acb3e72fa1b272a4f49b52c270a6147c1531b5`, verified `P01-004` baseline): `P01-003-FINAL-SYNC` reconciliation (`docs(state): reconcile P01-003 GitHub sync status`; `137/137` GitHub blobs matched AI Studio workspace `100%` prior to `P01-004` edits).
++  - `381eb0c1aacf38c96abf57ad7a2bc2bd52638901` (`2026-12-16T05:26:46Z`, parent `3fcec5b1d316f539cdb5c30050a98087a9de2028`): `P01-004` Google Identity Services & Drive OAuth separation (`26` changed paths; audited in `P01-004R1` with `FAIL — SECURITY FINDINGS` due to missing RS256 signature verification).
++  - `161885e9af029f6294e3ecebc64f47a2c3beac44` (`2026-12-16T06:48:07Z`, parent `381eb0c1aacf38c96abf57ad7a2bc2bd52638901`, verified `P01-004R2` baseline): `P01-004R1` supplementary audit report and evidence index (`2` added paths under `/PROJECT_STATE/`; `155/155` GitHub blobs matched AI Studio workspace `100%` prior to `P01-004R2` edits).
+ - **Development Environment & Target Platform:** Google AI Studio -> **Android application (Kotlin + Jetpack Compose)** (`ADR-018`).
+-- **Workspace Git Connectivity (`FIND-002` Operational Environment Constraint):** `P01-001` through `P01-003-FINAL-SYNC` (`3fcec5b1d316f539cdb5c30050a98087a9de2028`) are all **`COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`**. Because the AI Studio container has **no `.git` directory, no `origin` remote, and no GitHub push credentials**, `P01-004` changes are exported as `PROJECT_STATE/P01-004.patch` and `PROJECT_STATE/P01-004-SHA256-MANIFEST.txt` against `3fcec5b1d316f539cdb5c30050a98087a9de2028` (`PATCH GENERATED — SYNC PENDING`).
+-- **Application Code & Metadata Status:** Domain base types + `SpaceIsolationGuard`, Application UI Contracts + Repository/Gateway Ports (`AuthSessionSnapshot` extended backward-compatibly with optional `driveAccountEmail`), and `:infrastructure` Google Identity Services (`CredentialManager` + `googleid`), separate `AuthorizationClient` (`drive.appdata` only), Drive `about.get` identity lookup, and `AccountMatchGuard` are implemented (`41/41` unit/boundary/Robolectric tests PASS, `compile_applet` PASS, `:app:assembleDebug` PASS). Zero edits to `:domain`, `:app`, `metadata.json`, `debug.keystore*`, `signingConfigs`, `.env.example`, `FINANCIAL_RULES.md`, or frozen ADRs; external Google Cloud Console OAuth Client ID / SHA-1 setup remains pending before end-to-end live verification.
++- **Workspace Git Connectivity (`FIND-002` Operational Environment Constraint):** `P01-001` through `P01-004R1` (`161885e9af029f6294e3ecebc64f47a2c3beac44`) exist on `GitHub/main`. Because the AI Studio container has **no `.git` directory, no `origin` remote, and no GitHub push credentials**, `P01-004R2` security remediation changes are exported as `PROJECT_STATE/P01-004R2.patch` and `PROJECT_STATE/P01-004R2-SHA256-MANIFEST.txt` against `161885e9af029f6294e3ecebc64f47a2c3beac44` (`PATCH GENERATED — SYNC PENDING`).
++- **Application Code & Metadata Status:** Domain base types + `SpaceIsolationGuard`, Application UI Contracts + Repository/Gateway Ports, and `:infrastructure` Google Identity Services (`CredentialManager` + `googleid`) with `nimbus-jose-jwt:10.11.1` RS256 cryptographic ID token verification against `https://www.googleapis.com/oauth2/v3/certs` JWKS, separate `AuthorizationClient` (`drive.appdata` only), HTTPS-pinned Drive `about.get` identity lookup, `AccountMatchGuard`, and truthful `signOut()` error handling are implemented (`48/48` unit/boundary/Robolectric tests PASS, `compile_applet` PASS, `:app:assembleDebug` PASS). Zero edits to `:domain`, `:application`, `:app`, `metadata.json`, `debug.keystore*`, `signingConfigs`, `.env.example`, `FINANCIAL_RULES.md`, or frozen ADRs; external Google Cloud Console OAuth Client ID / SHA-1 setup and composition-root ADR decision remain pending.
+ 
+ ---
+ 
+-## 3. Open Conflicts & Pending Actions (`P01-001R3` Reconciled Status)
++## 3. Open Conflicts & Pending Actions (`P01-004R2` Reconciled Status)
+ 
+ | Conflict / Finding ID | Observed Workspace Reality | Approved FinPilot Baseline | Status / Required Action |
+ | :--- | :--- | :--- | :--- |
+@@ -57,12 +59,12 @@
+ | `CONF-002` (`FIND-003`) | `.env.example` cleaned (`737d6ed`); Owner Option B `/metadata.json` (`"name": "FinPilot"`, `"description": "Personal finance management Android application."`, `MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API` preserved) synced (`7bedb18`) | AI financial advisory excluded from MVP (`ADR-012`); Option B approved by Owner | **Resolved & `SYNCED & VERIFIED ON GITHUB/MAIN` (`737d6ed` + `7bedb18`)** |
+ | `CONF-003` (`FIND-003`) | Android project identity (`737d6ed`) and `metadata.json` `"name"` / `"description"` (`7bedb18`) aligned to **FinPilot** | Canonical product identity is **FinPilot** | **Resolved & `SYNCED & VERIFIED ON GITHUB/MAIN` (`737d6ed` + `7bedb18`)** |
+ | `CONF-004` (`FIND-003`) | Unused `androidx.room.*` / KSP `room-compiler` removed (`737d6ed`); `P01-003` defined strictly abstract `LocalCachePort` (no concrete Room/DataStore/SQLite implementation or dependencies) | Optional **Android non-authoritative local cache** only (`ADR-009`, `ADR-018`); Drive `AppDataFolder` is source of truth | **Abstract `LocalCachePort` defined (`P01-003`); concrete cache evaluation remains `DEFERRED` to `P01-006`** |
+-| `CONF-005` (`FIND-002`) | `P01-001`..`P01-003-FINAL-SYNC` (`3fcec5b1d316f539cdb5c30050a98087a9de2028`) are **`COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`**. Container lacks `.git`/push credentials (`FIND-002`), so `P01-004` changes are exported via `PROJECT_STATE/P01-004.patch` + `PROJECT_STATE/P01-004-SHA256-MANIFEST.txt` | `hungnh06tlu-svg/FinPilot` (`main`) is canonical repository truth (`AI_GOVERNANCE.md` §5) | **`P01-004` `PATCH GENERATED — SYNC PENDING` beyond `3fcec5b`; external OAuth setup pending** |
+-| `CONF-006` (`P01-004`) | No Google Cloud OAuth Web Client ID (`serverClientId`), Android OAuth Client ID, or SHA-1 console registration exists in workspace; `:app` remains decoupled from `:infrastructure` (`ADR-013`–`ADR-015`) | Never invent/hardcode OAuth client IDs or break `:app -> :application` boundary silently | **Documented in `P01-004-EXECUTION-REPORT.md`; external Google Cloud OAuth configuration and future composition-root ADR decision pending** |
++| `CONF-005` (`FIND-002`, `FIND-SYNC-001`) | `P01-001`..`P01-003-FINAL-SYNC` (`3fcec5b`), `P01-004` (`381eb0c`), & `P01-004R1` (`161885e9af029f6294e3ecebc64f47a2c3beac44`) are **`ON GITHUB/MAIN`**. Container lacks `.git`/push credentials (`FIND-002`), so `P01-004R2` remediation changes are exported via `PROJECT_STATE/P01-004R2.patch` + `PROJECT_STATE/P01-004R2-SHA256-MANIFEST.txt` | `hungnh06tlu-svg/FinPilot` (`main`) is canonical repository truth (`AI_GOVERNANCE.md` §5) | **`P01-004` `REMEDIATION IMPLEMENTED — PENDING VERIFICATION`; `P01-004R2` `PATCH GENERATED — SYNC PENDING` beyond `161885e9`** |
++| `CONF-006` (`FIND-EXT-001`, `FIND-ARCH-001`) | No Google Cloud OAuth Web Client ID (`serverClientId`), Android OAuth Client ID, or SHA-1 console registration exists in workspace; `:app` remains decoupled from `:infrastructure` (`ADR-013`–`ADR-015`) | Never invent/hardcode OAuth client IDs or break `:app -> :application` boundary silently | **Documented in `P01-004-EXECUTION-REPORT.md` & `P01-004R2-EXECUTION-REPORT.md`; external Google Cloud OAuth configuration and future composition-root ADR decision pending** |
+ 
+ ---
+ 
+ ## 4. Next Authorized Step
+ 
+-1. **External Sync & Configuration (`P01-004`):** Apply `PROJECT_STATE/P01-004.patch` onto verified `GitHub/main` commit `3fcec5b1d316f539cdb5c30050a98087a9de2028`, verify SHA-256 manifest, and configure external Google Cloud OAuth (Android client for `com.hungnh06tlu.finpilot` + debug/release SHA-1 and Web application client ID for `serverClientId`) when ready for end-to-end device verification.
+-2. **Next Core Task (`NOT STARTED`):** **`P01-005 — AppDataFolder Client, Manifest & Per-Space Files + Versioning`** (as well as `P01-006`, `P01-007`) MUST REMAIN **`NOT STARTED`** and MUST NOT begin without explicit separate owner authorization.
++1. **External Sync, Verification & Configuration (`P01-004` / `P01-004R2`):** Apply `PROJECT_STATE/P01-004R2.patch` onto verified `GitHub/main` commit `161885e9af029f6294e3ecebc64f47a2c3beac44`, verify `PROJECT_STATE/P01-004R2-SHA256-MANIFEST.txt` (`FIND-SYNC-001`), verify composition-root ADR (`FIND-ARCH-001`), and configure external Google Cloud OAuth (`FIND-EXT-001`: Android client for `com.hungnh06tlu.finpilot` + debug/release SHA-1 and Web application client ID for `serverClientId`) when ready for live Play Services E2E verification.
++2. **Next Core Task (`NOT STARTED / LOCKED`):** **`P01-005 — AppDataFolder Client, Manifest & Per-Space Files + Versioning`** (as well as `P01-006`, `P01-007`) MUST REMAIN **`NOT STARTED / LOCKED`** and MUST NOT begin without explicit separate owner authorization.
+diff --git a/PROJECT_STATE/P01-004R2-CHANGED-FILES.md b/PROJECT_STATE/P01-004R2-CHANGED-FILES.md
+new file mode 100644
+index 0000000..af0abcf
+--- /dev/null
++++ b/PROJECT_STATE/P01-004R2-CHANGED-FILES.md
+@@ -0,0 +1,93 @@
++# P01-004R2 — CHANGED FILES INVENTORY
++
++**Task ID:** `P01-004R2` *(remediating `P01-004`)*  
++**Task Title:** `Google ID Token Security Remediation`  
++**Canonical Repository:** `https://github.com/hungnh06tlu-svg/FinPilot` (`main`)  
++**Verified Base Commit:** `161885e9af029f6294e3ecebc64f47a2c3beac44` (`2026-12-16T06:48:07Z`, parent `381eb0c1aacf38c96abf57ad7a2bc2bd52638901`)  
++**Export Status:** `PATCH GENERATED — SYNC PENDING` beyond `161885e9af029f6294e3ecebc64f47a2c3beac44`  
++**Last Updated:** 2026-12-16  
++
++---
++
++## 1. Summary Counts (vs Verified `GitHub/main` Baseline `161885e9af029f6294e3ecebc64f47a2c3beac44`)
++
++| Category | Modified | Added | Deleted | Total |
++| :--- | :---: | :---: | :---: | :---: |
++| Build & Dependency Configuration (`gradle/`, `:infrastructure`) | 2 | 0 | 0 | **2** |
++| Main Application Source (`:infrastructure` only) | 4 | 1 | 0 | **5** |
++| Unit & Security Tests (`:infrastructure` only) | 3 | 1 | 0 | **4** |
++| Governance State Documents (`/PROJECT_STATE/`) | 6 | 0 | 0 | **6** |
++| `P01-004R2` Deliverables (`/PROJECT_STATE/`, inside patch except `.patch` & manifest) | 0 | 5 | 0 | **5** |
++| **Total Workspace Deltas** | **15** | **7** | **0** | **22** |
++
++*Patch Packaging Note:* `PROJECT_STATE/P01-004R2.patch` captures all **20** code, build, test, governance, and report deliverables relative to `161885e9af029f6294e3ecebc64f47a2c3beac44` (excluding `P01-004R2.patch` itself and `P01-004R2-SHA256-MANIFEST.txt` to avoid self-referential hashing loops).
++
++---
++
++## 2. Build & Dependency Configuration Changes (`2` Files)
++
++| Path | Action | Scope / Rationale |
++| :--- | :---: | :--- |
++| `gradle/libs.versions.toml` | Modified | Added `nimbusJoseJwt = "10.11.1"` and `nimbus-jose-jwt = { group = "com.nimbusds", name = "nimbus-jose-jwt", version.ref = "nimbusJoseJwt" }`. |
++| `infrastructure/build.gradle.kts` | Modified | Added `implementation(libs.nimbus.jose.jwt)` strictly inside `:infrastructure` (`compileClasspath` of `:domain`, `:application`, and `:app` untouched). |
++
++---
++
++## 3. Main Source Code Changes (`5` Files — Strictly `:infrastructure`)
++
++| Path | Action | Summary of Change |
++| :--- | :---: | :--- |
++| `infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/GoogleAuthConfig.kt` | Modified | Added `GOOGLE_JWKS_URL`, `GOOGLE_API_HOST`, `DRIVE_ABOUT_PATH`, `GOOGLE_JWKS_PATH`, `MAX_CLOCK_SKEW_SECONDS = 300L`, `validateDriveAboutEndpointUrl()`, `validateGoogleJwksEndpointUrl()`, and constructor validation on `jwksEndpointUrl`, `driveAboutEndpointUrl`, and `clockSkewSeconds` (`FIND-SEC-003`). |
++| `infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/OkHttpDriveAboutApiClient.kt` | Modified | Enforced `FinPilotOAuthConstants.validateDriveAboutEndpointUrl(endpointUrl)`, bounded OkHttp timeouts (`1..15s` connect/read, `1..30s` call), disabled HTTP/SSL redirects (`followRedirects(false)`, `followSslRedirects(false)`), and rejected `3xx` redirects (`FIND-SEC-003`). |
++| `infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/GoogleJwksProvider.kt` | Added | Added `JwksKeyResolution`, `GoogleJwksProvider`, and `OkHttpGoogleJwksProvider` pinned to `https://www.googleapis.com/oauth2/v3/certs` with disabled redirects, bounded timeouts, single-flight coalescing (`Mutex` + `CompletableDeferred`), HTTP caching (`Cache-Control`, `Expires`/`Date`, `Age`, `ETag`/`Last-Modified`/`304`), unknown-`kid` rotation with rate limit & negative-`kid` cache, duplicate/ambiguous `kid` rejection, RSA key suitability validation (`>= 2048`-bit, `use=sig`, `alg=RS256`, `verify`), 1 MB response cap, and fail-closed outage handling (`FIND-SEC-001`). |
++| `infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/GoogleIdTokenValidator.kt` | Modified | Replaced unverified Base64 payload parsing with cryptographic `SignedJWT.parse` + Nimbus `RSASSAVerifier` verification against `GoogleJwksProvider` (`suspend fun validate(...)`), pinning `alg == RS256`, rejecting `none`/`HS256`/unsupported algorithms, inline `jwk`/`jku`/`x5u`/`crit` headers, and enforcing `iss`, `aud` (+ `azp`), `exp`, `iat`, `nbf`, `sub`, `nonce`, and `email`/`email_verified` claims strictly after cryptographic signature verification (`FIND-SEC-001`, `FIND-SEC-003`). |
++| `infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/GoogleAuthGateway.kt` | Modified | Updated `requestSignIn()` to invoke `suspend` cryptographic `idTokenValidator.validate(...)` and remediated `signOut()` (`FIND-AUTH-001`) so volatile state is cleared unconditionally (including under `CancellationException`/`Exception`) while returning `AppResult.Failure(AppError.UnexpectedError(code = "CREDENTIAL_CLEAR_FAILED", ...))` if `credentialManagerAdapter.clearSession()` fails. |
++
++---
++
++## 4. Security & Unit Test Changes (`4` Files — Strictly `:infrastructure`)
++
++| Path | Action | Summary of Coverage |
++| :--- | :---: | :--- |
++| `infrastructure/src/test/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/TestGoogleRsaKeyFixtures.kt` | Added | RSA-2048 JWK keypair generation, JWKS JSON fixture helpers, real RS256/HS256/`alg=none`/weak-RSA-1024/custom-header JWT signers, and mock HTTPS `OkHttpClient` interceptors (`FIND-SEC-002`). |
++| `infrastructure/src/test/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/GoogleIdTokenValidatorTest.kt` | Modified | Full cryptographic rewrite (`8` test methods): RS256 validation, payload/header tampering, wrong key, fake/corrupted signature, `none`/`HS256`/`ES256`/`PS256` rejection, inline `jwk`/`jku`/`crit` rejection, missing/unknown/duplicate `kid`, key rotation + rate limit, `Cache-Control`/`Expires`/`no-store`/`ETag`/`304` revalidation, malformed/empty/weak JWKS, network/HTTP/timeout/redirect fail-closed tests, and full claim checks (`iss`, `aud`, `azp`, `exp`, `iat`, `nbf`, `sub`, `nonce`, `email`, `email_verified`) (`FIND-SEC-002`). |
++| `infrastructure/src/test/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/OkHttpDriveAboutApiClientTest.kt` | Modified | Added strict HTTPS endpoint/path/port/userinfo validation tests and HTTPS interceptor tests covering HTTP `200`, `401`, `403`, `429`, `503`, and disallowed `302` redirects (`FIND-SEC-002`, `FIND-SEC-003`). |
++| `infrastructure/src/test/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/GoogleAuthGatewayAndMatchGuardTest.kt` | Modified | Replaced unsigned fake JWT strings with real RSA-2048 RS256-signed tokens (`9` test methods); added negative gateway tests for forged/HS256 signatures and JWKS outage fail-closed behavior; verified `signOut()` clears volatile state while truthfully surfacing `CREDENTIAL_CLEAR_FAILED` (`FIND-SEC-002`, `FIND-AUTH-001`). |
++
++---
++
++## 5. Governance Documentation Updates (`6` Files in `/PROJECT_STATE/`)
++
++| Path | Action | Summary of Update |
++| :--- | :---: | :--- |
++| `PROJECT_STATE/MASTER_STATE.md` | Modified | Recorded `161885e9` verification, updated `P01-004` to `REMEDIATION IMPLEMENTED — PENDING VERIFICATION`, updated `P01-004R2` (`PATCH GENERATED — SYNC PENDING`), updated `CONF-005`/`CONF-006`, and preserved `P01-005`–`P01-007` as `NOT STARTED / LOCKED`. |
++| `PROJECT_STATE/CURRENT_TASK.md` | Modified | Set active task to `P01-004R2` (`REMEDIATION IMPLEMENTED — PENDING VERIFICATION`), documented remediated vs open findings, and kept `P01-005` `NOT STARTED / LOCKED`. |
++| `PROJECT_STATE/TASK_REGISTRY.md` | Modified | Updated `P01-004` row to `REMEDIATION IMPLEMENTED — PENDING VERIFICATION` with `EVID-P01-004R2` reference and kept `P01-005` `NOT STARTED (LOCKED)`. |
++| `PROJECT_STATE/EVIDENCE_INDEX.md` | Modified | Updated `EVID-P01-004` sync note and added `EVID-P01-004R1` (`161885e9`) & `EVID-P01-004R2` evidence entries. |
++| `PROJECT_STATE/DETAILED_PLAN.md` | Modified | Updated item 4 (`P01-004`) to reflect RS256/JWKS remediation and kept item 5 (`P01-005`) `NOT STARTED / LOCKED`. |
++| `PROJECT_STATE/CHANGELOG.md` | Modified | Added `2026-12-16` `P01-004R2` release entry documenting security remediation, test verification, and unchanged boundaries. |
++
++---
++
++## 6. Generated `P01-004R2` Deliverables (`5` Files in `/PROJECT_STATE/`)
++
++| Path | Included in `P01-004R2.patch`? | Purpose |
++| :--- | :---: | :--- |
++| `PROJECT_STATE/P01-004R2-EXECUTION-REPORT.md` | Yes | Technical, cryptographic, architecture, and governance execution report. |
++| `PROJECT_STATE/P01-004R2-CHANGED-FILES.md` | Yes | Complete changed-files and untouched-artifact inventory (this file). |
++| `PROJECT_STATE/P01-004R2-SECURITY-TEST-REPORT.md` | Yes | Security test matrix, JUnit XML verification (`48/48 PASS`), and verification boundaries. |
++| `PROJECT_STATE/P01-004R2.patch` | No *(Patch Container)* | Exact unified Git diff relative to `161885e9af029f6294e3ecebc64f47a2c3beac44`, verified via `git apply --check`. |
++| `PROJECT_STATE/P01-004R2-SHA256-MANIFEST.txt` | No *(Checksum Index)* | Exact SHA-256 digests and byte sizes for all modified/added files, deliverables, and `P01-004R2.patch`. |
++
++---
++
++## 7. Protected & Unchanged Artifacts Verification
++
++The following protected artifacts remain **100% unmodified** relative to verified baseline `161885e9af029f6294e3ecebc64f47a2c3beac44`:
++- **`P01-004R1` Audit Artifacts (Preserved Byte-for-Byte):**
++  - `PROJECT_STATE/P01-004R1-SUPPLEMENTARY-AUDIT-REPORT.md` (`sha256: 5f6b044cb055fd6ba3db11252ad8c2b6252a37fe8acb7cfc182ccd214139de41`)
++  - `PROJECT_STATE/P01-004R1-EVIDENCE-INDEX.md` (`sha256: 646b1a006da808ea5e81caa40c8f2f776370c351d38fa27e3be554ecd2659c05`)
++- **Other Modules:** Zero edits to `:domain/**`, `:application/**`, `:app/**`.
++- **Root & App Configs:** Zero edits to `settings.gradle.kts`, `build.gradle.kts`, `app/build.gradle.kts`, `gradle.properties`, `metadata.json`, `.env.example`, `AndroidManifest.xml` (app or infrastructure), `debug.keystore`, `debug.keystore.base64`, or signing configurations.
++- **Frozen Governance & Historical Artifacts:** Zero edits to `FINANCIAL_RULES.md`, `AI_GOVERNANCE.md`, `ARCHITECTURE.md`, `ARCHITECTURE_DECISION_LOG.md`, `DATA_STORAGE_CONTRACT.md`, `DRIVE_SYNC_RULES.md`, or historical `P00*` / `P01-001*` / `P01-002*` / `P01-003*` / `P01-004*` reports, patches, and manifests.
++- **Scope Boundary:** Zero Firebase/Firestore/Room/DataStore/Gemini/`AppDataFolder` CRUD/`WriteQueue` code added; `P01-005`–`P01-007` remain `NOT STARTED / LOCKED`.
+diff --git a/PROJECT_STATE/P01-004R2-EXECUTION-REPORT.md b/PROJECT_STATE/P01-004R2-EXECUTION-REPORT.md
+new file mode 100644
+index 0000000..714092c
+--- /dev/null
++++ b/PROJECT_STATE/P01-004R2-EXECUTION-REPORT.md
+@@ -0,0 +1,108 @@
++# P01-004R2 — EXECUTION REPORT
++## Google ID Token Security Remediation & Security Test Coverage
++
++**Task ID:** `P01-004R2` *(remediating `P01-004` / `P01-004R1` audit findings)*  
++**Task Title:** `Google ID Token Security Remediation`  
++**Phase:** `P01 — Project and Storage Foundation`  
++**Canonical Repository:** `https://github.com/hungnh06tlu-svg/FinPilot` (`main`)  
++**Verified Base Commit:** `161885e9af029f6294e3ecebc64f47a2c3beac44` (`2026-12-16T06:48:07Z`, parent `381eb0c1aacf38c96abf57ad7a2bc2bd52638901`)  
++**`P01-004` Status:** `REMEDIATION IMPLEMENTED — PENDING VERIFICATION`  
++**`P01-004R2` Sync Status:** `PATCH GENERATED — SYNC PENDING` beyond `161885e9af029f6294e3ecebc64f47a2c3beac44`  
++**Next Core Task (`P01-005`):** `NOT STARTED / LOCKED`  
++**Report Date:** 2026-12-16  
++
++---
++
++## 1. Baseline & Authorization Summary
++
++1. **Authorized Baseline Verification:** Live `GitHub/main` HEAD was verified before implementation at `161885e9af029f6294e3ecebc64f47a2c3beac44` (`docs(state): add P01-004R1 supplementary audit report and evidence index`), with `155/155` tracked GitHub blobs matching the local AI Studio workspace `100%` (`0` missing, `0` mismatched).
++2. **Predecessor Record Preservation:** Both `P01-004R1` audit files (`PROJECT_STATE/P01-004R1-SUPPLEMENTARY-AUDIT-REPORT.md` SHA-256 `5f6b044cb055fd6ba3db11252ad8c2b6252a37fe8acb7cfc182ccd214139de41` and `PROJECT_STATE/P01-004R1-EVIDENCE-INDEX.md` SHA-256 `646b1a006da808ea5e81caa40c8f2f776370c351d38fa27e3be554ecd2659c05`) remain byte-for-byte untouched.
++3. **Narrow Scope Compliance:** Changes were strictly scoped to `:infrastructure` auth/security implementation, `:infrastructure` security tests, the single JOSE/JWT dependency entry in `gradle/libs.versions.toml` + `infrastructure/build.gradle.kts`, and `PROJECT_STATE/` governance reconciliation/deliverables. Zero changes were made to `:domain`, `:application`, `:app`, `metadata.json`, `.env.example`, `debug.keystore*`, `signingConfigs`, `FINANCIAL_RULES.md`, or frozen ADRs.
++
++---
++
++## 2. Cryptographic Library Selection (`FIND-SEC-001`)
++
++- **Selected Library:** `com.nimbusds:nimbus-jose-jwt:10.11.1`
++- **License:** Apache License 2.0
++- **Dependency Footprint Verification (`./gradlew :infrastructure:dependencies`):** Zero extra required non-test runtime transitive dependencies (only `nimbus-jose-jwt:10.11.1` added to `:infrastructure`; `:domain`, `:application`, and `:app` remain completely untouched).
++- **Security Rationale:**
++  - Provides mature RFC 7515/7517/7519 (`SignedJWT`, `JWKSet`, `RSAKey`, `RSASSAVerifier`) validation with explicit `JWSAlgorithm` pinning and timing-hardened Base64URL decoding.
++  - Compiles cleanly on Android `minSdk = 24` / Java 11 without requiring `java.time` or `google-api-client` bloat.
++  - Rejects `alg=none`, HMAC/symmetric key confusion, and unverified headers cleanly before exposing `jwtClaimsSet`.
++
++---
++
++## 3. Security Remediation Implemented
++
++### 3.1 `FIND-SEC-001` (CRITICAL) — Genuine RS256 Signature Verification & JWKS Provider
++- **`GoogleJwksProvider.kt` (`OkHttpGoogleJwksProvider`):**
++  - Strictly pinned to `https://www.googleapis.com/oauth2/v3/certs`.
++  - Disables HTTP and SSL redirects (`followRedirects(false)`, `followSslRedirects(false)`) and rejects any `3xx` redirect (other than `304 Not Modified`) or unexpected final host/scheme/path.
++  - Bounds connect/read (`1..15s`) and call (`1..30s`) timeouts and caps JWKS payload size at `1 MiB` (`MAX_JWKS_BODY_BYTES = 1_048_576L`).
++  - Coalesces concurrent refreshes via `Mutex` + `CompletableDeferred` single-flight coordination.
++  - Honors HTTP cache semantics (`Cache-Control: no-store`, `no-cache`, `max-age`, `Age`, `Expires` + `Date` via API-24-compatible `SimpleDateFormat` in GMT, and conditional `If-None-Match` / `If-Modified-Since` -> `304 Not Modified`).
++  - Handles Google key rotation on unknown `kid` with sliding-window refresh rate limiting (`5` refreshes per `60s` default) and short negative-`kid` memoization (`30s` default).
++  - Poisons duplicate/ambiguous `kid` values instead of arbitrarily picking one key, and rejects non-RSA keys, `< 2048`-bit RSA moduli, invalid exponents, `use != sig`, `alg != RS256`, or `key_ops` lacking `verify`.
++  - **Strictly fails closed** on network errors, timeouts, HTTP errors, malformed JSON/JWKS, or expired cache — never falling back to stale keys.
++- **`GoogleIdTokenValidator.kt` (`suspend fun validate(...)`):**
++  - Requires non-blank `expectedAudience`, rejects invalid clock skew (`> 300s`), and parses strict 3-part JWS via `SignedJWT.parse`.
++  - Explicitly rejects `alg != RS256` (`none`, `HS256`, `ES256`, `PS256`), non-empty `crit` headers, and inline `jwk`, `jku`, or `x5u` header parameters.
++  - Requires non-blank `kid`, resolves matching RSA key from `GoogleJwksProvider`, re-verifies key suitability, and runs `signedJwt.verify(RSASSAVerifier(rsaKey))` **before** accessing or trusting `jwtClaimsSet` (including `email_verified`).
++  - Exception messages never expose raw JWT strings or secret token material.
++
++### 3.2 `FIND-SEC-003` (MEDIUM) — Algorithm Pinning, Claims Hardening & Endpoint Pinning
++- **Claims Validated (Post-Signature):**
++  - `iss`: strictly `https://accounts.google.com` or `accounts.google.com`.
++  - `sub`: required non-blank subject.
++  - `aud` / `azp`: required audience matching configured `serverClientId`; when `audiences.size > 1`, requires `azp == expectedAudience`.
++  - `exp`: required, positive, and `exp + clockSkewSeconds > now`.
++  - `iat`: required, positive, `iat - clockSkewSeconds <= now`, and `iat <= exp`.
++  - `nbf`: when present, positive, `nbf - clockSkewSeconds <= now`, and `nbf <= exp`.
++  - `nonce`: when `expectedNonce != null`, requires non-blank matching `nonce`.
++  - `email` & `email_verified`: validates email syntax if present, parses boolean/strict string `email_verified`, and rejects `email_verified == true` when `email` is absent.
++- **Endpoint Pinning (`GoogleAuthConfig.kt` & `OkHttpDriveAboutApiClient.kt`):**
++  - Enforces HTTPS on `www.googleapis.com:443` with no userinfo, path `/drive/v3/about` for `driveAboutEndpointUrl`, and path `/oauth2/v3/certs` (plus no query/fragment) for `jwksEndpointUrl`.
++  - `OkHttpDriveAboutApiClient` enforces redirect blocking (`followRedirects(false)`, `followSslRedirects(false)`, explicit `3xx` failure) and bounded timeouts.
++
++### 3.3 `FIND-AUTH-001` (LOW) — Truthful `GoogleAuthGateway.signOut()` Error Reporting
++- `GoogleAuthGateway.signOut()` now unconditionally clears in-memory `VolatileSessionState` (including under `CancellationException` via `NonCancellable` or checked exceptions), logs static event identifiers without leaking credentials, and returns `AppResult.Failure(AppError.UnexpectedError(code = "CREDENTIAL_CLEAR_FAILED", ...))` when `credentialManagerAdapter.clearSession()` fails — without modifying the `:application` `AuthGateway` interface.
++
++### 3.4 `FIND-SEC-002` (HIGH) — Cryptographic & Negative Security Tests
++- Replaced unsigned dummy token strings with fresh RSA-2048 RS256-signed JWTs (`TestGoogleRsaKeyFixtures`) and comprehensive negative security suites across `GoogleIdTokenValidatorTest`, `OkHttpDriveAboutApiClientTest`, and `GoogleAuthGatewayAndMatchGuardTest`. Full matrix and parsed JUnit XML results are recorded in `PROJECT_STATE/P01-004R2-SECURITY-TEST-REPORT.md`.
++
++### 3.5 `FIND-SYNC-001` (MEDIUM) — Governance Sync Reconciliation
++- Updated `MASTER_STATE.md`, `CURRENT_TASK.md`, `TASK_REGISTRY.md`, `EVIDENCE_INDEX.md`, `DETAILED_PLAN.md`, and `CHANGELOG.md` to record `P01-004` (`381eb0c`) and `P01-004R1` (`161885e9`) as present on `GitHub/main`, transition `P01-004` to `REMEDIATION IMPLEMENTED — PENDING VERIFICATION`, and accurately report `P01-004R2` as `PATCH GENERATED — SYNC PENDING` beyond `161885e9af029f6294e3ecebc64f47a2c3beac44`.
++
++---
++
++## 4. Verification Summary
++
++- **`compile_applet`:** `Build succeeded - the applet is compiled`.
++- **Full Gradle Test & APK Verification:** `JAVA_TOOL_OPTIONS="-Duser.home=/home/appuser" ./gradlew :domain:test :application:test :infrastructure:testDebugUnitTest :app:testDebugUnitTest :app:assembleDebug --no-daemon --rerun-tasks --console=plain` -> `BUILD SUCCESSFUL in 1m 35s` (`83` tasks executed), **`48/48` tests PASS** (`0` failures, `0` errors, `0` skipped):
++  - `:domain:test`: `9/9`
++  - `:application:test`: `13/13`
++  - `:infrastructure:testDebugUnitTest`: `20/20`
++  - `:app:testDebugUnitTest`: `6/6` (including `ArchitectureBoundaryTest` `4/4`)
++- **Architecture & Layer Isolation (`./gradlew <module>:dependencies`):**
++  - `:domain` -> `kotlin-stdlib:2.4.21` only.
++  - `:application` -> `:domain` + `kotlin-stdlib:2.4.21` only.
++  - `:app` -> `:application` only.
++  - `:infrastructure` -> `:application`, `:domain`, `nimbus-jose-jwt:10.11.1` (zero unexpected runtime transitives).
++- **Patch & Manifest Verification:** `PROJECT_STATE/P01-004R2.patch` is generated cleanly against `161885e9af029f6294e3ecebc64f47a2c3beac44`, passes `git apply --check`, and every file digest and byte size is recorded in `PROJECT_STATE/P01-004R2-SHA256-MANIFEST.txt`.
++
++---
++
++## 5. Finding Dispositions & Remaining Open Items
++
++| Finding ID | Severity | `P01-004R2` Disposition | Remaining Requirement / Gate |
++| :--- | :---: | :--- | :--- |
++| `FIND-SEC-001` | CRITICAL | **Implemented & Verified in Unit/Security Tests** | Final closeout after GitHub sync & post-sync audit verification. |
++| `FIND-SEC-002` | HIGH | **Implemented & Verified (`48/48` PASS, 20 `:infrastructure` security tests)** | Final closeout after GitHub sync. |
++| `FIND-SEC-003` | MEDIUM | **Implemented & Verified in Unit/Security Tests** | Final closeout after GitHub sync. |
++| `FIND-AUTH-001` | LOW | **Implemented & Verified (`CREDENTIAL_CLEAR_FAILED`)** | Final closeout after GitHub sync. |
++| `FIND-SYNC-001` | MEDIUM | **Partially Reconciled (`381eb0c` & `161885e9` recorded)** | Full closure awaits pushing `P01-004R2.patch` to `GitHub/main` + post-sync check. |
++| `FIND-ARCH-001` | INFO | **Open (Preserved by Design)** | Composition-root DI wiring requires explicit owner/ADR decision (`ADR-013`–`ADR-015`). |
++| `FIND-EXT-001` | INFO | **Open (External Dependency)** | Google Cloud Console OAuth registration (Android client + SHA-1, Web `serverClientId`) and live Play Services device E2E test. |
++
++**Lock Confirmation:** `P01-005` (*AppDataFolder Client, Manifest & Per-Space Files + Versioning*), `P01-006`, and `P01-007` remain strictly **`NOT STARTED / LOCKED`**.
+diff --git a/PROJECT_STATE/P01-004R2-SECURITY-TEST-REPORT.md b/PROJECT_STATE/P01-004R2-SECURITY-TEST-REPORT.md
+new file mode 100644
+index 0000000..c8ae7e0
+--- /dev/null
++++ b/PROJECT_STATE/P01-004R2-SECURITY-TEST-REPORT.md
+@@ -0,0 +1,80 @@
++# P01-004R2 — SECURITY TEST REPORT
++
++**Task ID:** `P01-004R2` *(remediating `P01-004` / `FIND-SEC-002`)*  
++**Task Title:** `Google ID Token Security Remediation`  
++**Verified Base Commit:** `161885e9af029f6294e3ecebc64f47a2c3beac44`  
++**Test Execution Date:** 2026-12-16  
++**Overall Automated Verification Status:** `48/48 TESTS PASS (0 failures, 0 errors, 0 skipped)` | `compile_applet PASS` | `:app:assembleDebug PASS`  
++
++---
++
++## 1. Authoritative Build & Test Commands Executed
++
++1. **`compile_applet`** -> `Build succeeded - the applet is compiled`
++2. **Full Module Build, Unit/Boundary/Robolectric Suite & Debug APK Assembly:**
++   ```bash
++   JAVA_TOOL_OPTIONS="-Duser.home=/home/appuser" ./gradlew :domain:test :application:test :infrastructure:testDebugUnitTest :app:testDebugUnitTest :app:assembleDebug --no-daemon --rerun-tasks --console=plain
++   ```
++   - **Outcome:** `BUILD SUCCESSFUL in 1m 35s` (`83 actionable tasks: 83 executed`, zero compiler warnings).
++
++---
++
++## 2. Parsed JUnit XML Test Summary (`48/48 PASS`)
++
++| Gradle Module | Test Suite / Class | Tests | Failures | Errors | Skipped |
++| :--- | :--- | :---: | :---: | :---: | :---: |
++| `:domain` | `com.hungnh06tlu.finpilot.domain.DomainLayerBoundaryTest` | 1 | 0 | 0 | 0 |
++| `:domain` | `com.hungnh06tlu.finpilot.domain.isolation.SpaceIsolationGuardTest` | 3 | 0 | 0 | 0 |
++| `:domain` | `com.hungnh06tlu.finpilot.domain.model.DomainBaseTypesTest` | 5 | 0 | 0 | 0 |
++| **`:domain` Subtotal** | — | **9** | **0** | **0** | **0** |
++| `:application` | `com.hungnh06tlu.finpilot.application.ApplicationLayerBoundaryTest` | 1 | 0 | 0 | 0 |
++| `:application` | `com.hungnh06tlu.finpilot.application.contract.ApplicationContractsTest` | 7 | 0 | 0 | 0 |
++| `:application` | `com.hungnh06tlu.finpilot.application.port.RepositoryPortsAndIsolationTest` | 5 | 0 | 0 | 0 |
++| **`:application` Subtotal** | — | **13** | **0** | **0** | **0** |
++| `:infrastructure` | `com.hungnh06tlu.finpilot.infrastructure.InfrastructureLayerBoundaryTest` | 1 | 0 | 0 | 0 |
++| `:infrastructure` | `com.hungnh06tlu.finpilot.infrastructure.auth.GoogleIdTokenValidatorTest` | 8 | 0 | 0 | 0 |
++| `:infrastructure` | `com.hungnh06tlu.finpilot.infrastructure.auth.OkHttpDriveAboutApiClientTest` | 2 | 0 | 0 | 0 |
++| `:infrastructure` | `com.hungnh06tlu.finpilot.infrastructure.auth.GoogleAuthGatewayAndMatchGuardTest` | 9 | 0 | 0 | 0 |
++| **`:infrastructure` Subtotal** | — | **20** | **0** | **0** | **0** |
++| `:app` | `com.hungnh06tlu.finpilot.ArchitectureBoundaryTest` | 4 | 0 | 0 | 0 |
++| `:app` | `com.hungnh06tlu.finpilot.ExampleRobolectricTest` | 1 | 0 | 0 | 0 |
++| `:app` | `com.hungnh06tlu.finpilot.ExampleUnitTest` | 1 | 0 | 0 | 0 |
++| **`:app` Subtotal** | — | **6** | **0** | **0** | **0** |
++| **ALL MODULES TOTAL** | **13 Test Classes** | **48** | **0** | **0** | **0** |
++
++*Test Hygiene Verification:* Zero unsigned dummy strings (`"dummy.sig"`, `"sig"`, `"unsigned"`) remain in any positive auth/validator test; all valid ID token fixtures are generated and cryptographically signed with fresh RSA-2048 keys via `TestGoogleRsaKeyFixtures`.
++
++---
++
++## 3. Security Coverage Matrix (Cryptographic, JWKS, Claims, Transport & Gateway)
++
++| Security Requirement Category | Test Class & Method(s) | Specific Scenarios Verified | Result |
++| :--- | :--- | :--- | :---: |
++| **Valid RS256 Verification** | `GoogleIdTokenValidatorTest.validRs256TokenWithMatchingJwksKidAndValidClaimsSucceeds` | Real RSA-2048 RS256-signed Google ID token validated against JWKS (`https://www.googleapis.com/oauth2/v3/certs` interceptor) extracts verified `sub`, `email`, `emailVerified`, `displayName`, `iss`, `aud`, `iat`, `exp`, `nonce`. | **PASS** |
++| **Signature & Payload Tampering** | `GoogleIdTokenValidatorTest.rejectsTamperedPayloadTamperedHeaderWrongKeyAndCorruptedOrFakeSignatures` | Payload modification after signing, header modification after signing, signature from a different RSA-2048 private key, truncated/corrupted signature, fake string signature, blank token, and non-3-segment JWT. | **PASS** |
++| **Algorithm Downgrade & Header Injection** | `GoogleIdTokenValidatorTest.rejectsAlgNoneHs256UnsupportedAlgorithmsAndInlineHeaderKeys` | Rejects `alg="none"`, `alg="HS256"`, `alg="ES256"`, `alg="PS256"`, embedded `jwk` header parameter, `jku` header URL, and non-empty `crit` critical parameter — without trusting claims or hitting JWKS for forged headers. | **PASS** |
++| **Key Rotation, Caching & Flood Protection** | `GoogleIdTokenValidatorTest.enforcesKidAndHandlesKeyRotationCachingConditionalRevalidationAndRateLimits`<br>`GoogleIdTokenValidatorTest.respectsExpiresHeaderAndNoStoreDirective` | Missing/blank `kid` rejection; JWKS in-memory caching honoring `Cache-Control: max-age` + `Age`; HTTP `304 Not Modified` conditional `If-None-Match` (`ETag`) revalidation on expiry; rotated unknown `kid` triggers fresh JWKS fetch and succeeds; repeated unknown `kid` triggers negative-`kid` cache + sliding-window refresh rate limit; `Expires` + `Date` TTL calculation; `Cache-Control: no-store` prevents persistent caching across requests. | **PASS** |
++| **Fail-Closed JWKS Outages & Key Poisoning** | `GoogleIdTokenValidatorTest.failsClosedOnMalformedJwksDuplicateKidsUnsuitableKeysNetworkErrorsTimeoutsAndRedirects` | Rejects malformed JSON JWKS, empty key set, duplicate/ambiguous `kid` entries, weak 1024-bit RSA JWKs, `EC` non-RSA JWKs, JWKs pinned to `alg="PS256"` / `use="enc"` / `key_ops=["encrypt"]`, HTTP `500`, `IOException`, `SocketTimeoutException`, and disallowed `302` HTTP redirects; confirms expired stale JWKS cache is NEVER reused during outages. | **PASS** |
++| **Claims Validation (Post-Signature)** | `GoogleIdTokenValidatorTest.rejectsInvalidClaimsAfterSignatureVerification`<br>`GoogleIdTokenValidatorTest.validMultiAudienceTokenRequiresMatchingAzp` | Validates both `"https://accounts.google.com"` and `"accounts.google.com"`, rejects untrusted `iss`, missing/blank `sub`, wrong `aud`, multi-`aud` missing or mismatched `azp` (while accepting matching `azp`), expired `exp` (beyond clock skew), future `iat`, missing `iat`, `iat > exp`, premature `nbf`, `nbf > exp`, `nonce` mismatch/blank, invalid `email` format, non-boolean/invalid `email_verified`, and `email_verified=true` with missing `email`. | **PASS** |
++| **HTTPS Pinning & Redirect Blocking** | `OkHttpDriveAboutApiClientTest.rejectsHttpMalformedUnexpectedHostAndPathEndpointsInConfigAndDriveClient`<br>`OkHttpDriveAboutApiClientTest.fetchesAndParsesDriveAboutUserOverHttpsAndMapsHttpAndRedirectStatuses` | Verifies `GoogleAuthConfig` (`driveAboutEndpointUrl`, `jwksEndpointUrl`), `OkHttpGoogleJwksProvider`, and `OkHttpDriveAboutApiClient` reject HTTP (`cleartext`), non-`www.googleapis.com` hosts, non-443 ports, userinfo URLs, unexpected paths, and JWKS query/fragment strings; verifies `OkHttpDriveAboutApiClient` maps `200`, `401`, `403`, `429`, `503` and explicitly rejects `302` redirects. | **PASS** |
++| **Gateway Security & `AccountMatchGuard`** | `GoogleAuthGatewayAndMatchGuardTest` (`9` methods) | Real RS256 Sign-In success with separate `drive.appdata` flow; rejects forged/wrong-key/HS256 tokens and fails closed on cold-cache or rotated-`kid` JWKS outage without establishing session or enabling Drive I/O; blocks Drive I/O & cache writes on mismatch, account switch, unverified email, `sub == permissionId` confusion, scope denial/revocation, or `about.get` outage; verifies `signOut()` wipes volatile state even on exception while truthfully returning `AppResult.Failure(CREDENTIAL_CLEAR_FAILED)` (`FIND-AUTH-001`). | **PASS** |
++
++---
++
++## 4. Architecture & Dependency Verification
++
++- **4-Layer Compile Isolation (`./gradlew <module>:dependencies`):**
++  - `:domain` `compileClasspath`: strictly `org.jetbrains.kotlin:kotlin-stdlib:2.4.21` (`0` Android/Google/OkHttp/Nimbus deps).
++  - `:application` `compileClasspath`: strictly `:domain` and `kotlin-stdlib:2.4.21` (`0` Android/Google/OkHttp/Nimbus deps).
++  - `:app` `debugCompileClasspath`: strictly depends on `:application` (`0` direct `:domain` or `:infrastructure` deps).
++  - `:infrastructure` `debugCompileClasspath`: depends on `:application`, `:domain`, and `com.nimbusds:nimbus-jose-jwt:10.11.1` (zero additional non-test runtime transitive dependencies).
++- **`ArchitectureBoundaryTest`:** `4/4 PASS` (verified no Firebase/Gemini plugins, pure `:domain`, pure `:application`, decoupled `:app`).
++- **Scope Hygiene Scan (`src/main`):** Confirmed zero occurrences of Firebase, Firestore, Room, DataStore, Gemini, `AppDataFolder` file CRUD, `WriteQueue`, legacy `com.google.android.gms.auth.api.signin`, or `android.util.Log`.
++
++---
++
++## 5. Verification Boundaries (Explicit Unverified Scope)
++
++The following items are explicitly **NOT** verified in this offline container environment:
++1. **Live Google Cloud OAuth & Play Services End-to-End Runtime (`FIND-EXT-001`):** Real `CredentialManager` Google One-Tap / Sign-In picker, real Google Play Services `AuthorizationClient` consent UI, and live HTTPS calls to `https://www.googleapis.com/oauth2/v3/certs` & `https://www.googleapis.com/drive/v3/about` require external Google Cloud Console OAuth registration (Android client + SHA-1 and Web application `serverClientId`) and a real device/emulator with Google Play Services.
++2. **External GitHub Synchronization (`FIND-SYNC-001`):** Because the container lacks `.git`/push credentials (`FIND-002`), `P01-004R2` has not yet been pushed to `https://github.com/hungnh06tlu-svg/FinPilot` (`PATCH GENERATED — SYNC PENDING`).
+diff --git a/PROJECT_STATE/TASK_REGISTRY.md b/PROJECT_STATE/TASK_REGISTRY.md
+index 70402aa..b6e2eaf 100644
+--- a/PROJECT_STATE/TASK_REGISTRY.md
++++ b/PROJECT_STATE/TASK_REGISTRY.md
+@@ -2,7 +2,7 @@
+ 
+ **Document ID:** P00-TASKS  
+ **Phase:** P01 — Project and Storage Foundation  
+-**Task:** P01-004 (Google Identity Services & Separate Drive OAuth — `PARTIAL — IMPLEMENTATION COMPLETE / EXTERNAL CONFIGURATION PENDING`, `PATCH GENERATED — SYNC PENDING` beyond `3fcec5b`; `P01-005`–`P01-007` `NOT STARTED`)  
++**Task:** P01-004 (`REMEDIATION IMPLEMENTED — PENDING VERIFICATION` via `P01-004R2`; `381eb0c` & `161885e9` synced on `GitHub/main`; `P01-004R2` `PATCH GENERATED — SYNC PENDING` beyond `161885e9`; `P01-005`–`P01-007` `NOT STARTED / LOCKED`)  
+ **Last Updated:** 2026-12-16  
+ 
+ ---
+@@ -39,8 +39,8 @@
+ | `P01-001` | Repository & 4-Layer Module Foundation (Template Cleanup) | Core + Config | `P00-008` (`COMPLETE & APPROVED`) + explicit owner authorization | `COMPLETE` *(`P01-001` [`737d6ed`], `P01-001R2` [`7bedb18`], `P01-001R3` [`d843568`], & `P01-001R3-FINAL` [`584ca0f`] `COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`; `CONF-004` `DEFERRED`; refs `EVID-P01-001`, `EVID-P01-001R2`, `EVID-P01-001R3`, `EVID-P01-001R3-FINAL`)* |
+ | `P01-002` | Domain & Application Contracts (UI Contract & DTOs) | Core | `P01-001` + explicit owner authorization | `COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN` *(commit `8b6b3d4` + closeout `567d15f`; `21/21` tests PASS reported in `EVID-P01-002`; ref `EVID-P01-002`, `EVID-P01-002-FINAL-SYNC`)* |
+ | `P01-003` | Repository Interfaces & Space Isolation Guard | Core | `P01-002` + explicit owner authorization | `COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN` *(commit `f0acb3e`; `29/29` tests PASS as reported by AI Studio; ref `EVID-P01-003` + `EVID-P01-003-FINAL-SYNC`)* |
+-| `P01-004` | Google Identity Services & Separate Drive OAuth | Infra | `P01-003` | `PARTIAL — IMPLEMENTATION COMPLETE / EXTERNAL CONFIGURATION PENDING` *(`PATCH GENERATED — SYNC PENDING` beyond `3fcec5b`; `41/41` tests PASS; ref `EVID-P01-004`)* |
+-| `P01-005` | AppDataFolder Client, Manifest & Per-Space Files + Versioning | Infra | `P01-004` | `NOT STARTED` |
++| `P01-004` | Google Identity Services & Separate Drive OAuth | Infra | `P01-003` | `REMEDIATION IMPLEMENTED — PENDING VERIFICATION` *(`381eb0c` + `P01-004R1` [`161885e9`] on `GitHub/main`; `P01-004R2` RS256/JWKS remediation `48/48` tests PASS, `PATCH GENERATED — SYNC PENDING` beyond `161885e9`; `FIND-ARCH-001`/`FIND-EXT-001` pending; refs `EVID-P01-004`, `EVID-P01-004R1`, `EVID-P01-004R2`)* |
++| `P01-005` | AppDataFolder Client, Manifest & Per-Space Files + Versioning | Infra | `P01-004` | `NOT STARTED` *(LOCKED)* |
+ | `P01-006` | Serialized Write Queue, Conflict Detection, Retry & Backup Design | Infra + App | `P01-005` | `NOT STARTED` |
+ | `P01-007` | P01 Core & Storage Verification Suite | Core QA | `P01-006` | `NOT STARTED` |
+ 
+diff --git a/gradle/libs.versions.toml b/gradle/libs.versions.toml
+index 9966ed1..5e869c3 100644
+--- a/gradle/libs.versions.toml
++++ b/gradle/libs.versions.toml
+@@ -39,6 +39,7 @@ credentials = "1.5.0"
+ googleid = "1.1.1"
+ playServicesAuth = "21.1.1"
+ kotlinxCoroutinesPlayServices = "1.10.2"
++nimbusJoseJwt = "10.11.1"
+ 
+ 
+ [libraries]
+@@ -89,6 +90,7 @@ androidx-credentials-play-services = { group = "androidx.credentials", name = "c
+ googleid = { group = "com.google.android.libraries.identity.googleid", name = "googleid", version.ref = "googleid" }
+ play-services-auth = { group = "com.google.android.gms", name = "play-services-auth", version.ref = "playServicesAuth" }
+ kotlinx-coroutines-play-services = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-play-services", version.ref = "kotlinxCoroutinesPlayServices" }
++nimbus-jose-jwt = { group = "com.nimbusds", name = "nimbus-jose-jwt", version.ref = "nimbusJoseJwt" }
+ 
+ 
+ [plugins]
+diff --git a/infrastructure/build.gradle.kts b/infrastructure/build.gradle.kts
+index a15ebc4..5b5b6f2 100644
+--- a/infrastructure/build.gradle.kts
++++ b/infrastructure/build.gradle.kts
+@@ -31,6 +31,7 @@ dependencies {
+   implementation(libs.kotlinx.coroutines.android)
+   implementation(libs.kotlinx.coroutines.play.services)
+   implementation(libs.okhttp)
++  implementation(libs.nimbus.jose.jwt)
+ 
+   testImplementation(libs.junit)
+   testImplementation(libs.androidx.core)
+diff --git a/infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/GoogleAuthConfig.kt b/infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/GoogleAuthConfig.kt
+index 7c6525c..e8d267b 100644
+--- a/infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/GoogleAuthConfig.kt
++++ b/infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/GoogleAuthConfig.kt
+@@ -1,16 +1,73 @@
+ package com.hungnh06tlu.finpilot.infrastructure.auth
+ 
++import okhttp3.HttpUrl
++import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
++
+ /**
+- * Canonical OAuth constants for FinPilot (`ADR-004`, `DATA_STORAGE_CONTRACT.md` §1).
++ * Canonical OAuth and verification endpoint constants for FinPilot (`ADR-004`, `DATA_STORAGE_CONTRACT.md` §1).
+  */
+ object FinPilotOAuthConstants {
+   const val DRIVE_APPDATA_SCOPE: String = "https://www.googleapis.com/auth/drive.appdata"
+   const val DRIVE_ABOUT_USER_URL: String =
+     "https://www.googleapis.com/drive/v3/about?fields=user(emailAddress,displayName,permissionId,me)"
++  const val GOOGLE_JWKS_URL: String = "https://www.googleapis.com/oauth2/v3/certs"
++  const val GOOGLE_API_HOST: String = "www.googleapis.com"
++  const val DRIVE_ABOUT_PATH: String = "/drive/v3/about"
++  const val GOOGLE_JWKS_PATH: String = "/oauth2/v3/certs"
++  const val MAX_CLOCK_SKEW_SECONDS: Long = 300L
++
++  fun validateDriveAboutEndpointUrl(rawUrl: String): HttpUrl =
++    validateGoogleHttpsEndpoint(
++      rawUrl = rawUrl,
++      label = "driveAboutEndpointUrl",
++      requiredPath = DRIVE_ABOUT_PATH,
++    )
++
++  fun validateGoogleJwksEndpointUrl(rawUrl: String): HttpUrl {
++    val parsed =
++      validateGoogleHttpsEndpoint(
++        rawUrl = rawUrl,
++        label = "jwksEndpointUrl",
++        requiredPath = GOOGLE_JWKS_PATH,
++      )
++    require(parsed.encodedQuery == null && parsed.fragment == null) {
++      "jwksEndpointUrl must not include unexpected query or fragment parameters."
++    }
++    return parsed
++  }
++
++  private fun validateGoogleHttpsEndpoint(
++    rawUrl: String,
++    label: String,
++    requiredPath: String,
++  ): HttpUrl {
++    val trimmed = rawUrl.trim()
++    require(trimmed.isNotBlank()) { "$label must not be blank." }
++    val parsed =
++      trimmed.toHttpUrlOrNull()
++        ?: throw IllegalArgumentException("$label is not a valid HTTP/HTTPS URL.")
++    require(parsed.scheme.equals("https", ignoreCase = true)) {
++      "$label must use HTTPS."
++    }
++    require(parsed.host.equals(GOOGLE_API_HOST, ignoreCase = true)) {
++      "$label host must be $GOOGLE_API_HOST."
++    }
++    require(parsed.port == 443) {
++      "$label must use standard HTTPS port 443."
++    }
++    require(parsed.username.isEmpty() && parsed.password.isEmpty()) {
++      "$label must not embed userinfo credentials."
++    }
++    require(parsed.encodedPath == requiredPath) {
++      "$label path must be $requiredPath."
++    }
++    return parsed
++  }
+ }
+ 
+ /**
+- * Runtime configuration for Google Sign-In (Credential Manager) and Drive identity verification.
++ * Runtime configuration for Google Sign-In (Credential Manager), ID token JWKS verification,
++ * and Drive identity verification.
+  *
+  * No OAuth client ID is hardcoded; an unconfigured [serverClientId] causes Sign-In to fail cleanly
+  * with an explicit validation error until configured in Google Cloud Console (`P01-004` §5).
+@@ -19,10 +76,14 @@ data class GoogleAuthConfig(
+   val serverClientId: String,
+   val filterByAuthorizedAccountsFirst: Boolean = true,
+   val driveAboutEndpointUrl: String = FinPilotOAuthConstants.DRIVE_ABOUT_USER_URL,
++  val jwksEndpointUrl: String = FinPilotOAuthConstants.GOOGLE_JWKS_URL,
+   val clockSkewSeconds: Long = 60L,
+ ) {
+   init {
+-    require(clockSkewSeconds >= 0L) { "clockSkewSeconds must be non-negative, was $clockSkewSeconds." }
+-    require(driveAboutEndpointUrl.isNotBlank()) { "driveAboutEndpointUrl must not be blank." }
++    require(clockSkewSeconds in 0L..FinPilotOAuthConstants.MAX_CLOCK_SKEW_SECONDS) {
++      "clockSkewSeconds must be between 0 and ${FinPilotOAuthConstants.MAX_CLOCK_SKEW_SECONDS}, was $clockSkewSeconds."
++    }
++    FinPilotOAuthConstants.validateDriveAboutEndpointUrl(driveAboutEndpointUrl)
++    FinPilotOAuthConstants.validateGoogleJwksEndpointUrl(jwksEndpointUrl)
+   }
+ }
+diff --git a/infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/GoogleAuthGateway.kt b/infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/GoogleAuthGateway.kt
+index b5d403b..351a5b8 100644
+--- a/infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/GoogleAuthGateway.kt
++++ b/infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/GoogleAuthGateway.kt
+@@ -11,8 +11,11 @@ import com.hungnh06tlu.finpilot.application.port.AuthSessionSnapshot
+ import com.hungnh06tlu.finpilot.application.port.AuthenticatedAccount
+ import com.hungnh06tlu.finpilot.application.port.DriveScopeStatus
+ import java.security.SecureRandom
++import kotlinx.coroutines.CancellationException
++import kotlinx.coroutines.NonCancellable
+ import kotlinx.coroutines.sync.Mutex
+ import kotlinx.coroutines.sync.withLock
++import kotlinx.coroutines.withContext
+ 
+ /**
+  * Infrastructure implementation of [AuthGateway] and [DriveAccessTokenProvider] combining:
+@@ -410,16 +413,33 @@ class GoogleAuthGateway(
+   }
+ 
+   override suspend fun signOut(): AppResult<Unit> {
+-    val clearResult = credentialManagerAdapter.clearSession()
++    val clearResult =
++      try {
++        credentialManagerAdapter.clearSession()
++      } catch (ex: CancellationException) {
++        withContext(NonCancellable) {
++          stateMutex.withLock {
++            state = VolatileSessionState()
++          }
++        }
++        throw ex
++      } catch (ex: Exception) {
++        Result.failure(ex)
++      }
+     stateMutex.withLock {
+       state = VolatileSessionState()
+     }
+-    logger.logEvent("signout_completed")
+     return if (clearResult.isSuccess) {
++      logger.logEvent("signout_completed")
+       AppResult.Success(Unit)
+     } else {
+-      // Session state is wiped even if provider cleanup throws; surface non-fatal warning cleanly or succeed.
+-      AppResult.Success(Unit)
++      logger.logEvent("signout_credential_clear_failed")
++      AppResult.Failure(
++        AppError.UnexpectedError(
++          code = "CREDENTIAL_CLEAR_FAILED",
++          message = "Local FinPilot session was cleared, but Credential Manager session cleanup failed.",
++        ),
++      )
+     }
+   }
+ 
+diff --git a/infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/GoogleIdTokenValidator.kt b/infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/GoogleIdTokenValidator.kt
+index dd95026..c1ee2c8 100644
+--- a/infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/GoogleIdTokenValidator.kt
++++ b/infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/GoogleIdTokenValidator.kt
+@@ -1,8 +1,13 @@
+ package com.hungnh06tlu.finpilot.infrastructure.auth
+ 
+-import android.util.Base64
+-import org.json.JSONArray
+-import org.json.JSONObject
++import com.nimbusds.jose.JWSAlgorithm
++import com.nimbusds.jose.crypto.RSASSAVerifier
++import com.nimbusds.jose.jwk.KeyOperation
++import com.nimbusds.jose.jwk.KeyUse
++import com.nimbusds.jwt.JWTClaimsSet
++import com.nimbusds.jwt.SignedJWT
++import java.text.ParseException
++import java.util.Date
+ 
+ data class ValidatedGoogleIdToken(
+   val subject: String,
+@@ -11,6 +16,7 @@ data class ValidatedGoogleIdToken(
+   val displayName: String?,
+   val issuer: String,
+   val audience: String,
++  val issuedAtEpochSeconds: Long,
+   val expiresAtEpochSeconds: Long,
+   val nonce: String?,
+ )
+@@ -24,26 +30,36 @@ class InvalidGoogleIdTokenException(message: String, cause: Throwable? = null) :
+   IllegalArgumentException(message, cause)
+ 
+ /**
+- * Validates Google ID token JWT structure and OpenID Connect claims (`sub`, `iss`, `aud`, `exp`,
+- * `nonce`, `email`, `email_verified`, `name`) on-device.
++ * Cryptographically verifies Google ID tokens (RS256 over JWKS from
++ * `https://www.googleapis.com/oauth2/v3/certs`) and strictly validates OpenID Connect claims
++ * only AFTER signature verification succeeds.
+  *
+- * Limitations:
+- * - Validates JWT format, non-`none` signature algorithm header, issuer, audience, expiration,
+- *   and nonce binding.
+- * - Full cryptographic JWK RS256 signature verification against Google's public certs is not
+- *   performed locally in offline/zero-backend mode and relies on Android Credential Manager /
+- *   Google Play Services issuing the token unless an online JWKS verifier is added later.
++ * Security invariants:
++ * - Parses strictly 3-segment JWS (`SignedJWT.parse`), rejecting malformed/plain/encrypted tokens.
++ * - Pins `alg == RS256`; rejects `none`, `HS256`, and all non-RS256 algorithms.
++ * - Rejects embedded header `jwk`, `jku`, `x5u`, and non-empty `crit` headers.
++ * - Requires non-blank `kid` and verifies RS256 signature against Google's JWKS before trusting any claim.
++ * - Validates `iss`, `aud` (+ `azp` for multi-audience), `exp`, `iat`, optional `nbf`, `sub`,
++ *   `nonce`, and `email` / `email_verified`.
+  */
+ class GoogleIdTokenValidator(
++  private val jwksProvider: GoogleJwksProvider = OkHttpGoogleJwksProvider(),
+   private val nowEpochSeconds: () -> Long = { System.currentTimeMillis() / 1000L },
+ ) {
+ 
+-  fun validate(
++  suspend fun validate(
+     rawIdToken: String,
+     expectedAudience: String?,
+     expectedNonce: String? = null,
+     clockSkewSeconds: Long = 60L,
+   ): ValidatedGoogleIdToken {
++    if (clockSkewSeconds !in 0L..FinPilotOAuthConstants.MAX_CLOCK_SKEW_SECONDS) {
++      throw InvalidGoogleIdTokenException("Configured clock skew allowance is out of range.")
++    }
++    val requiredAudience = expectedAudience?.trim()
++    if (requiredAudience.isNullOrBlank()) {
++      throw InvalidGoogleIdTokenException("Expected Google OAuth client ID audience is missing.")
++    }
+     if (rawIdToken.isBlank()) {
+       throw InvalidGoogleIdTokenException("Google ID token is blank.")
+     }
+@@ -52,52 +68,144 @@ class GoogleIdTokenValidator(
+       throw InvalidGoogleIdTokenException("Google ID token does not have a valid 3-part JWT structure.")
+     }
+ 
+-    val headerJson = decodeJsonSegment(segments[0], "header")
+-    val alg = headerJson.optString("alg", "").trim()
+-    if (alg.isBlank() || alg.equals("none", ignoreCase = true)) {
+-      throw InvalidGoogleIdTokenException("Google ID token header uses an unsupported signature algorithm.")
++    val signedJwt =
++      try {
++        SignedJWT.parse(rawIdToken)
++      } catch (ex: ParseException) {
++        throw InvalidGoogleIdTokenException("Google ID token could not be parsed as a signed JWT.", ex)
++      }
++
++    val header = signedJwt.header
++    if (header.algorithm != JWSAlgorithm.RS256) {
++      throw InvalidGoogleIdTokenException("Google ID token header must use RS256 signature algorithm.")
++    }
++    if (!header.criticalParams.isNullOrEmpty()) {
++      throw InvalidGoogleIdTokenException("Google ID token header contains unsupported critical parameters.")
+     }
++    if (header.getJWK() != null || header.getJWKURL() != null || header.getX509CertURL() != null) {
++      throw InvalidGoogleIdTokenException("Google ID token header contains disallowed inline key reference.")
++    }
++    val kid = header.keyID?.trim()
++    if (kid.isNullOrBlank()) {
++      throw InvalidGoogleIdTokenException("Google ID token header is missing required 'kid'.")
++    }
++
++    val rsaKey =
++      when (val resolution = jwksProvider.resolvePublicRsaKey(kid)) {
++        is JwksKeyResolution.Found -> resolution.rsaKey
++        is JwksKeyResolution.Failed ->
++          throw InvalidGoogleIdTokenException(resolution.reason, resolution.cause)
++      }
+ 
+-    val payloadJson = decodeJsonSegment(segments[1], "payload")
++    if ((rsaKey.keyUse != null && rsaKey.keyUse != KeyUse.SIGNATURE) ||
++      (rsaKey.algorithm != null && rsaKey.algorithm != JWSAlgorithm.RS256) ||
++      (!rsaKey.keyOperations.isNullOrEmpty() && KeyOperation.VERIFY !in rsaKey.keyOperations)
++    ) {
++      throw InvalidGoogleIdTokenException("Selected Google JWK is not valid for RS256 signature verification.")
++    }
+ 
+-    val issuer = payloadJson.optString("iss", "").trim()
++    val signatureValid =
++      try {
++        val verifier = RSASSAVerifier(rsaKey)
++        signedJwt.verify(verifier)
++      } catch (ex: Exception) {
++        throw InvalidGoogleIdTokenException("Google ID token RS256 signature verification failed.", ex)
++      }
++    if (!signatureValid) {
++      throw InvalidGoogleIdTokenException("Google ID token RS256 signature is invalid.")
++    }
++
++    // Claims are accessed and trusted ONLY after cryptographic RS256 signature verification succeeds.
++    val claims: JWTClaimsSet =
++      try {
++        signedJwt.jwtClaimsSet
++      } catch (ex: Exception) {
++        throw InvalidGoogleIdTokenException("Google ID token payload is not a valid JWT claims set.", ex)
++      }
++
++    val issuer = claims.issuer?.trim().orEmpty()
+     if (issuer !in ALLOWED_ISSUERS) {
+       throw InvalidGoogleIdTokenException("Google ID token issuer is invalid.")
+     }
+ 
+-    val subject = payloadJson.optString("sub", "").trim()
++    val subject = claims.subject?.trim().orEmpty()
+     if (subject.isBlank()) {
+       throw InvalidGoogleIdTokenException("Google ID token is missing required 'sub' claim.")
+     }
+ 
+-    val audience = extractPrimaryAudience(payloadJson)
+-    if (audience.isBlank()) {
++    val audiences = claims.audience.orEmpty().map { it.trim() }.filter { it.isNotBlank() }
++    if (audiences.isEmpty()) {
+       throw InvalidGoogleIdTokenException("Google ID token is missing required 'aud' claim.")
+     }
+-    if (!expectedAudience.isNullOrBlank() && audience != expectedAudience.trim()) {
++    if (requiredAudience !in audiences) {
+       throw InvalidGoogleIdTokenException("Google ID token audience does not match configured client ID.")
+     }
+-
+-    if (!payloadJson.has("exp")) {
+-      throw InvalidGoogleIdTokenException("Google ID token is missing required 'exp' claim.")
++    if (audiences.size > 1) {
++      val azp = readOptionalStringClaim(claims, "azp")
++      if (azp != requiredAudience) {
++        throw InvalidGoogleIdTokenException("Google ID token multi-audience 'azp' does not match configured client ID.")
++      }
+     }
+-    val expSeconds = payloadJson.optLong("exp", -1L)
++
++    val currentTimeSeconds = nowEpochSeconds()
++
++    val expDate: Date =
++      claims.expirationTime
++        ?: throw InvalidGoogleIdTokenException("Google ID token is missing required 'exp' claim.")
++    val expSeconds = expDate.time / 1000L
+     if (expSeconds <= 0L) {
+       throw InvalidGoogleIdTokenException("Google ID token 'exp' claim is invalid.")
+     }
+-    val currentTimeSeconds = nowEpochSeconds()
+     if (expSeconds + clockSkewSeconds <= currentTimeSeconds) {
+       throw InvalidGoogleIdTokenException("Google ID token is expired.")
+     }
+ 
+-    val tokenNonce = payloadJson.optString("nonce", "").trim().ifBlank { null }
+-    if (expectedNonce != null && tokenNonce != expectedNonce) {
+-      throw InvalidGoogleIdTokenException("Google ID token nonce mismatch.")
++    val iatDate: Date =
++      claims.issueTime
++        ?: throw InvalidGoogleIdTokenException("Google ID token is missing required 'iat' claim.")
++    val iatSeconds = iatDate.time / 1000L
++    if (iatSeconds <= 0L) {
++      throw InvalidGoogleIdTokenException("Google ID token 'iat' claim is invalid.")
++    }
++    if (iatSeconds - clockSkewSeconds > currentTimeSeconds) {
++      throw InvalidGoogleIdTokenException("Google ID token 'iat' claim is in the future.")
++    }
++    if (iatSeconds > expSeconds) {
++      throw InvalidGoogleIdTokenException("Google ID token 'iat' claim exceeds expiration time.")
++    }
++
++    val nbfDate = claims.notBeforeTime
++    if (nbfDate != null) {
++      val nbfSeconds = nbfDate.time / 1000L
++      if (nbfSeconds <= 0L) {
++        throw InvalidGoogleIdTokenException("Google ID token 'nbf' claim is invalid.")
++      }
++      if (nbfSeconds - clockSkewSeconds > currentTimeSeconds) {
++        throw InvalidGoogleIdTokenException("Google ID token is not valid yet ('nbf').")
++      }
++      if (nbfSeconds > expSeconds) {
++        throw InvalidGoogleIdTokenException("Google ID token 'nbf' claim exceeds expiration time.")
++      }
++    }
++
++    val tokenNonce = readOptionalStringClaim(claims, "nonce")
++    if (expectedNonce != null) {
++      if (expectedNonce.isBlank() || tokenNonce != expectedNonce.trim()) {
++        throw InvalidGoogleIdTokenException("Google ID token nonce mismatch.")
++      }
++    }
++
++    val rawEmail = readOptionalStringClaim(claims, "email")
++    if (rawEmail != null && !isValidEmailFormat(rawEmail)) {
++      throw InvalidGoogleIdTokenException("Google ID token 'email' claim format is invalid.")
++    }
++
++    val emailVerified = parseEmailVerifiedClaim(claims)
++    if (emailVerified && rawEmail == null) {
++      throw InvalidGoogleIdTokenException("Google ID token reports verified email without an email claim.")
+     }
+ 
+-    val rawEmail = payloadJson.optString("email", "").trim().ifBlank { null }
+-    val emailVerified = parseBooleanClaim(payloadJson, "email_verified")
+-    val displayName = payloadJson.optString("name", "").trim().ifBlank { null }
++    val displayName = readOptionalStringClaim(claims, "name")
+ 
+     return ValidatedGoogleIdToken(
+       subject = subject,
+@@ -105,43 +213,47 @@ class GoogleIdTokenValidator(
+       emailVerified = emailVerified,
+       displayName = displayName,
+       issuer = issuer,
+-      audience = audience,
++      audience = requiredAudience,
++      issuedAtEpochSeconds = iatSeconds,
+       expiresAtEpochSeconds = expSeconds,
+       nonce = tokenNonce,
+     )
+   }
+ 
+-  private fun decodeJsonSegment(segment: String, label: String): JSONObject {
+-    val decodedBytes =
+-      try {
+-        Base64.decode(segment, Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING)
+-      } catch (ex: IllegalArgumentException) {
+-        throw InvalidGoogleIdTokenException("Google ID token $label is not valid Base64URL.", ex)
+-      }
+-    return try {
+-      JSONObject(String(decodedBytes, Charsets.UTF_8))
+-    } catch (ex: Exception) {
+-      throw InvalidGoogleIdTokenException("Google ID token $label is not valid JSON.", ex)
++  private fun readOptionalStringClaim(claims: JWTClaimsSet, key: String): String? {
++    val raw = claims.getClaim(key) ?: return null
++    if (raw !is String) {
++      throw InvalidGoogleIdTokenException("Google ID token '$key' claim must be a string.")
+     }
++    return raw.trim().ifBlank { null }
+   }
+ 
+-  private fun extractPrimaryAudience(payloadJson: JSONObject): String {
+-    val audValue = payloadJson.opt("aud") ?: return ""
+-    return when (audValue) {
+-      is String -> audValue.trim()
+-      is JSONArray -> if (audValue.length() > 0) audValue.optString(0, "").trim() else ""
+-      else -> ""
++  private fun parseEmailVerifiedClaim(claims: JWTClaimsSet): Boolean {
++    val raw = claims.getClaim("email_verified") ?: return false
++    return when (raw) {
++      is Boolean -> raw
++      is String ->
++        when {
++          raw.equals("true", ignoreCase = true) -> true
++          raw.equals("false", ignoreCase = true) -> false
++          else ->
++            throw InvalidGoogleIdTokenException("Google ID token 'email_verified' claim is invalid.")
++        }
++      else ->
++        throw InvalidGoogleIdTokenException("Google ID token 'email_verified' claim has invalid type.")
+     }
+   }
+ 
+-  private fun parseBooleanClaim(payloadJson: JSONObject, key: String): Boolean {
+-    if (!payloadJson.has(key)) return false
+-    val raw = payloadJson.opt(key) ?: return false
+-    return when (raw) {
+-      is Boolean -> raw
+-      is String -> raw.equals("true", ignoreCase = true)
+-      else -> false
++  private fun isValidEmailFormat(email: String): Boolean {
++    if (email.length > 320 || email.any { it.isWhitespace() || it.isISOControl() }) {
++      return false
++    }
++    val atIndex = email.indexOf('@')
++    if (atIndex <= 0 || atIndex != email.lastIndexOf('@') || atIndex == email.lastIndex) {
++      return false
+     }
++    val domain = email.substring(atIndex + 1)
++    return domain.contains('.') && !domain.startsWith('.') && !domain.endsWith('.')
+   }
+ 
+   companion object {
+diff --git a/infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/GoogleJwksProvider.kt b/infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/GoogleJwksProvider.kt
+new file mode 100644
+index 0000000..5f7e9b6
+--- /dev/null
++++ b/infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/GoogleJwksProvider.kt
+@@ -0,0 +1,628 @@
++package com.hungnh06tlu.finpilot.infrastructure.auth
++
++import com.nimbusds.jose.JWSAlgorithm
++import com.nimbusds.jose.jwk.JWKSet
++import com.nimbusds.jose.jwk.KeyOperation
++import com.nimbusds.jose.jwk.KeyType
++import com.nimbusds.jose.jwk.KeyUse
++import com.nimbusds.jose.jwk.RSAKey
++import java.io.IOException
++import java.math.BigInteger
++import java.text.ParseException
++import java.text.SimpleDateFormat
++import java.util.Date
++import java.util.Locale
++import java.util.TimeZone
++import java.util.concurrent.TimeUnit
++import kotlin.coroutines.resume
++import kotlinx.coroutines.CompletableDeferred
++import kotlinx.coroutines.Deferred
++import kotlinx.coroutines.NonCancellable
++import kotlinx.coroutines.suspendCancellableCoroutine
++import kotlinx.coroutines.sync.Mutex
++import kotlinx.coroutines.sync.withLock
++import kotlinx.coroutines.withContext
++import okhttp3.CacheControl
++import okhttp3.Call
++import okhttp3.Callback
++import okhttp3.Headers
++import okhttp3.OkHttpClient
++import okhttp3.Request
++import okhttp3.Response
++
++sealed interface JwksKeyResolution {
++  data class Found(val rsaKey: RSAKey) : JwksKeyResolution
++
++  data class Failed(val reason: String, val cause: Throwable? = null) : JwksKeyResolution
++}
++
++interface GoogleJwksProvider {
++  suspend fun resolvePublicRsaKey(kid: String): JwksKeyResolution
++}
++
++/**
++ * Retrieves, caches, and rotates Google's RS256 public JWK set from
++ * `https://www.googleapis.com/oauth2/v3/certs`.
++ *
++ * Security & resilience invariants:
++ * - Endpoint strictly pinned to HTTPS `www.googleapis.com/oauth2/v3/certs`.
++ * - Disables HTTP/SSL redirects so key retrieval cannot be redirected to an untrusted host.
++ * - Single-flight coalescing prevents duplicate concurrent JWKS network refreshes.
++ * - Respects `Cache-Control` (`no-store`, `no-cache`, `max-age`, `Age`), `Expires`, `ETag`, and
++ *   `Last-Modified` conditional revalidation (`304 Not Modified`).
++ * - Refreshes on unknown `kid` rotation with sliding-window flood bounds and negative-kid memoization.
++ * - Rejects duplicate/ambiguous `kid` entries and unsuitable RSA keys (must be RSA >= 2048-bit,
++ *   signature-capable, and not pinned to a non-RS256 algorithm).
++ * - Strictly fails closed when JWKS retrieval/parsing fails or cache is expired; never falls back to stale keys.
++ */
++class OkHttpGoogleJwksProvider(
++  okHttpClient: OkHttpClient = defaultHttpClient(),
++  jwksEndpointUrl: String = FinPilotOAuthConstants.GOOGLE_JWKS_URL,
++  private val nowEpochMillis: () -> Long = { System.currentTimeMillis() },
++  private val maxUnknownKidRefreshesPerWindow: Int = DEFAULT_MAX_UNKNOWN_KID_REFRESHES,
++  private val unknownKidWindowMillis: Long = DEFAULT_UNKNOWN_KID_WINDOW_MILLIS,
++  private val negativeUnknownKidTtlMillis: Long = DEFAULT_NEGATIVE_KID_TTL_MILLIS,
++) : GoogleJwksProvider {
++
++  private val validatedJwksUrl = FinPilotOAuthConstants.validateGoogleJwksEndpointUrl(jwksEndpointUrl)
++  private val hardenedClient: OkHttpClient =
++    okHttpClient
++      .newBuilder()
++      .followRedirects(false)
++      .followSslRedirects(false)
++      .connectTimeout(okHttpClient.connectTimeoutMillis.toLong().coerceIn(1L, MAX_TIMEOUT_MILLIS), TimeUnit.MILLISECONDS)
++      .readTimeout(okHttpClient.readTimeoutMillis.toLong().coerceIn(1L, MAX_TIMEOUT_MILLIS), TimeUnit.MILLISECONDS)
++      .callTimeout(
++        if (okHttpClient.callTimeoutMillis > 0) {
++          okHttpClient.callTimeoutMillis.toLong().coerceIn(1L, MAX_CALL_TIMEOUT_MILLIS)
++        } else {
++          DEFAULT_CALL_TIMEOUT_MILLIS
++        },
++        TimeUnit.MILLISECONDS,
++      )
++      .build()
++
++  private val stateMutex = Mutex()
++  private var cachedSnapshot: CachedJwksSnapshot? = null
++  private var inFlightFetch: Deferred<FetchOutcome>? = null
++  private val unknownKidRefreshTimestamps = ArrayDeque<Long>()
++  private val negativeUnknownKids = LinkedHashMap<String, Long>()
++
++  override suspend fun resolvePublicRsaKey(kid: String): JwksKeyResolution {
++    val trimmedKid = kid.trim()
++    if (trimmedKid.isBlank()) {
++      return JwksKeyResolution.Failed("Google ID token header is missing a valid 'kid'.")
++    }
++
++    while (true) {
++      val now = nowEpochMillis()
++      var leaderDeferred: CompletableDeferred<FetchOutcome>? = null
++      var waitForDeferred: Deferred<FetchOutcome>? = null
++      var conditionalSnapshot: CachedJwksSnapshot? = null
++
++      val immediateResult: JwksKeyResolution? =
++        stateMutex.withLock {
++          val activeInFlight = inFlightFetch
++          if (activeInFlight != null && activeInFlight.isActive) {
++            waitForDeferred = activeInFlight
++            return@withLock null
++          }
++
++          val snapshot = cachedSnapshot
++
++          if (snapshot != null && now < snapshot.expiresAtEpochMillis) {
++            if (trimmedKid in snapshot.ambiguousKids) {
++              return@withLock JwksKeyResolution.Failed(
++                "Google JWKS contains duplicate/ambiguous keys for 'kid'.",
++              )
++            }
++            snapshot.keysByKid[trimmedKid]?.let { foundKey ->
++              return@withLock JwksKeyResolution.Found(foundKey)
++            }
++            val negativeUntil = negativeUnknownKids[trimmedKid]
++            if (negativeUntil != null && now < negativeUntil) {
++              return@withLock JwksKeyResolution.Failed(
++                "Google ID token 'kid' is not present in current Google JWKS.",
++              )
++            }
++            if (!tryAcquireUnknownKidRefreshQuotaLocked(now)) {
++              return@withLock JwksKeyResolution.Failed(
++                "Google JWKS unknown-'kid' refresh rate limit exceeded; failing closed.",
++              )
++            }
++            conditionalSnapshot = snapshot
++          } else {
++            // Cache is absent or expired: never reuse stale keys.
++            conditionalSnapshot = snapshot
++          }
++
++          val created = CompletableDeferred<FetchOutcome>()
++          inFlightFetch = created
++          leaderDeferred = created
++          null
++        }
++
++      if (immediateResult != null) {
++        return immediateResult
++      }
++
++      val deferredToAwait = waitForDeferred
++      if (deferredToAwait != null) {
++        val outcome = deferredToAwait.await()
++        when (outcome) {
++          is FetchOutcome.Failed -> return JwksKeyResolution.Failed(outcome.reason, outcome.cause)
++          is FetchOutcome.Ready -> {
++            outcome.transientKeys?.let { transient ->
++              return selectKeyFromParsed(transient, trimmedKid)
++            }
++            // Otherwise loop once to evaluate the newly updated cache under stateMutex.
++            continue
++          }
++        }
++      }
++
++      val leader = requireNotNull(leaderDeferred)
++      val fetchOutcome =
++        try {
++          executeJwksFetch(conditionalSnapshot)
++        } catch (ex: Throwable) {
++          withContext(NonCancellable) {
++            stateMutex.withLock {
++              if (inFlightFetch === leader) {
++                inFlightFetch = null
++              }
++            }
++          }
++          leader.completeExceptionally(ex)
++          throw ex
++        }
++      stateMutex.withLock {
++        if (inFlightFetch === leader) {
++          inFlightFetch = null
++        }
++      }
++      leader.complete(fetchOutcome)
++
++      return when (fetchOutcome) {
++        is FetchOutcome.Failed -> JwksKeyResolution.Failed(fetchOutcome.reason, fetchOutcome.cause)
++        is FetchOutcome.Ready -> {
++          val resolved =
++            if (fetchOutcome.transientKeys != null) {
++              selectKeyFromParsed(fetchOutcome.transientKeys, trimmedKid)
++            } else {
++              stateMutex.withLock {
++                val snapshot = cachedSnapshot
++                if (snapshot == null) {
++                  JwksKeyResolution.Failed("Google JWKS cache unavailable after refresh.")
++                } else {
++                  selectKeyFromSnapshot(snapshot, trimmedKid, nowEpochMillis())
++                }
++              }
++            }
++          if (resolved is JwksKeyResolution.Failed && fetchOutcome.transientKeys == null) {
++            stateMutex.withLock {
++              val currentSnapshot = cachedSnapshot
++              if (currentSnapshot != null &&
++                trimmedKid !in currentSnapshot.keysByKid &&
++                trimmedKid !in currentSnapshot.ambiguousKids
++              ) {
++                rememberNegativeKidLocked(trimmedKid, nowEpochMillis())
++              }
++            }
++          }
++          resolved
++        }
++      }
++    }
++  }
++
++  private fun selectKeyFromSnapshot(
++    snapshot: CachedJwksSnapshot,
++    kid: String,
++    nowMillis: Long,
++  ): JwksKeyResolution {
++    if (nowMillis >= snapshot.expiresAtEpochMillis && snapshot.expiresAtEpochMillis > snapshot.fetchedAtEpochMillis) {
++      return JwksKeyResolution.Failed("Google JWKS cache expired before verification could complete.")
++    }
++    if (kid in snapshot.ambiguousKids) {
++      return JwksKeyResolution.Failed("Google JWKS contains duplicate/ambiguous keys for 'kid'.")
++    }
++    val key =
++      snapshot.keysByKid[kid]
++        ?: return JwksKeyResolution.Failed("Google ID token 'kid' does not match any active Google JWK.")
++    return JwksKeyResolution.Found(key)
++  }
++
++  private fun selectKeyFromParsed(parsed: ParsedJwks, kid: String): JwksKeyResolution {
++    if (kid in parsed.ambiguousKids) {
++      return JwksKeyResolution.Failed("Google JWKS contains duplicate/ambiguous keys for 'kid'.")
++    }
++    val key =
++      parsed.keysByKid[kid]
++        ?: return JwksKeyResolution.Failed("Google ID token 'kid' does not match any active Google JWK.")
++    return JwksKeyResolution.Found(key)
++  }
++
++  private suspend fun executeJwksFetch(priorSnapshot: CachedJwksSnapshot?): FetchOutcome {
++    val requestBuilder =
++      Request.Builder()
++        .url(validatedJwksUrl)
++        .get()
++        .header("Accept", "application/json")
++
++    if (priorSnapshot != null) {
++      priorSnapshot.eTag?.let { requestBuilder.header("If-None-Match", it) }
++      priorSnapshot.lastModified?.let { requestBuilder.header("If-Modified-Since", it) }
++    }
++
++    val networkResult = awaitOkHttpCall(requestBuilder.build())
++    val now = nowEpochMillis()
++
++    return when (networkResult) {
++      is HttpFetchResult.NetworkError -> {
++        stateMutex.withLock {
++          if (priorSnapshot != null && now >= priorSnapshot.expiresAtEpochMillis) {
++            cachedSnapshot = null
++          }
++        }
++        FetchOutcome.Failed("Failed to retrieve Google JWKS.", networkResult.cause)
++      }
++
++      is HttpFetchResult.HttpResponse -> {
++        if (networkResult.isRedirect || networkResult.code in 300..399 && networkResult.code != 304) {
++          stateMutex.withLock { cachedSnapshot = null }
++          return FetchOutcome.Failed(
++            "Google JWKS endpoint returned disallowed redirect (HTTP ${networkResult.code}).",
++          )
++        }
++        if (!networkResult.finalHost.equals(FinPilotOAuthConstants.GOOGLE_API_HOST, ignoreCase = true) ||
++          !networkResult.finalScheme.equals("https", ignoreCase = true) ||
++          networkResult.finalPath != FinPilotOAuthConstants.GOOGLE_JWKS_PATH
++        ) {
++          stateMutex.withLock { cachedSnapshot = null }
++          return FetchOutcome.Failed("Google JWKS response originated from an unexpected endpoint.")
++        }
++
++        when (networkResult.code) {
++          304 -> {
++            if (priorSnapshot == null) {
++              stateMutex.withLock { cachedSnapshot = null }
++              return FetchOutcome.Failed("Google JWKS returned HTTP 304 without a cached key set.")
++            }
++            val directive = parseCacheDirective(networkResult.headers, now)
++            if (!directive.cacheable) {
++              stateMutex.withLock { cachedSnapshot = null }
++              return FetchOutcome.Failed("Google JWKS cache invalidated by response headers.")
++            }
++            val refreshedSnapshot =
++              priorSnapshot.copy(
++                expiresAtEpochMillis = directive.expiresAtEpochMillis,
++                eTag = networkResult.headers["ETag"]?.trim()?.ifBlank { null } ?: priorSnapshot.eTag,
++                lastModified =
++                  networkResult.headers["Last-Modified"]?.trim()?.ifBlank { null }
++                    ?: priorSnapshot.lastModified,
++                fetchedAtEpochMillis = now,
++              )
++            stateMutex.withLock {
++              cachedSnapshot = refreshedSnapshot
++            }
++            FetchOutcome.Ready(transientKeys = null)
++          }
++
++          200 -> {
++            val parsed =
++              try {
++                parseAndValidateJwks(networkResult.body)
++              } catch (ex: InvalidGoogleIdTokenException) {
++                stateMutex.withLock {
++                  if (priorSnapshot != null && now >= priorSnapshot.expiresAtEpochMillis) {
++                    cachedSnapshot = null
++                  }
++                }
++                return FetchOutcome.Failed(ex.message ?: "Google JWKS payload is invalid.", ex)
++              }
++
++            val directive = parseCacheDirective(networkResult.headers, now)
++            if (!directive.cacheable) {
++              stateMutex.withLock { cachedSnapshot = null }
++              return FetchOutcome.Ready(transientKeys = parsed)
++            }
++
++            val newSnapshot =
++              CachedJwksSnapshot(
++                keysByKid = parsed.keysByKid,
++                ambiguousKids = parsed.ambiguousKids,
++                expiresAtEpochMillis = directive.expiresAtEpochMillis,
++                eTag = networkResult.headers["ETag"]?.trim()?.ifBlank { null },
++                lastModified = networkResult.headers["Last-Modified"]?.trim()?.ifBlank { null },
++                fetchedAtEpochMillis = now,
++              )
++            stateMutex.withLock {
++              cachedSnapshot = newSnapshot
++              // Clear negative cache entries for keys that appeared after rotation.
++              parsed.keysByKid.keys.forEach { negativeUnknownKids.remove(it) }
++            }
++            FetchOutcome.Ready(transientKeys = null)
++          }
++
++          else -> {
++            stateMutex.withLock {
++              if (priorSnapshot != null && now >= priorSnapshot.expiresAtEpochMillis) {
++                cachedSnapshot = null
++              }
++            }
++            FetchOutcome.Failed("Google JWKS endpoint returned HTTP ${networkResult.code}.")
++          }
++        }
++      }
++    }
++  }
++
++  private suspend fun awaitOkHttpCall(request: Request): HttpFetchResult =
++    suspendCancellableCoroutine { continuation ->
++      val call = hardenedClient.newCall(request)
++      continuation.invokeOnCancellation { call.cancel() }
++
++      call.enqueue(
++        object : Callback {
++          override fun onFailure(call: Call, e: IOException) {
++            if (continuation.isActive) {
++              continuation.resume(HttpFetchResult.NetworkError(e))
++            }
++          }
++
++          override fun onResponse(call: Call, response: Response) {
++            response.use { res ->
++              val bodyBytes =
++                try {
++                  val source = res.body?.source()
++                  if (source == null) {
++                    ByteArray(0)
++                  } else {
++                    source.request(MAX_JWKS_BODY_BYTES + 1L)
++                    val buffer = source.buffer
++                    if (buffer.size > MAX_JWKS_BODY_BYTES) {
++                      if (continuation.isActive) {
++                        continuation.resume(
++                          HttpFetchResult.NetworkError(IOException("JWKS response exceeds size limit.")),
++                        )
++                      }
++                      return
++                    }
++                    buffer.readByteArray()
++                  }
++                } catch (ex: IOException) {
++                  if (continuation.isActive) {
++                    continuation.resume(HttpFetchResult.NetworkError(ex))
++                  }
++                  return
++                }
++              val result =
++                HttpFetchResult.HttpResponse(
++                  code = res.code,
++                  isRedirect = res.isRedirect,
++                  headers = res.headers,
++                  body = String(bodyBytes, Charsets.UTF_8),
++                  finalScheme = res.request.url.scheme,
++                  finalHost = res.request.url.host,
++                  finalPath = res.request.url.encodedPath,
++                )
++              if (continuation.isActive) {
++                continuation.resume(result)
++              }
++            }
++          }
++        },
++      )
++    }
++
++  private fun parseAndValidateJwks(rawJson: String): ParsedJwks {
++    if (rawJson.isBlank()) {
++      throw InvalidGoogleIdTokenException("Google JWKS response body is empty.")
++    }
++    val jwkSet =
++      try {
++        JWKSet.parse(rawJson)
++      } catch (ex: Exception) {
++        throw InvalidGoogleIdTokenException("Google JWKS response is malformed JSON/JWKSet.", ex)
++      }
++
++    if (jwkSet.keys.isEmpty()) {
++      throw InvalidGoogleIdTokenException("Google JWKS response contains no keys.")
++    }
++
++    val seenKids = HashSet<String>()
++    val ambiguousKids = HashSet<String>()
++    val validKeys = LinkedHashMap<String, RSAKey>()
++
++    for (jwk in jwkSet.keys) {
++      val kid = jwk.keyID?.trim()
++      if (kid.isNullOrBlank()) {
++        continue
++      }
++      if (!seenKids.add(kid)) {
++        ambiguousKids.add(kid)
++        validKeys.remove(kid)
++        continue
++      }
++      if (jwk.keyType != KeyType.RSA || jwk !is RSAKey) {
++        continue
++      }
++      if (!isSuitableRs256VerificationKey(jwk)) {
++        continue
++      }
++      validKeys[kid] = jwk
++    }
++
++    if (validKeys.isEmpty() && ambiguousKids.isEmpty()) {
++      throw InvalidGoogleIdTokenException("Google JWKS contains no valid RS256 verification keys.")
++    }
++    return ParsedJwks(keysByKid = validKeys, ambiguousKids = ambiguousKids)
++  }
++
++  private fun isSuitableRs256VerificationKey(rsaKey: RSAKey): Boolean {
++    if (rsaKey.keyUse != null && rsaKey.keyUse != KeyUse.SIGNATURE) {
++      return false
++    }
++    if (rsaKey.algorithm != null && rsaKey.algorithm != JWSAlgorithm.RS256) {
++      return false
++    }
++    val ops = rsaKey.keyOperations
++    if (!ops.isNullOrEmpty() && KeyOperation.VERIFY !in ops) {
++      return false
++    }
++    val publicKey =
++      try {
++        rsaKey.toRSAPublicKey()
++      } catch (_: Exception) {
++        return false
++      }
++    return publicKey.modulus.bitLength() >= MIN_RSA_KEY_BITS &&
++      publicKey.publicExponent > BigInteger.ONE
++  }
++
++  private fun parseCacheDirective(headers: Headers, nowMillis: Long): CacheDirective {
++    val cacheControl = CacheControl.parse(headers)
++    if (cacheControl.noStore) {
++      return CacheDirective(cacheable = false, expiresAtEpochMillis = nowMillis)
++    }
++    if (cacheControl.noCache || cacheControl.maxAgeSeconds == 0) {
++      return CacheDirective(cacheable = true, expiresAtEpochMillis = nowMillis)
++    }
++    if (cacheControl.maxAgeSeconds > 0) {
++      val ageSeconds = headers["Age"]?.trim()?.toLongOrNull()?.coerceAtLeast(0L) ?: 0L
++      val effectiveSeconds = (cacheControl.maxAgeSeconds.toLong() - ageSeconds).coerceAtLeast(0L)
++      val boundedMillis = (effectiveSeconds * 1000L).coerceAtMost(MAX_CACHE_TTL_MILLIS)
++      return CacheDirective(cacheable = true, expiresAtEpochMillis = nowMillis + boundedMillis)
++    }
++    val expiresHeader = headers["Expires"]?.let(::parseHttpDateMillis)
++    if (expiresHeader != null) {
++      val dateHeader = headers["Date"]?.let(::parseHttpDateMillis)
++      val ttlMillis =
++        if (dateHeader != null) {
++          (expiresHeader - dateHeader).coerceIn(0L, MAX_CACHE_TTL_MILLIS)
++        } else {
++          (expiresHeader - nowMillis).coerceIn(0L, MAX_CACHE_TTL_MILLIS)
++        }
++      return CacheDirective(cacheable = true, expiresAtEpochMillis = nowMillis + ttlMillis)
++    }
++    // Without explicit cache headers, require fresh fetch/conditional revalidation on next lookup.
++    return CacheDirective(cacheable = true, expiresAtEpochMillis = nowMillis)
++  }
++
++  private fun parseHttpDateMillis(raw: String): Long? {
++    val trimmed = raw.trim()
++    if (trimmed.isBlank()) return null
++    for (pattern in HTTP_DATE_PATTERNS) {
++      val formatter =
++        SimpleDateFormat(pattern, Locale.US).apply {
++          isLenient = false
++          timeZone = TimeZone.getTimeZone("GMT")
++        }
++      try {
++        val date: Date? = formatter.parse(trimmed)
++        if (date != null) return date.time
++      } catch (_: ParseException) {
++        // Try next standard HTTP date format.
++      }
++    }
++    return null
++  }
++
++  private fun tryAcquireUnknownKidRefreshQuotaLocked(nowMillis: Long): Boolean {
++    while (unknownKidRefreshTimestamps.isNotEmpty() &&
++      nowMillis - unknownKidRefreshTimestamps.first() >= unknownKidWindowMillis
++    ) {
++      unknownKidRefreshTimestamps.removeFirst()
++    }
++    if (unknownKidRefreshTimestamps.size >= maxUnknownKidRefreshesPerWindow) {
++      return false
++    }
++    unknownKidRefreshTimestamps.addLast(nowMillis)
++    return true
++  }
++
++  private fun rememberNegativeKidLocked(kid: String, nowMillis: Long) {
++    if (negativeUnknownKidTtlMillis <= 0L) return
++    val iterator = negativeUnknownKids.entries.iterator()
++    while (iterator.hasNext()) {
++      if (iterator.next().value <= nowMillis) {
++        iterator.remove()
++      }
++    }
++    while (negativeUnknownKids.size >= MAX_NEGATIVE_CACHE_ENTRIES) {
++      val eldestKey = negativeUnknownKids.keys.firstOrNull() ?: break
++      negativeUnknownKids.remove(eldestKey)
++    }
++    negativeUnknownKids[kid] = nowMillis + negativeUnknownKidTtlMillis
++  }
++
++  private data class ParsedJwks(
++    val keysByKid: Map<String, RSAKey>,
++    val ambiguousKids: Set<String>,
++  )
++
++  private data class CachedJwksSnapshot(
++    val keysByKid: Map<String, RSAKey>,
++    val ambiguousKids: Set<String>,
++    val expiresAtEpochMillis: Long,
++    val eTag: String?,
++    val lastModified: String?,
++    val fetchedAtEpochMillis: Long,
++  )
++
++  private data class CacheDirective(
++    val cacheable: Boolean,
++    val expiresAtEpochMillis: Long,
++  )
++
++  private sealed interface FetchOutcome {
++    data class Ready(val transientKeys: ParsedJwks?) : FetchOutcome
++
++    data class Failed(val reason: String, val cause: Throwable? = null) : FetchOutcome
++  }
++
++  private sealed interface HttpFetchResult {
++    data class HttpResponse(
++      val code: Int,
++      val isRedirect: Boolean,
++      val headers: Headers,
++      val body: String,
++      val finalScheme: String,
++      val finalHost: String,
++      val finalPath: String,
++    ) : HttpFetchResult
++
++    data class NetworkError(val cause: IOException) : HttpFetchResult
++  }
++
++  companion object {
++    private const val MIN_RSA_KEY_BITS = 2048
++    private const val MAX_JWKS_BODY_BYTES = 1_048_576L
++    private const val MAX_CACHE_TTL_MILLIS = 86_400_000L
++    private const val MAX_TIMEOUT_MILLIS = 15_000L
++    private const val MAX_CALL_TIMEOUT_MILLIS = 30_000L
++    private const val DEFAULT_CALL_TIMEOUT_MILLIS = 15_000L
++    private const val DEFAULT_MAX_UNKNOWN_KID_REFRESHES = 5
++    private const val DEFAULT_UNKNOWN_KID_WINDOW_MILLIS = 60_000L
++    private const val DEFAULT_NEGATIVE_KID_TTL_MILLIS = 30_000L
++    private const val MAX_NEGATIVE_CACHE_ENTRIES = 128
++
++    private val HTTP_DATE_PATTERNS =
++      listOf(
++        "EEE, dd MMM yyyy HH:mm:ss zzz",
++        "EEEE, dd-MMM-yy HH:mm:ss zzz",
++        "EEE MMM d HH:mm:ss yyyy",
++      )
++
++    fun defaultHttpClient(): OkHttpClient =
++      OkHttpClient.Builder()
++        .connectTimeout(10, TimeUnit.SECONDS)
++        .readTimeout(10, TimeUnit.SECONDS)
++        .writeTimeout(10, TimeUnit.SECONDS)
++        .callTimeout(15, TimeUnit.SECONDS)
++        .followRedirects(false)
++        .followSslRedirects(false)
++        .build()
++  }
++}
+diff --git a/infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/OkHttpDriveAboutApiClient.kt b/infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/OkHttpDriveAboutApiClient.kt
+index 6f49864..dd315f6 100644
+--- a/infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/OkHttpDriveAboutApiClient.kt
++++ b/infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/OkHttpDriveAboutApiClient.kt
+@@ -1,6 +1,7 @@
+ package com.hungnh06tlu.finpilot.infrastructure.auth
+ 
+ import java.io.IOException
++import java.util.concurrent.TimeUnit
+ import kotlin.coroutines.resume
+ import kotlinx.coroutines.suspendCancellableCoroutine
+ import okhttp3.Call
+@@ -15,13 +16,34 @@ import org.json.JSONObject
+  * using the granted OAuth2 access token to identify the Drive-authorized Google account without
+  * performing any file/AppDataFolder CRUD (`P01-004` vs `P01-005`).
+  *
+- * Security rule: NEVER log the `Authorization` header or access token.
++ * Security invariants:
++ * - Enforces HTTPS against `www.googleapis.com/drive/v3/about`.
++ * - Disables redirects so bearer tokens are never forwarded to unexpected hosts.
++ * - NEVER logs the `Authorization` header or access token.
+  */
+ class OkHttpDriveAboutApiClient(
+-  private val okHttpClient: OkHttpClient = OkHttpClient(),
+-  private val endpointUrl: String = FinPilotOAuthConstants.DRIVE_ABOUT_USER_URL,
++  okHttpClient: OkHttpClient = defaultHttpClient(),
++  endpointUrl: String = FinPilotOAuthConstants.DRIVE_ABOUT_USER_URL,
+ ) : DriveAboutApiClient {
+ 
++  private val validatedEndpointUrl = FinPilotOAuthConstants.validateDriveAboutEndpointUrl(endpointUrl)
++  private val hardenedClient: OkHttpClient =
++    okHttpClient
++      .newBuilder()
++      .followRedirects(false)
++      .followSslRedirects(false)
++      .connectTimeout(okHttpClient.connectTimeoutMillis.toLong().coerceIn(1L, MAX_TIMEOUT_MILLIS), TimeUnit.MILLISECONDS)
++      .readTimeout(okHttpClient.readTimeoutMillis.toLong().coerceIn(1L, MAX_TIMEOUT_MILLIS), TimeUnit.MILLISECONDS)
++      .callTimeout(
++        if (okHttpClient.callTimeoutMillis > 0) {
++          okHttpClient.callTimeoutMillis.toLong().coerceIn(1L, MAX_CALL_TIMEOUT_MILLIS)
++        } else {
++          DEFAULT_CALL_TIMEOUT_MILLIS
++        },
++        TimeUnit.MILLISECONDS,
++      )
++      .build()
++
+   override suspend fun fetchAboutUser(accessToken: String): DriveAboutLookupResult {
+     if (accessToken.isBlank()) {
+       return DriveAboutLookupResult.UnauthorizedOrRevoked(
+@@ -32,14 +54,14 @@ class OkHttpDriveAboutApiClient(
+ 
+     val request =
+       Request.Builder()
+-        .url(endpointUrl)
++        .url(validatedEndpointUrl)
+         .get()
+         .header("Authorization", "Bearer $accessToken")
+         .header("Accept", "application/json")
+         .build()
+ 
+     return suspendCancellableCoroutine { continuation ->
+-      val call = okHttpClient.newCall(request)
++      val call = hardenedClient.newCall(request)
+       continuation.invokeOnCancellation { call.cancel() }
+ 
+       call.enqueue(
+@@ -56,7 +78,14 @@ class OkHttpDriveAboutApiClient(
+ 
+           override fun onResponse(call: Call, response: Response) {
+             response.use { res ->
+-              val outcome = mapHttpResponse(res.code, res.body?.string().orEmpty())
++              val outcome =
++                if (res.isRedirect || res.code in 300..399) {
++                  DriveAboutLookupResult.Failure(
++                    "Google Drive about.get returned disallowed redirect (HTTP ${res.code}).",
++                  )
++                } else {
++                  mapHttpResponse(res.code, res.body?.string().orEmpty())
++                }
+               if (continuation.isActive) {
+                 continuation.resume(outcome)
+               }
+@@ -109,4 +138,20 @@ class OkHttpDriveAboutApiClient(
+       DriveAboutLookupResult.Failure("Failed to parse Drive about.get JSON response.")
+     }
+   }
++
++  companion object {
++    private const val MAX_TIMEOUT_MILLIS = 15_000L
++    private const val MAX_CALL_TIMEOUT_MILLIS = 30_000L
++    private const val DEFAULT_CALL_TIMEOUT_MILLIS = 15_000L
++
++    fun defaultHttpClient(): OkHttpClient =
++      OkHttpClient.Builder()
++        .connectTimeout(10, TimeUnit.SECONDS)
++        .readTimeout(10, TimeUnit.SECONDS)
++        .writeTimeout(10, TimeUnit.SECONDS)
++        .callTimeout(15, TimeUnit.SECONDS)
++        .followRedirects(false)
++        .followSslRedirects(false)
++        .build()
++  }
+ }
+diff --git a/infrastructure/src/test/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/GoogleAuthGatewayAndMatchGuardTest.kt b/infrastructure/src/test/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/GoogleAuthGatewayAndMatchGuardTest.kt
+index 99f3887..5aa0846 100644
+--- a/infrastructure/src/test/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/GoogleAuthGatewayAndMatchGuardTest.kt
++++ b/infrastructure/src/test/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/GoogleAuthGatewayAndMatchGuardTest.kt
+@@ -14,8 +14,8 @@ import com.hungnh06tlu.finpilot.application.port.AuthGateway
+ import com.hungnh06tlu.finpilot.application.port.AuthenticatedAccount
+ import com.hungnh06tlu.finpilot.application.port.DriveScopeStatus
+ import java.io.File
++import java.util.concurrent.atomic.AtomicBoolean
+ import kotlinx.coroutines.test.runTest
+-import org.json.JSONObject
+ import org.junit.Assert.assertEquals
+ import org.junit.Assert.assertFalse
+ import org.junit.Assert.assertNull
+@@ -31,6 +31,8 @@ class GoogleAuthGatewayAndMatchGuardTest {
+ 
+   private val nowSeconds = 1_765_900_000L
+   private val testClientId = "test-web-client.apps.googleusercontent.com"
++  private val primaryKey = TestGoogleRsaKeyFixtures.generateRsaKey("kid-gateway-1")
++  private val attackerKey = TestGoogleRsaKeyFixtures.generateRsaKey("kid-gateway-1")
+ 
+   @Test
+   fun signInSuccessExtractsIdentityAndKeepsDriveScopeSeparate() = runTest {
+@@ -70,6 +72,95 @@ class GoogleAuthGatewayAndMatchGuardTest {
+     assertEquals(AuthFailureReason.DRIVE_SCOPE_MISSING, err.reason)
+   }
+ 
++  @Test
++  fun invalidForgedOrUnverifiedSignatureIdTokenNeverEstablishesSessionOrEnablesDriveIo() = runTest {
++    val fakeCredential = FakeCredentialManagerAdapter()
++    val fakeDriveAuth = FakeDriveAuthorizationAdapter()
++    val fakeDriveAbout = FakeDriveAboutApiClient()
++    val jwksHealthy = AtomicBoolean(true)
++    val gateway =
++      createGateway(
++        credentialAdapter = fakeCredential,
++        driveAuthAdapter = fakeDriveAuth,
++        driveAboutApiClient = fakeDriveAbout,
++        jwksHealthy = jwksHealthy,
++      )
++
++    // 1. Forged RSA key signature claiming email_verified=true
++    val forgedToken =
++      TestGoogleRsaKeyFixtures.signRs256Jwt(
++        signingKey = attackerKey,
++        claims =
++          TestGoogleRsaKeyFixtures.googleClaims(
++            nowSeconds = nowSeconds,
++            subject = "forged-sub",
++            audience = testClientId,
++            nonce = "fixed-nonce",
++            email = "victim@gmail.com",
++            emailVerified = true,
++          ),
++      )
++    fakeCredential.nextSignInResult = SignInCredentialResult.Success(idToken = forgedToken)
++    val forgedResult = gateway.requestSignIn()
++    assertTrue(forgedResult.isFailure)
++    assertTrue(forgedResult.errorOrNull() is AppError.ValidationError)
++    assertNull(gateway.getCurrentSession().getOrNull()?.signedInAccount)
++    assertTrue(gateway.isSessionCacheWriteBlocked())
++    assertTrue(gateway.requestDriveAppDataScope().isFailure)
++    assertTrue(gateway.requireAuthorizedAccessToken().isFailure)
++
++    // 2. HS256 algorithm confusion token
++    val hs256Token =
++      TestGoogleRsaKeyFixtures.signHs256Jwt(
++        secretBytes = ByteArray(32) { 7 },
++        kid = primaryKey.kid,
++        claims =
++          TestGoogleRsaKeyFixtures.googleClaims(
++            nowSeconds = nowSeconds,
++            audience = testClientId,
++            nonce = "fixed-nonce",
++          ),
++      )
++    fakeCredential.nextSignInResult = SignInCredentialResult.Success(idToken = hs256Token)
++    assertTrue(gateway.requestSignIn().errorOrNull() is AppError.ValidationError)
++    assertNull(gateway.getCurrentSession().getOrNull()?.signedInAccount)
++
++    // 3a. Valid token with rotated unknown kid when JWKS endpoint fails -> fail closed, no session
++    jwksHealthy.set(false)
++    val rotatedKey = TestGoogleRsaKeyFixtures.generateRsaKey("kid-rotated-unavailable")
++    val rotatedToken =
++      TestGoogleRsaKeyFixtures.signRs256Jwt(
++        signingKey = rotatedKey,
++        claims =
++          TestGoogleRsaKeyFixtures.googleClaims(
++            nowSeconds = nowSeconds,
++            subject = "sub-real",
++            audience = testClientId,
++            nonce = "fixed-nonce",
++            email = "alice@gmail.com",
++            emailVerified = true,
++          ),
++      )
++    fakeCredential.nextSignInResult = SignInCredentialResult.Success(idToken = rotatedToken)
++    assertTrue(gateway.requestSignIn().errorOrNull() is AppError.ValidationError)
++    assertNull(gateway.getCurrentSession().getOrNull()?.signedInAccount)
++    assertTrue(gateway.isSessionCacheWriteBlocked())
++
++    // 3b. Valid primary token on cold-cache gateway when JWKS endpoint fails -> fail closed
++    val coldOutageGateway =
++      createGateway(
++        credentialAdapter = fakeCredential,
++        driveAuthAdapter = fakeDriveAuth,
++        driveAboutApiClient = fakeDriveAbout,
++        jwksHealthy = AtomicBoolean(false),
++      )
++    val realToken = buildIdToken("sub-real", "alice@gmail.com", true, "Alice", "fixed-nonce")
++    fakeCredential.nextSignInResult = SignInCredentialResult.Success(idToken = realToken)
++    assertTrue(coldOutageGateway.requestSignIn().errorOrNull() is AppError.ValidationError)
++    assertNull(coldOutageGateway.getCurrentSession().getOrNull()?.signedInAccount)
++    assertTrue(coldOutageGateway.isSessionCacheWriteBlocked())
++  }
++
+   @Test
+   fun signInCancellationAndFailuresReturnStructuredErrorsAndLeaveNoSession() = runTest {
+     val fakeCredential = FakeCredentialManagerAdapter()
+@@ -158,7 +249,7 @@ class GoogleAuthGatewayAndMatchGuardTest {
+   }
+ 
+   @Test
+-  fun accountMismatchBlocksDriveIoBlocksCacheWritesAndAllowsReAuthorizationRecovery() = runTest {
++  fun accountMismatchAndAccountSwitchBlockDriveIoAndWipePriorDriveTokens() = runTest {
+     val fakeCredential = FakeCredentialManagerAdapter()
+     val fakeDriveAuth = FakeDriveAuthorizationAdapter()
+     val fakeDriveAbout = FakeDriveAboutApiClient()
+@@ -207,10 +298,23 @@ class GoogleAuthGatewayAndMatchGuardTest {
+     assertTrue(recovered.isReadyForDriveIo)
+     assertFalse(gateway.isSessionCacheWriteBlocked())
+     assertEquals("ya29.alice-matching-token", gateway.requireAuthorizedAccessToken().getOrNull())
++
++    // Switching signed-in account wipes Alice's Drive authorization and blocks Drive I/O.
++    fakeCredential.nextSignInResult =
++      SignInCredentialResult.Success(
++        buildIdToken(sub = "sub-carol", email = "carol@gmail.com", emailVerified = true, name = "Carol", nonce = "fixed-nonce"),
++      )
++    val switched = gateway.requestSignIn().getOrNull()!!
++    assertEquals("sub-carol", switched.signedInAccount?.accountId)
++    assertEquals(DriveScopeStatus.MISSING, switched.driveScopeStatus)
++    assertEquals(AccountMatchStatus.DRIVE_SCOPE_MISSING, switched.accountMatchStatus)
++    assertFalse(switched.isReadyForDriveIo)
++    assertTrue(gateway.isSessionCacheWriteBlocked())
++    assertTrue(gateway.requireAuthorizedAccessToken().isFailure)
+   }
+ 
+   @Test
+-  fun unverifiedEmailAndSubEqualsPermissionIdNeverAssumesMatch() = runTest {
++  fun unverifiedEmailDriveUnavailableAndSubEqualsPermissionIdNeverAssumeMatch() = runTest {
+     val fakeCredential = FakeCredentialManagerAdapter()
+     val fakeDriveAuth = FakeDriveAuthorizationAdapter()
+     val fakeDriveAbout = FakeDriveAboutApiClient()
+@@ -236,7 +340,21 @@ class GoogleAuthGatewayAndMatchGuardTest {
+     assertTrue(gateway.isSessionCacheWriteBlocked())
+     assertTrue(gateway.requireAuthorizedAccessToken().isFailure)
+ 
+-    // Case 2: AccountMatchGuard directly refuses sub == permissionId when email is absent.
++    // Case 2: Drive about.get unavailable -> UNVERIFIED, Drive I/O & cache writes blocked
++    fakeCredential.nextSignInResult =
++      SignInCredentialResult.Success(
++        buildIdToken(sub = "sub-alice", email = "alice@gmail.com", emailVerified = true, name = "Alice", nonce = "fixed-nonce"),
++      )
++    assertTrue(gateway.requestSignIn().isSuccess)
++    fakeDriveAbout.nextResult = DriveAboutLookupResult.NetworkOrTransientError("Drive about.get offline")
++    val unavailable = gateway.requestDriveAppDataScope()
++    assertTrue(unavailable.isFailure)
++    assertEquals(AvailabilityReason.NETWORK_UNAVAILABLE, (unavailable.errorOrNull() as AppError.UnavailableError).reason)
++    assertEquals(AccountMatchStatus.UNVERIFIED, gateway.getCurrentSession().getOrNull()?.accountMatchStatus)
++    assertTrue(gateway.isSessionCacheWriteBlocked())
++    assertTrue(gateway.requireAuthorizedAccessToken().isFailure)
++
++    // Case 3: AccountMatchGuard directly refuses sub == permissionId when email is absent.
+     val guardDecision =
+       AccountMatchGuard.evaluate(
+         signedInAccount = AuthenticatedAccount("same-value-123", email = null, displayName = "A"),
+@@ -250,11 +368,12 @@ class GoogleAuthGatewayAndMatchGuardTest {
+   }
+ 
+   @Test
+-  fun driveScopeDeniedRevokedAndSignOutInvalidateSessionAndTokens() = runTest {
++  fun driveScopeDeniedRevokedAndSignOutTruthfullyReportErrorsAndWipeSensitiveState() = runTest {
++    val logs = mutableListOf<String>()
+     val fakeCredential = FakeCredentialManagerAdapter()
+     val fakeDriveAuth = FakeDriveAuthorizationAdapter()
+     val fakeDriveAbout = FakeDriveAboutApiClient()
+-    val gateway = createGateway(fakeCredential, fakeDriveAuth, fakeDriveAbout)
++    val gateway = createGateway(fakeCredential, fakeDriveAuth, fakeDriveAbout, logs)
+ 
+     // Cannot request Drive scope before Sign-In.
+     val beforeSignIn = gateway.requestDriveAppDataScope()
+@@ -285,13 +404,14 @@ class GoogleAuthGatewayAndMatchGuardTest {
+     assertEquals(DriveScopeStatus.REVOKED_OR_EXPIRED, gateway.getCurrentSession().getOrNull()?.driveScopeStatus)
+     assertTrue(gateway.requireAuthorizedAccessToken().isFailure)
+ 
+-    // Re-grant and then signOut(): everything cleared + clearCredentialState called.
++    // Re-grant and then signOut() success: everything cleared + clearCredentialState called.
+     fakeDriveAbout.nextResult =
+       DriveAboutLookupResult.Success(DriveAboutUser("user@gmail.com", "User", "perm-1"))
+     assertTrue(gateway.requestDriveAppDataScope().getOrNull()!!.isReadyForDriveIo)
+ 
+     assertTrue(gateway.signOut().isSuccess)
+     assertEquals(1, fakeCredential.clearSessionCount)
++    assertTrue(logs.contains("signout_completed"))
+     val afterSignOut = gateway.getCurrentSession().getOrNull()!!
+     assertNull(afterSignOut.signedInAccount)
+     assertEquals(DriveScopeStatus.MISSING, afterSignOut.driveScopeStatus)
+@@ -299,6 +419,29 @@ class GoogleAuthGatewayAndMatchGuardTest {
+     assertFalse(afterSignOut.isReadyForDriveIo)
+     assertTrue(gateway.isSessionCacheWriteBlocked())
+     assertTrue(gateway.requireAuthorizedAccessToken().isFailure)
++
++    // FIND-AUTH-001: If credential clearing fails, signOut() MUST still wipe local sensitive state
++    // AND return AppResult.Failure instead of falsely reporting success.
++    assertTrue(gateway.requestSignIn().isSuccess)
++    assertTrue(gateway.requestDriveAppDataScope().getOrNull()!!.isReadyForDriveIo)
++    fakeCredential.nextClearSessionResult = Result.failure(IllegalStateException("ClearCredentialState failed with raw-secret-should-not-leak"))
++
++    val failedSignOut = gateway.signOut()
++    assertTrue(failedSignOut.isFailure)
++    val err = failedSignOut.errorOrNull() as AppError.UnexpectedError
++    assertEquals("CREDENTIAL_CLEAR_FAILED", err.code)
++    assertFalse(err.message.contains("raw-secret-should-not-leak"))
++    assertTrue(logs.contains("signout_credential_clear_failed"))
++    assertFalse(logs.joinToString("\n").contains("raw-secret-should-not-leak"))
++
++    // Local session MUST still be completely wiped despite provider failure.
++    val sessionAfterFailedClear = gateway.getCurrentSession().getOrNull()!!
++    assertNull(sessionAfterFailedClear.signedInAccount)
++    assertEquals(DriveScopeStatus.MISSING, sessionAfterFailedClear.driveScopeStatus)
++    assertEquals(AccountMatchStatus.NOT_SIGNED_IN, sessionAfterFailedClear.accountMatchStatus)
++    assertFalse(sessionAfterFailedClear.isReadyForDriveIo)
++    assertTrue(gateway.isSessionCacheWriteBlocked())
++    assertTrue(gateway.requireAuthorizedAccessToken().isFailure)
+   }
+ 
+   @Test
+@@ -391,16 +534,40 @@ class GoogleAuthGatewayAndMatchGuardTest {
+     driveAuthAdapter: DriveAuthorizationAdapter,
+     driveAboutApiClient: DriveAboutApiClient,
+     logs: MutableList<String>? = null,
+-  ): GoogleAuthGateway =
+-    GoogleAuthGateway(
++    jwksHealthy: AtomicBoolean = AtomicBoolean(true),
++  ): GoogleAuthGateway {
++    val jwksClient =
++      TestGoogleRsaKeyFixtures.mockOkHttpClient { req ->
++        if (jwksHealthy.get()) {
++          TestGoogleRsaKeyFixtures.jsonResponse(
++            request = req,
++            code = 200,
++            body = TestGoogleRsaKeyFixtures.jwksJson(primaryKey.publicJwk()),
++            headers = mapOf("Cache-Control" to "public, max-age=3600"),
++          )
++        } else {
++          TestGoogleRsaKeyFixtures.jsonResponse(
++            request = req,
++            code = 503,
++            body = """{"error":"unavailable"}""",
++          )
++        }
++      }
++    val validator =
++      GoogleIdTokenValidator(
++        jwksProvider = OkHttpGoogleJwksProvider(okHttpClient = jwksClient, nowEpochMillis = { nowSeconds * 1000L }),
++        nowEpochSeconds = { nowSeconds },
++      )
++    return GoogleAuthGateway(
+       config = GoogleAuthConfig(serverClientId = testClientId),
+       credentialManagerAdapter = credentialAdapter,
+       driveAuthorizationAdapter = driveAuthAdapter,
+       driveAboutApiClient = driveAboutApiClient,
+-      idTokenValidator = GoogleIdTokenValidator(nowEpochSeconds = { nowSeconds }),
++      idTokenValidator = validator,
+       nonceGenerator = { "fixed-nonce" },
+       logger = AuthDiagnosticLogger { event -> logs?.add(event) },
+     )
++  }
+ 
+   private fun buildIdToken(
+     sub: String,
+@@ -408,25 +575,24 @@ class GoogleAuthGatewayAndMatchGuardTest {
+     emailVerified: Boolean,
+     name: String?,
+     nonce: String,
+-  ): String {
+-    val payload =
+-      JSONObject()
+-        .put("iss", "https://accounts.google.com")
+-        .put("sub", sub)
+-        .put("aud", testClientId)
+-        .put("exp", nowSeconds + 3600L)
+-        .put("nonce", nonce)
+-        .put("email_verified", emailVerified)
+-    if (email != null) payload.put("email", email)
+-    if (name != null) payload.put("name", name)
+-    return GoogleIdTokenValidatorTest.buildFakeJwt(
+-      header = JSONObject().put("alg", "RS256").put("typ", "JWT"),
+-      payload = payload,
++  ): String =
++    TestGoogleRsaKeyFixtures.signRs256Jwt(
++      signingKey = primaryKey,
++      claims =
++        TestGoogleRsaKeyFixtures.googleClaims(
++          nowSeconds = nowSeconds,
++          subject = sub,
++          audience = testClientId,
++          nonce = nonce,
++          email = email,
++          emailVerified = emailVerified,
++          name = name,
++        ),
+     )
+-  }
+ 
+   private class FakeCredentialManagerAdapter : CredentialManagerAdapter {
+     var nextSignInResult: SignInCredentialResult = SignInCredentialResult.NoCredential("Unset")
++    var nextClearSessionResult: Result<Unit> = Result.success(Unit)
+     var clearSessionCount: Int = 0
+ 
+     override suspend fun signIn(
+@@ -437,7 +603,7 @@ class GoogleAuthGatewayAndMatchGuardTest {
+ 
+     override suspend fun clearSession(): Result<Unit> {
+       clearSessionCount += 1
+-      return Result.success(Unit)
++      return nextClearSessionResult
+     }
+   }
+ 
+diff --git a/infrastructure/src/test/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/GoogleIdTokenValidatorTest.kt b/infrastructure/src/test/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/GoogleIdTokenValidatorTest.kt
+index adf54e3..ad0c128 100644
+--- a/infrastructure/src/test/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/GoogleIdTokenValidatorTest.kt
++++ b/infrastructure/src/test/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/GoogleIdTokenValidatorTest.kt
+@@ -1,11 +1,31 @@
+ package com.hungnh06tlu.finpilot.infrastructure.auth
+ 
+ import android.util.Base64
++import com.nimbusds.jose.JOSEObjectType
++import com.nimbusds.jose.JWSAlgorithm
++import com.nimbusds.jose.JWSHeader
++import com.nimbusds.jose.jwk.JWKSet
++import com.nimbusds.jose.jwk.KeyOperation
++import com.nimbusds.jose.jwk.KeyUse
++import com.nimbusds.jose.jwk.RSAKey
++import com.nimbusds.jwt.JWTClaimsSet
++import java.io.IOException
++import java.net.SocketTimeoutException
++import java.util.Date
++import java.util.concurrent.atomic.AtomicInteger
++import java.util.concurrent.atomic.AtomicLong
++import java.util.concurrent.atomic.AtomicReference
++import kotlinx.coroutines.Dispatchers
++import kotlinx.coroutines.async
++import kotlinx.coroutines.awaitAll
++import kotlinx.coroutines.runBlocking
++import kotlinx.coroutines.test.runTest
++import okhttp3.Response
++import okhttp3.ResponseBody.Companion.toResponseBody
+ import org.json.JSONObject
+ import org.junit.Assert.assertEquals
+ import org.junit.Assert.assertFalse
+ import org.junit.Assert.assertNull
+-import org.junit.Assert.assertThrows
+ import org.junit.Assert.assertTrue
+ import org.junit.Test
+ import org.junit.runner.RunWith
+@@ -17,136 +37,639 @@ import org.robolectric.annotation.Config
+ class GoogleIdTokenValidatorTest {
+ 
+   private val fixedNowSeconds = 1_765_900_000L
+-  private val validator = GoogleIdTokenValidator(nowEpochSeconds = { fixedNowSeconds })
++  private val primaryKey = TestGoogleRsaKeyFixtures.generateRsaKey("kid-primary")
++  private val secondaryKey = TestGoogleRsaKeyFixtures.generateRsaKey("kid-secondary")
++  private val wrongKey = TestGoogleRsaKeyFixtures.generateRsaKey("kid-primary")
++  private val defaultClientId = "web-client-123.apps.googleusercontent.com"
+ 
+   @Test
+-  fun validatesWellFormedGoogleIdTokenAndExtractsClaims() {
+-    val token =
+-      buildFakeJwt(
+-        header = JSONObject().put("alg", "RS256").put("typ", "JWT"),
+-        payload =
+-          JSONObject()
+-            .put("iss", "https://accounts.google.com")
+-            .put("sub", "sub-user-001")
+-            .put("aud", "web-client-123.apps.googleusercontent.com")
+-            .put("exp", fixedNowSeconds + 3600L)
+-            .put("nonce", "nonce-abc")
+-            .put("email", "Alice.FinPilot@gmail.com")
+-            .put("email_verified", true)
+-            .put("name", "Alice Nguyen"),
+-      )
+-
+-    val validated =
++  fun validRs256TokenWithMatchingJwksKidAndValidClaimsSucceeds() = runTest {
++    val validator = createValidatorWithStaticJwks(primaryKey.publicJwk(), secondaryKey.publicJwk())
++
++    val token1 =
++      TestGoogleRsaKeyFixtures.signRs256Jwt(
++        signingKey = primaryKey,
++        claims =
++          TestGoogleRsaKeyFixtures.googleClaims(
++            nowSeconds = fixedNowSeconds,
++            issuer = "https://accounts.google.com",
++            audience = defaultClientId,
++            notBeforeSeconds = fixedNowSeconds - 10L,
++            nonce = "nonce-abc",
++          ),
++      )
++
++    val validated1 =
+       validator.validate(
+-        rawIdToken = token,
+-        expectedAudience = "web-client-123.apps.googleusercontent.com",
++        rawIdToken = token1,
++        expectedAudience = defaultClientId,
+         expectedNonce = "nonce-abc",
+       )
+ 
+-    assertEquals("sub-user-001", validated.subject)
+-    assertEquals("Alice.FinPilot@gmail.com", validated.email)
+-    assertTrue(validated.emailVerified)
+-    assertEquals("Alice Nguyen", validated.displayName)
+-    assertEquals("nonce-abc", validated.nonce)
++    assertEquals("sub-user-001", validated1.subject)
++    assertEquals("Alice.FinPilot@gmail.com", validated1.email)
++    assertTrue(validated1.emailVerified)
++    assertEquals("Alice Nguyen", validated1.displayName)
++    assertEquals("nonce-abc", validated1.nonce)
++    assertEquals("https://accounts.google.com", validated1.issuer)
++    assertEquals(defaultClientId, validated1.audience)
++
++    // Verify secondary kid selection and bare "accounts.google.com" issuer plus unverified email flag.
++    val token2 =
++      TestGoogleRsaKeyFixtures.signRs256Jwt(
++        signingKey = secondaryKey,
++        claims =
++          TestGoogleRsaKeyFixtures.googleClaims(
++            nowSeconds = fixedNowSeconds,
++            issuer = "accounts.google.com",
++            subject = "sub-secondary",
++            audience = defaultClientId,
++            nonce = null,
++            email = "unverified@example.com",
++            emailVerified = false,
++            name = null,
++          ),
++      )
++    val validated2 = validator.validate(rawIdToken = token2, expectedAudience = defaultClientId)
++    assertEquals("sub-secondary", validated2.subject)
++    assertEquals("unverified@example.com", validated2.email)
++    assertFalse(validated2.emailVerified)
++    assertNull(validated2.displayName)
+   }
+ 
+   @Test
+-  fun rejectsMalformedExpiredWrongAudienceWrongNonceAndAlgNoneTokensWithoutLeakingToken() {
+-    val malformed = assertThrows(InvalidGoogleIdTokenException::class.java) {
+-      validator.validate("secret.not-a-valid-jwt", expectedAudience = "aud-1")
+-    }
+-    assertFalse(malformed.message.orEmpty().contains("secret.not-a-valid-jwt"))
+-
+-    val algNone =
+-      buildFakeJwt(
+-        header = JSONObject().put("alg", "none"),
+-        payload =
+-          JSONObject()
+-            .put("iss", "https://accounts.google.com")
+-            .put("sub", "sub-1")
+-            .put("aud", "aud-1")
+-            .put("exp", fixedNowSeconds + 600L),
+-      )
+-    assertThrows(InvalidGoogleIdTokenException::class.java) {
+-      validator.validate(algNone, expectedAudience = "aud-1")
+-    }
+-
+-    val expired =
+-      buildFakeJwt(
+-        header = JSONObject().put("alg", "RS256"),
+-        payload =
+-          JSONObject()
+-            .put("iss", "accounts.google.com")
+-            .put("sub", "sub-1")
+-            .put("aud", "aud-1")
+-            .put("exp", fixedNowSeconds - 120L),
+-      )
+-    assertThrows(InvalidGoogleIdTokenException::class.java) {
+-      validator.validate(expired, expectedAudience = "aud-1")
+-    }
+-
+-    val wrongAudience =
+-      buildFakeJwt(
+-        header = JSONObject().put("alg", "RS256"),
+-        payload =
+-          JSONObject()
+-            .put("iss", "https://accounts.google.com")
+-            .put("sub", "sub-1")
+-            .put("aud", "wrong-aud")
+-            .put("exp", fixedNowSeconds + 600L),
+-      )
+-    assertThrows(InvalidGoogleIdTokenException::class.java) {
+-      validator.validate(wrongAudience, expectedAudience = "expected-aud")
+-    }
+-
+-    val wrongNonce =
+-      buildFakeJwt(
+-        header = JSONObject().put("alg", "RS256"),
+-        payload =
+-          JSONObject()
+-            .put("iss", "https://accounts.google.com")
+-            .put("sub", "sub-1")
+-            .put("aud", "expected-aud")
+-            .put("exp", fixedNowSeconds + 600L)
+-            .put("nonce", "wrong-nonce"),
+-      )
+-    assertThrows(InvalidGoogleIdTokenException::class.java) {
+-      validator.validate(wrongNonce, expectedAudience = "expected-aud", expectedNonce = "expected-nonce")
++  fun validMultiAudienceTokenRequiresMatchingAzp() = runTest {
++    val validator = createValidatorWithStaticJwks(primaryKey.publicJwk())
++    val matchingAzpClaims =
++      JWTClaimsSet.Builder()
++        .issuer("https://accounts.google.com")
++        .subject("sub-multi")
++        .audience(listOf(defaultClientId, "other-client-id"))
++        .issueTime(Date((fixedNowSeconds - 10L) * 1000L))
++        .expirationTime(Date((fixedNowSeconds + 600L) * 1000L))
++        .claim("azp", defaultClientId)
++        .claim("email", "alice@gmail.com")
++        .claim("email_verified", true)
++        .build()
++
++    val validToken = TestGoogleRsaKeyFixtures.signRs256Jwt(primaryKey, matchingAzpClaims)
++    assertEquals("sub-multi", validator.validate(validToken, expectedAudience = defaultClientId).subject)
++
++    val wrongAzpClaims =
++      JWTClaimsSet.Builder(matchingAzpClaims).claim("azp", "other-client-id").build()
++    val badAzpToken = TestGoogleRsaKeyFixtures.signRs256Jwt(primaryKey, wrongAzpClaims)
++    assertFailsValidation { validator.validate(badAzpToken, expectedAudience = defaultClientId) }
++  }
++
++  @Test
++  fun rejectsTamperedPayloadTamperedHeaderWrongKeyAndCorruptedOrFakeSignatures() = runTest {
++    val validator = createValidatorWithStaticJwks(primaryKey.publicJwk())
++    val validJwt =
++      TestGoogleRsaKeyFixtures.signRs256Jwt(
++        signingKey = primaryKey,
++        claims = TestGoogleRsaKeyFixtures.googleClaims(nowSeconds = fixedNowSeconds),
++      )
++    val parts = validJwt.split('.')
++    assertEquals(3, parts.size)
++
++    // 1. Modified payload with original signature
++    val tamperedPayload =
++      JSONObject(decodeB64(parts[1]))
++        .put("sub", "attacker-sub")
++        .put("email", "victim@gmail.com")
++        .toString()
++    val modifiedPayloadJwt = "${parts[0]}.${encodeB64(tamperedPayload)}.${parts[2]}"
++    assertFailsValidation { validator.validate(modifiedPayloadJwt, expectedAudience = defaultClientId) }
++
++    // 2. Modified header with original signature
++    val tamperedHeader =
++      JSONObject(decodeB64(parts[0]))
++        .put("typ", "at+jwt")
++        .toString()
++    val modifiedHeaderJwt = "${encodeB64(tamperedHeader)}.${parts[1]}.${parts[2]}"
++    assertFailsValidation { validator.validate(modifiedHeaderJwt, expectedAudience = defaultClientId) }
++
++    // 3. Invalid signature (flipped character)
++    val sigChars = parts[2].toCharArray()
++    sigChars[0] = if (sigChars[0] == 'A') 'B' else 'A'
++    val badSigJwt = "${parts[0]}.${parts[1]}.${String(sigChars)}"
++    assertFailsValidation { validator.validate(badSigJwt, expectedAudience = defaultClientId) }
++
++    // 4. Random / garbage signature bytes (regression proof for FIND-SEC-002)
++    val randomSigJwt = "${parts[0]}.${parts[1]}.${encodeB64("sig-bytes")}"
++    assertFailsValidation { validator.validate(randomSigJwt, expectedAudience = defaultClientId) }
++
++    // 5. Truncated signature
++    val truncatedSigJwt = "${parts[0]}.${parts[1]}.${parts[2].take(16)}"
++    assertFailsValidation { validator.validate(truncatedSigJwt, expectedAudience = defaultClientId) }
++
++    // 6. Signed with wrong RSA key claiming the same kid
++    val wrongKeyJwt =
++      TestGoogleRsaKeyFixtures.signRs256Jwt(
++        signingKey = wrongKey,
++        claims = TestGoogleRsaKeyFixtures.googleClaims(nowSeconds = fixedNowSeconds),
++      )
++    assertFailsValidation { validator.validate(wrongKeyJwt, expectedAudience = defaultClientId) }
++
++    // 7. Malformed JWTs must fail without leaking raw token string
++    val malformedTokens = listOf("", "   ", "secret.not-a-valid-jwt", "a.b", "a.b.c.d", "!!!.@@@.###")
++    for (bad in malformedTokens) {
++      val ex = assertFailsValidation { validator.validate(bad, expectedAudience = defaultClientId) }
++      if (bad.isNotBlank()) {
++        assertFalse(ex.message.orEmpty().contains(bad))
++      }
+     }
+   }
+ 
+   @Test
+-  fun preservesUnverifiedEmailFlagAndHandlesMissingOptionalClaims() {
++  fun rejectsAlgNoneHs256UnsupportedAlgorithmsAndInlineHeaderKeys() = runTest {
++    val validator = createValidatorWithStaticJwks(primaryKey.publicJwk())
++    val claims = TestGoogleRsaKeyFixtures.googleClaims(nowSeconds = fixedNowSeconds)
++
++    // 1. PlainJWT (alg=none)
++    val plainJwt = TestGoogleRsaKeyFixtures.buildUnsignedPlainJwt(claims)
++    assertFailsValidation { validator.validate(plainJwt, expectedAudience = defaultClientId) }
++
++    // 2. Manual alg="none" with 3 segments
++    val validJwt = TestGoogleRsaKeyFixtures.signRs256Jwt(primaryKey, claims)
++    val validParts = validJwt.split('.')
++    val algNoneHeader = encodeB64("""{"alg":"none","kid":"kid-primary","typ":"JWT"}""")
++    assertFailsValidation {
++      validator.validate("$algNoneHeader.${validParts[1]}.${validParts[2]}", expectedAudience = defaultClientId)
++    }
++
++    // 3. HS256 algorithm confusion using public RSA key material as HMAC secret
++    val publicKeyBytes = primaryKey.publicJwk().toRSAPublicKey().encoded
++    val hs256Secret =
++      if (publicKeyBytes.size >= 32) publicKeyBytes else ByteArray(32) { it.toByte() }
++    val hs256Jwt = TestGoogleRsaKeyFixtures.signHs256Jwt(hs256Secret, primaryKey.kid, claims)
++    assertFailsValidation { validator.validate(hs256Jwt, expectedAudience = defaultClientId) }
++
++    // 4. Unsupported algorithms in header (ES256, PS256, RS512)
++    for (alg in listOf("ES256", "PS256", "RS512", "RS384")) {
++      val spoofedHeader = encodeB64("""{"alg":"$alg","kid":"kid-primary","typ":"JWT"}""")
++      assertFailsValidation {
++        validator.validate("$spoofedHeader.${validParts[1]}.${validParts[2]}", expectedAudience = defaultClientId)
++      }
++    }
++
++    // 5. Inline JWK / JKU / unsupported crit injection attempts
++    val attackerKey = TestGoogleRsaKeyFixtures.generateRsaKey("kid-primary")
++    val inlineJwkJwt =
++      TestGoogleRsaKeyFixtures.signRs256Jwt(attackerKey, claims) {
++        jwk(attackerKey.publicJwk())
++      }
++    assertFailsValidation { validator.validate(inlineJwkJwt, expectedAudience = defaultClientId) }
++
++    val inlineJkuJwt =
++      TestGoogleRsaKeyFixtures.signRs256Jwt(primaryKey, claims) {
++        jwkURL(java.net.URI("https://evil.example.com/certs"))
++      }
++    assertFailsValidation { validator.validate(inlineJkuJwt, expectedAudience = defaultClientId) }
++
++    val critHeaderJwt =
++      TestGoogleRsaKeyFixtures.signRs256Jwt(primaryKey, claims) {
++        criticalParams(setOf("exp-unsupported"))
++      }
++    assertFailsValidation { validator.validate(critHeaderJwt, expectedAudience = defaultClientId) }
++  }
++
++  @Test
++  fun enforcesKidAndHandlesKeyRotationCachingConditionalRevalidationAndRateLimits() = runTest {
++    val nowMillis = AtomicLong(fixedNowSeconds * 1000L)
++    val jwksBodyRef = AtomicReference(TestGoogleRsaKeyFixtures.jwksJson(primaryKey.publicJwk()))
++    val statusRef = AtomicInteger(200)
++    val cacheControlRef = AtomicReference("public, max-age=60")
++    val etagRef = AtomicReference("\"etag-v1\"")
++    val observedIfNoneMatch = mutableListOf<String?>()
++    val httpCalls = AtomicInteger(0)
++
++    val mockClient =
++      TestGoogleRsaKeyFixtures.mockOkHttpClient(httpCalls) { req ->
++        if (httpCalls.get() == 1) {
++          Thread.sleep(30)
++        }
++        observedIfNoneMatch.add(req.header("If-None-Match"))
++        val code = statusRef.get()
++        if (code == 304) {
++          Response.Builder()
++            .request(req)
++            .protocol(okhttp3.Protocol.HTTP_1_1)
++            .code(304)
++            .message("Not Modified")
++            .header("Cache-Control", cacheControlRef.get())
++            .header("ETag", etagRef.get())
++            .body(ByteArray(0).toResponseBody(null))
++            .build()
++        } else {
++          TestGoogleRsaKeyFixtures.jsonResponse(
++            request = req,
++            code = code,
++            body = jwksBodyRef.get(),
++            headers =
++              mapOf(
++                "Cache-Control" to cacheControlRef.get(),
++                "ETag" to etagRef.get(),
++              ),
++          )
++        }
++      }
++
++    val jwksProvider =
++      OkHttpGoogleJwksProvider(
++        okHttpClient = mockClient,
++        nowEpochMillis = { nowMillis.get() },
++      )
++    val validator =
++      GoogleIdTokenValidator(
++        jwksProvider = jwksProvider,
++        nowEpochSeconds = { nowMillis.get() / 1000L },
++      )
++
++    // 1. Missing kid rejected without even calling JWKS
++    val missingKidClaims = TestGoogleRsaKeyFixtures.googleClaims(nowSeconds = nowMillis.get() / 1000L)
++    val missingKidHeader =
++      JWSHeader.Builder(JWSAlgorithm.RS256).type(JOSEObjectType.JWT).build()
++    val missingKidSigned = com.nimbusds.jwt.SignedJWT(missingKidHeader, missingKidClaims)
++    missingKidSigned.sign(com.nimbusds.jose.crypto.RSASSASigner(primaryKey.rsaKey.toPrivateKey()))
++    assertFailsValidation { validator.validate(missingKidSigned.serialize(), defaultClientId) }
++    assertEquals(0, httpCalls.get())
++
++    // 2. Concurrent requests while cache is cold coalesce into ONE HTTP fetch
++    val tokenPrimary =
++      TestGoogleRsaKeyFixtures.signRs256Jwt(
++        primaryKey,
++        TestGoogleRsaKeyFixtures.googleClaims(nowSeconds = nowMillis.get() / 1000L),
++      )
++    runBlocking {
++      val results =
++        (1..5).map {
++          async(Dispatchers.Default) {
++            validator.validate(tokenPrimary, expectedAudience = defaultClientId, expectedNonce = "nonce-abc")
++          }
++        }.awaitAll()
++      assertEquals(5, results.size)
++    }
++    assertEquals(1, httpCalls.get())
++
++    // 3. Cached key hits without extra network calls before max-age expiry
++    validator.validate(tokenPrimary, expectedAudience = defaultClientId, expectedNonce = "nonce-abc")
++    assertEquals(1, httpCalls.get())
++
++    // 4. Key rotation: server introduces kid-rotated; unknown kid triggers JWKS refresh and succeeds
++    val rotatedKey = TestGoogleRsaKeyFixtures.generateRsaKey("kid-rotated")
++    jwksBodyRef.set(TestGoogleRsaKeyFixtures.jwksJson(primaryKey.publicJwk(), rotatedKey.publicJwk()))
++    etagRef.set("\"etag-v2\"")
++    val rotatedToken =
++      TestGoogleRsaKeyFixtures.signRs256Jwt(
++        rotatedKey,
++        TestGoogleRsaKeyFixtures.googleClaims(nowSeconds = nowMillis.get() / 1000L),
++      )
++    assertEquals(
++      "sub-user-001",
++      validator.validate(rotatedToken, expectedAudience = defaultClientId, expectedNonce = "nonce-abc").subject,
++    )
++    assertEquals(2, httpCalls.get())
++
++    // 5. Unknown kid absent from JWKS fails closed and negative-caches to prevent immediate duplicate fetches
++    val ghostKey = TestGoogleRsaKeyFixtures.generateRsaKey("kid-does-not-exist")
++    val ghostToken =
++      TestGoogleRsaKeyFixtures.signRs256Jwt(
++        ghostKey,
++        TestGoogleRsaKeyFixtures.googleClaims(nowSeconds = nowMillis.get() / 1000L),
++      )
++    assertFailsValidation { validator.validate(ghostToken, defaultClientId, expectedNonce = "nonce-abc") }
++    assertEquals(3, httpCalls.get())
++    assertFailsValidation { validator.validate(ghostToken, defaultClientId, expectedNonce = "nonce-abc") }
++    assertEquals(3, httpCalls.get()) // Negative cache prevented redundant network hit
++
++    // 6. Conditional revalidation (304 Not Modified) after max-age expiry reuses cached keys
++    nowMillis.addAndGet(65_000L)
++    statusRef.set(304)
++    val freshTokenAfterExpiry =
++      TestGoogleRsaKeyFixtures.signRs256Jwt(
++        rotatedKey,
++        TestGoogleRsaKeyFixtures.googleClaims(nowSeconds = nowMillis.get() / 1000L),
++      )
++    assertEquals(
++      "sub-user-001",
++      validator.validate(freshTokenAfterExpiry, defaultClientId, expectedNonce = "nonce-abc").subject,
++    )
++    assertEquals(4, httpCalls.get())
++    assertEquals("\"etag-v2\"", observedIfNoneMatch.last())
++
++    // 7. Expired cache + HTTP 500 failure MUST fail closed (never reuse stale expired key)
++    nowMillis.addAndGet(65_000L)
++    statusRef.set(500)
++    jwksBodyRef.set("""{"error":"server_error"}""")
++    val tokenDuringOutage =
++      TestGoogleRsaKeyFixtures.signRs256Jwt(
++        rotatedKey,
++        TestGoogleRsaKeyFixtures.googleClaims(nowSeconds = nowMillis.get() / 1000L),
++      )
++    assertFailsValidation { validator.validate(tokenDuringOutage, defaultClientId, expectedNonce = "nonce-abc") }
++  }
++
++  @Test
++  fun respectsExpiresHeaderAndNoStoreDirective() = runTest {
++    val nowMillis = AtomicLong(fixedNowSeconds * 1000L)
++    val calls = AtomicInteger(0)
++    val expiresHeader = "Thu, 18 Dec 2025 00:00:00 GMT"
++    val dateHeader = "Wed, 17 Dec 2025 23:55:00 GMT" // 300s TTL
++
++    val expiresClient =
++      TestGoogleRsaKeyFixtures.mockOkHttpClient(calls) { req ->
++        TestGoogleRsaKeyFixtures.jsonResponse(
++          request = req,
++          code = 200,
++          body = TestGoogleRsaKeyFixtures.jwksJson(primaryKey.publicJwk()),
++          headers = mapOf("Date" to dateHeader, "Expires" to expiresHeader),
++        )
++      }
++    val expiresValidator =
++      GoogleIdTokenValidator(
++        jwksProvider = OkHttpGoogleJwksProvider(okHttpClient = expiresClient, nowEpochMillis = { nowMillis.get() }),
++        nowEpochSeconds = { nowMillis.get() / 1000L },
++      )
+     val token =
+-      buildFakeJwt(
+-        header = JSONObject().put("alg", "RS256"),
+-        payload =
+-          JSONObject()
+-            .put("iss", "accounts.google.com")
+-            .put("sub", "sub-no-email")
+-            .put("aud", "aud-1")
+-            .put("exp", fixedNowSeconds + 600L)
+-            .put("email", "unverified@example.com")
+-            .put("email_verified", false),
+-      )
+-
+-    val validated = validator.validate(token, expectedAudience = "aud-1")
+-    assertEquals("sub-no-email", validated.subject)
+-    assertEquals("unverified@example.com", validated.email)
+-    assertFalse(validated.emailVerified)
+-    assertNull(validated.displayName)
++      TestGoogleRsaKeyFixtures.signRs256Jwt(
++        primaryKey,
++        TestGoogleRsaKeyFixtures.googleClaims(nowSeconds = nowMillis.get() / 1000L),
++      )
++    expiresValidator.validate(token, defaultClientId, expectedNonce = "nonce-abc")
++    nowMillis.addAndGet(100_000L) // Still within 300s Expires window
++    expiresValidator.validate(token, defaultClientId, expectedNonce = "nonce-abc")
++    assertEquals(1, calls.get())
++
++    // Cache-Control: no-store must never cache across calls
++    val noStoreCalls = AtomicInteger(0)
++    val noStoreClient =
++      TestGoogleRsaKeyFixtures.mockOkHttpClient(noStoreCalls) { req ->
++        TestGoogleRsaKeyFixtures.jsonResponse(
++          request = req,
++          code = 200,
++          body = TestGoogleRsaKeyFixtures.jwksJson(primaryKey.publicJwk()),
++          headers = mapOf("Cache-Control" to "no-store"),
++        )
++      }
++    val noStoreValidator =
++      GoogleIdTokenValidator(
++        jwksProvider = OkHttpGoogleJwksProvider(okHttpClient = noStoreClient, nowEpochMillis = { fixedNowSeconds * 1000L }),
++        nowEpochSeconds = { fixedNowSeconds },
++      )
++    val tokenFixed =
++      TestGoogleRsaKeyFixtures.signRs256Jwt(
++        primaryKey,
++        TestGoogleRsaKeyFixtures.googleClaims(nowSeconds = fixedNowSeconds),
++      )
++    noStoreValidator.validate(tokenFixed, defaultClientId, expectedNonce = "nonce-abc")
++    noStoreValidator.validate(tokenFixed, defaultClientId, expectedNonce = "nonce-abc")
++    assertEquals(2, noStoreCalls.get())
++  }
++
++  @Test
++  fun failsClosedOnMalformedJwksDuplicateKidsUnsuitableKeysNetworkErrorsTimeoutsAndRedirects() = runTest {
++    val claims = TestGoogleRsaKeyFixtures.googleClaims(nowSeconds = fixedNowSeconds)
++    val token = TestGoogleRsaKeyFixtures.signRs256Jwt(primaryKey, claims)
++
++    // 1. Malformed JWKS JSON
++    assertFailsValidation {
++      validatorWithRawJwksBody("{not-valid-jwks").validate(token, defaultClientId, expectedNonce = "nonce-abc")
++    }
++
++    // 2. Empty keys array
++    assertFailsValidation {
++      validatorWithRawJwksBody("""{"keys":[]}""").validate(token, defaultClientId, expectedNonce = "nonce-abc")
++    }
++
++    // 3. Duplicate / ambiguous kid entries in JWKS
++    val dupKeySameKid = TestGoogleRsaKeyFixtures.generateRsaKey("kid-primary")
++    val dupJson =
++      """{"keys":[${primaryKey.publicJwk().toJSONString()},${dupKeySameKid.publicJwk().toJSONString()}]}"""
++    assertFailsValidation {
++      validatorWithRawJwksBody(dupJson).validate(token, defaultClientId, expectedNonce = "nonce-abc")
++    }
++
++    // 4. Unsuitable key parameters (use=enc, alg=PS256, key_ops=encrypt, weak 1024-bit RSA)
++    val encKey =
++      RSAKey.Builder(primaryKey.publicJwk())
++        .keyUse(KeyUse.ENCRYPTION)
++        .keyID("kid-primary")
++        .build()
++    assertFailsValidation {
++      validatorWithRawJwksBody(TestGoogleRsaKeyFixtures.jwksJson(encKey))
++        .validate(token, defaultClientId, expectedNonce = "nonce-abc")
++    }
++
++    val wrongAlgJwk =
++      RSAKey.Builder(primaryKey.publicJwk())
++        .algorithm(JWSAlgorithm.PS256)
++        .keyID("kid-primary")
++        .build()
++    assertFailsValidation {
++      validatorWithRawJwksBody(TestGoogleRsaKeyFixtures.jwksJson(wrongAlgJwk))
++        .validate(token, defaultClientId, expectedNonce = "nonce-abc")
++    }
++
++    val encryptOnlyOps =
++      RSAKey.Builder(primaryKey.publicJwk())
++        .keyUse(null)
++        .keyOperations(setOf(KeyOperation.ENCRYPT))
++        .keyID("kid-primary")
++        .build()
++    assertFailsValidation {
++      validatorWithRawJwksBody(TestGoogleRsaKeyFixtures.jwksJson(encryptOnlyOps))
++        .validate(token, defaultClientId, expectedNonce = "nonce-abc")
++    }
++
++    val weakKey = TestGoogleRsaKeyFixtures.generateRsaKey("kid-weak", keySizeBits = 1024)
++    val weakToken = TestGoogleRsaKeyFixtures.signRs256JwtWithWeakKeyForTest(weakKey, claims)
++    assertFailsValidation {
++      validatorWithRawJwksBody(TestGoogleRsaKeyFixtures.jwksJson(weakKey.publicJwk()))
++        .validate(weakToken, defaultClientId, expectedNonce = "nonce-abc")
++    }
++
++    // 5. Network error (IOException) and SocketTimeoutException
++    val ioErrorClient =
++      TestGoogleRsaKeyFixtures.mockOkHttpClient { throw IOException("Network unreachable") }
++    assertFailsValidation {
++      GoogleIdTokenValidator(
++        jwksProvider = OkHttpGoogleJwksProvider(okHttpClient = ioErrorClient),
++        nowEpochSeconds = { fixedNowSeconds },
++      ).validate(token, defaultClientId, expectedNonce = "nonce-abc")
++    }
++
++    val timeoutClient =
++      TestGoogleRsaKeyFixtures.mockOkHttpClient { throw SocketTimeoutException("JWKS read timed out") }
++    assertFailsValidation {
++      GoogleIdTokenValidator(
++        jwksProvider = OkHttpGoogleJwksProvider(okHttpClient = timeoutClient),
++        nowEpochSeconds = { fixedNowSeconds },
++      ).validate(token, defaultClientId, expectedNonce = "nonce-abc")
++    }
++
++    // 6. Disallowed 302 redirect to untrusted host
++    val redirectClient =
++      TestGoogleRsaKeyFixtures.mockOkHttpClient { req ->
++        TestGoogleRsaKeyFixtures.jsonResponse(
++          request = req,
++          code = 302,
++          body = "",
++          headers = mapOf("Location" to "https://evil.example.com/certs"),
++        )
++      }
++    assertFailsValidation {
++      GoogleIdTokenValidator(
++        jwksProvider = OkHttpGoogleJwksProvider(okHttpClient = redirectClient),
++        nowEpochSeconds = { fixedNowSeconds },
++      ).validate(token, defaultClientId, expectedNonce = "nonce-abc")
++    }
++
++    // 7. Endpoint pinning on OkHttpGoogleJwksProvider constructor
++    val invalidJwksUrls =
++      listOf(
++        "http://www.googleapis.com/oauth2/v3/certs",
++        "https://evil.example.com/oauth2/v3/certs",
++        "https://www.googleapis.com/oauth2/v3/certs?redirect=evil",
++        "not-a-url",
++      )
++    for (badUrl in invalidJwksUrls) {
++      var threw = false
++      try {
++        OkHttpGoogleJwksProvider(jwksEndpointUrl = badUrl)
++      } catch (_: IllegalArgumentException) {
++        threw = true
++      }
++      assertTrue("Expected JWKS endpoint rejection for $badUrl", threw)
++    }
++  }
++
++  @Test
++  fun rejectsInvalidClaimsAfterSignatureVerification() = runTest {
++    val validator = createValidatorWithStaticJwks(primaryKey.publicJwk())
++
++    val invalidClaimTokens =
++      listOf(
++        // Wrong issuer
++        TestGoogleRsaKeyFixtures.signRs256Jwt(
++          primaryKey,
++          TestGoogleRsaKeyFixtures.googleClaims(nowSeconds = fixedNowSeconds, issuer = "https://evil.example.com"),
++        ),
++        // Wrong audience
++        TestGoogleRsaKeyFixtures.signRs256Jwt(
++          primaryKey,
++          TestGoogleRsaKeyFixtures.googleClaims(nowSeconds = fixedNowSeconds, audience = "wrong-client-id"),
++        ),
++        // Missing audience
++        TestGoogleRsaKeyFixtures.signRs256Jwt(
++          primaryKey,
++          TestGoogleRsaKeyFixtures.googleClaims(nowSeconds = fixedNowSeconds, audience = null),
++        ),
++        // Expired beyond clock skew
++        TestGoogleRsaKeyFixtures.signRs256Jwt(
++          primaryKey,
++          TestGoogleRsaKeyFixtures.googleClaims(nowSeconds = fixedNowSeconds, expiresAtSeconds = fixedNowSeconds - 120L),
++        ),
++        // Missing exp
++        TestGoogleRsaKeyFixtures.signRs256Jwt(
++          primaryKey,
++          TestGoogleRsaKeyFixtures.googleClaims(nowSeconds = fixedNowSeconds, expiresAtSeconds = null),
++        ),
++        // Missing iat
++        TestGoogleRsaKeyFixtures.signRs256Jwt(
++          primaryKey,
++          TestGoogleRsaKeyFixtures.googleClaims(nowSeconds = fixedNowSeconds, issuedAtSeconds = null),
++        ),
++        // Future iat outside permitted skew
++        TestGoogleRsaKeyFixtures.signRs256Jwt(
++          primaryKey,
++          TestGoogleRsaKeyFixtures.googleClaims(nowSeconds = fixedNowSeconds, issuedAtSeconds = fixedNowSeconds + 120L),
++        ),
++        // Future nbf outside permitted skew
++        TestGoogleRsaKeyFixtures.signRs256Jwt(
++          primaryKey,
++          TestGoogleRsaKeyFixtures.googleClaims(nowSeconds = fixedNowSeconds, notBeforeSeconds = fixedNowSeconds + 120L),
++        ),
++        // Missing sub
++        TestGoogleRsaKeyFixtures.signRs256Jwt(
++          primaryKey,
++          JWTClaimsSet.Builder(TestGoogleRsaKeyFixtures.googleClaims(nowSeconds = fixedNowSeconds))
++            .subject(null)
++            .build(),
++        ),
++        // Empty sub
++        TestGoogleRsaKeyFixtures.signRs256Jwt(
++          primaryKey,
++          TestGoogleRsaKeyFixtures.googleClaims(nowSeconds = fixedNowSeconds, subject = "   "),
++        ),
++        // Wrong nonce
++        TestGoogleRsaKeyFixtures.signRs256Jwt(
++          primaryKey,
++          TestGoogleRsaKeyFixtures.googleClaims(nowSeconds = fixedNowSeconds, nonce = "wrong-nonce"),
++        ),
++        // Missing nonce when expectedNonce is required
++        TestGoogleRsaKeyFixtures.signRs256Jwt(
++          primaryKey,
++          TestGoogleRsaKeyFixtures.googleClaims(nowSeconds = fixedNowSeconds, nonce = null),
++        ),
++        // Malformed email
++        TestGoogleRsaKeyFixtures.signRs256Jwt(
++          primaryKey,
++          TestGoogleRsaKeyFixtures.googleClaims(nowSeconds = fixedNowSeconds, email = "not-an-email"),
++        ),
++        // email_verified=true without email
++        TestGoogleRsaKeyFixtures.signRs256Jwt(
++          primaryKey,
++          TestGoogleRsaKeyFixtures.googleClaims(nowSeconds = fixedNowSeconds, email = null, emailVerified = true),
++        ),
++      )
++
++    for (invalidToken in invalidClaimTokens) {
++      assertFailsValidation {
++        validator.validate(invalidToken, expectedAudience = defaultClientId, expectedNonce = "nonce-abc")
++      }
++    }
++
++    // Blank expectedAudience must also be rejected
++    val validToken =
++      TestGoogleRsaKeyFixtures.signRs256Jwt(
++        primaryKey,
++        TestGoogleRsaKeyFixtures.googleClaims(nowSeconds = fixedNowSeconds),
++      )
++    assertFailsValidation { validator.validate(validToken, expectedAudience = "  ") }
+   }
+ 
+-  companion object {
+-    fun buildFakeJwt(header: JSONObject, payload: JSONObject, signature: String = "sig-bytes"): String {
+-      fun encode(raw: ByteArray): String =
+-        Base64.encodeToString(raw, Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING)
++  private fun createValidatorWithStaticJwks(vararg keys: RSAKey): GoogleIdTokenValidator =
++    validatorWithRawJwksBody(TestGoogleRsaKeyFixtures.jwksJson(*keys))
++
++  private fun validatorWithRawJwksBody(rawBody: String): GoogleIdTokenValidator {
++    val client =
++      TestGoogleRsaKeyFixtures.mockOkHttpClient { req ->
++        TestGoogleRsaKeyFixtures.jsonResponse(
++          request = req,
++          code = 200,
++          body = rawBody,
++          headers = mapOf("Cache-Control" to "public, max-age=3600"),
++        )
++      }
++    return GoogleIdTokenValidator(
++      jwksProvider = OkHttpGoogleJwksProvider(okHttpClient = client, nowEpochMillis = { fixedNowSeconds * 1000L }),
++      nowEpochSeconds = { fixedNowSeconds },
++    )
++  }
+ 
+-      return listOf(
+-        encode(header.toString().toByteArray(Charsets.UTF_8)),
+-        encode(payload.toString().toByteArray(Charsets.UTF_8)),
+-        encode(signature.toByteArray(Charsets.UTF_8)),
+-      ).joinToString(".")
++  private suspend fun assertFailsValidation(block: suspend () -> Unit): InvalidGoogleIdTokenException {
++    try {
++      block()
++    } catch (ex: InvalidGoogleIdTokenException) {
++      return ex
+     }
++    throw AssertionError("Expected InvalidGoogleIdTokenException to be thrown.")
+   }
++
++  private fun encodeB64(text: String): String =
++    Base64.encodeToString(text.toByteArray(Charsets.UTF_8), Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING)
++
++  private fun decodeB64(segment: String): String =
++    String(Base64.decode(segment, Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING), Charsets.UTF_8)
+ }
+diff --git a/infrastructure/src/test/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/OkHttpDriveAboutApiClientTest.kt b/infrastructure/src/test/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/OkHttpDriveAboutApiClientTest.kt
+index da0b244..a7ac2b5 100644
+--- a/infrastructure/src/test/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/OkHttpDriveAboutApiClientTest.kt
++++ b/infrastructure/src/test/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/OkHttpDriveAboutApiClientTest.kt
+@@ -1,7 +1,7 @@
+ package com.hungnh06tlu.finpilot.infrastructure.auth
+ 
+-import com.sun.net.httpserver.HttpServer
+-import java.net.InetSocketAddress
++import java.util.concurrent.atomic.AtomicInteger
++import java.util.concurrent.atomic.AtomicReference
+ import kotlinx.coroutines.test.runTest
+ import org.junit.Assert.assertEquals
+ import org.junit.Assert.assertTrue
+@@ -15,55 +15,108 @@ import org.robolectric.annotation.Config
+ class OkHttpDriveAboutApiClientTest {
+ 
+   @Test
+-  fun fetchesAndParsesDriveAboutUserAndMapsHttpStatuses() = runTest {
+-    var observedAuthHeader: String? = null
+-    var statusToReturn = 200
+-    var bodyToReturn =
+-      """
+-      {
+-        "user": {
+-          "displayName": "Owner FinPilot",
+-          "emailAddress": "owner@gmail.com",
+-          "permissionId": "perm-999888",
+-          "me": true
++  fun fetchesAndParsesDriveAboutUserOverHttpsAndMapsHttpAndRedirectStatuses() = runTest {
++    val observedAuthHeader = AtomicReference<String?>(null)
++    val observedUrl = AtomicReference<String?>(null)
++    val statusToReturn = AtomicInteger(200)
++    val locationHeader = AtomicReference<String?>(null)
++    val bodyToReturn =
++      AtomicReference(
++        """
++        {
++          "user": {
++            "displayName": "Owner FinPilot",
++            "emailAddress": "owner@gmail.com",
++            "permissionId": "perm-999888",
++            "me": true
++          }
+         }
++        """.trimIndent(),
++      )
++
++    val mockClient =
++      TestGoogleRsaKeyFixtures.mockOkHttpClient { req ->
++        observedAuthHeader.set(req.header("Authorization"))
++        observedUrl.set(req.url.toString())
++        val headers =
++          locationHeader.get()?.let { mapOf("Location" to it) } ?: emptyMap()
++        TestGoogleRsaKeyFixtures.jsonResponse(
++          request = req,
++          code = statusToReturn.get(),
++          body = bodyToReturn.get(),
++          headers = headers,
++        )
+       }
+-      """.trimIndent()
+ 
+-    val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
+-    server.createContext("/drive/v3/about") { exchange ->
+-      observedAuthHeader = exchange.requestHeaders.getFirst("Authorization")
+-      val bytes = bodyToReturn.toByteArray(Charsets.UTF_8)
+-      exchange.sendResponseHeaders(statusToReturn, bytes.size.toLong())
+-      exchange.responseBody.use { it.write(bytes) }
+-    }
+-    server.start()
++    val client = OkHttpDriveAboutApiClient(okHttpClient = mockClient)
+ 
+-    try {
+-      val endpoint = "http://127.0.0.1:${server.address.port}/drive/v3/about?fields=user(emailAddress,displayName,permissionId,me)"
+-      val client = OkHttpDriveAboutApiClient(endpointUrl = endpoint)
++    val ok = client.fetchAboutUser("secret-access-token-123")
++    assertEquals("Bearer secret-access-token-123", observedAuthHeader.get())
++    assertEquals(FinPilotOAuthConstants.DRIVE_ABOUT_USER_URL, observedUrl.get())
++    assertTrue(ok is DriveAboutLookupResult.Success)
++    val user = (ok as DriveAboutLookupResult.Success).user
++    assertEquals("owner@gmail.com", user.emailAddress)
++    assertEquals("Owner FinPilot", user.displayName)
++    assertEquals("perm-999888", user.permissionId)
++    assertTrue(user.isMe)
++
++    statusToReturn.set(401)
++    bodyToReturn.set("""{"error":{"code":401,"message":"Invalid Credentials"}}""")
++    val unauthorized = client.fetchAboutUser("expired-token")
++    assertTrue(unauthorized is DriveAboutLookupResult.UnauthorizedOrRevoked)
++    assertEquals(401, (unauthorized as DriveAboutLookupResult.UnauthorizedOrRevoked).httpCode)
+ 
+-      val ok = client.fetchAboutUser("secret-access-token-123")
+-      assertEquals("Bearer secret-access-token-123", observedAuthHeader)
+-      assertTrue(ok is DriveAboutLookupResult.Success)
+-      val user = (ok as DriveAboutLookupResult.Success).user
+-      assertEquals("owner@gmail.com", user.emailAddress)
+-      assertEquals("Owner FinPilot", user.displayName)
+-      assertEquals("perm-999888", user.permissionId)
+-      assertTrue(user.isMe)
++    statusToReturn.set(503)
++    bodyToReturn.set("""{"error":{"code":503,"message":"Unavailable"}}""")
++    val transient = client.fetchAboutUser("valid-token")
++    assertTrue(transient is DriveAboutLookupResult.NetworkOrTransientError)
+ 
+-      statusToReturn = 401
+-      bodyToReturn = """{"error":{"code":401,"message":"Invalid Credentials"}}"""
+-      val unauthorized = client.fetchAboutUser("expired-token")
+-      assertTrue(unauthorized is DriveAboutLookupResult.UnauthorizedOrRevoked)
+-      assertEquals(401, (unauthorized as DriveAboutLookupResult.UnauthorizedOrRevoked).httpCode)
++    // Disallowed redirect MUST fail closed without following to untrusted host
++    statusToReturn.set(302)
++    locationHeader.set("https://evil.example.com/steal-token")
++    bodyToReturn.set("")
++    val redirect = client.fetchAboutUser("valid-token")
++    assertTrue(redirect is DriveAboutLookupResult.Failure)
++  }
++
++  @Test
++  fun rejectsHttpMalformedUnexpectedHostAndPathEndpointsInConfigAndDriveClient() {
++    val invalidDriveEndpoints =
++      listOf(
++        "",
++        "not-a-valid-url",
++        "http://www.googleapis.com/drive/v3/about?fields=user(emailAddress)",
++        "http://127.0.0.1:8080/drive/v3/about",
++        "https://evil.example.com/drive/v3/about",
++        "https://www.googleapis.com:8443/drive/v3/about",
++        "https://user:pass@www.googleapis.com/drive/v3/about",
++        "https://www.googleapis.com/drive/v3/files",
++      )
+ 
+-      statusToReturn = 503
+-      bodyToReturn = """{"error":{"code":503,"message":"Unavailable"}}"""
+-      val transient = client.fetchAboutUser("valid-token")
+-      assertTrue(transient is DriveAboutLookupResult.NetworkOrTransientError)
+-    } finally {
+-      server.stop(0)
++    for (endpoint in invalidDriveEndpoints) {
++      var configThrew = false
++      try {
++        GoogleAuthConfig(serverClientId = "client-id", driveAboutEndpointUrl = endpoint)
++      } catch (_: IllegalArgumentException) {
++        configThrew = true
++      }
++      assertTrue("GoogleAuthConfig must reject invalid driveAboutEndpointUrl: $endpoint", configThrew)
++
++      var clientThrew = false
++      try {
++        OkHttpDriveAboutApiClient(endpointUrl = endpoint)
++      } catch (_: IllegalArgumentException) {
++        clientThrew = true
++      }
++      assertTrue("OkHttpDriveAboutApiClient must reject invalid endpointUrl: $endpoint", clientThrew)
++    }
++
++    var skewRejected = false
++    try {
++      GoogleAuthConfig(serverClientId = "client-id", clockSkewSeconds = 600L)
++    } catch (_: IllegalArgumentException) {
++      skewRejected = true
+     }
++    assertTrue("Excessive clockSkewSeconds must be rejected", skewRejected)
+   }
+ }
+diff --git a/infrastructure/src/test/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/TestGoogleRsaKeyFixtures.kt b/infrastructure/src/test/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/TestGoogleRsaKeyFixtures.kt
+new file mode 100644
+index 0000000..d7132ca
+--- /dev/null
++++ b/infrastructure/src/test/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/TestGoogleRsaKeyFixtures.kt
+@@ -0,0 +1,186 @@
++package com.hungnh06tlu.finpilot.infrastructure.auth
++
++import com.nimbusds.jose.JOSEObjectType
++import com.nimbusds.jose.JWSAlgorithm
++import com.nimbusds.jose.JWSHeader
++import com.nimbusds.jose.PlainHeader
++import com.nimbusds.jose.crypto.MACSigner
++import com.nimbusds.jose.crypto.RSASSASigner
++import com.nimbusds.jose.jwk.JWKSet
++import com.nimbusds.jose.jwk.KeyUse
++import com.nimbusds.jose.jwk.RSAKey
++import com.nimbusds.jwt.JWTClaimsSet
++import com.nimbusds.jwt.PlainJWT
++import com.nimbusds.jwt.SignedJWT
++import java.security.KeyPairGenerator
++import java.security.interfaces.RSAPrivateKey
++import java.security.interfaces.RSAPublicKey
++import java.util.Date
++import java.util.concurrent.atomic.AtomicInteger
++import okhttp3.Interceptor
++import okhttp3.MediaType.Companion.toMediaType
++import okhttp3.OkHttpClient
++import okhttp3.Protocol
++import okhttp3.Response
++import okhttp3.ResponseBody.Companion.toResponseBody
++
++/**
++ * Test-only ephemeral RSA-2048 key and signed-JWT helpers for proving cryptographic verification.
++ */
++internal object TestGoogleRsaKeyFixtures {
++
++  data class TestRsaKey(
++    val kid: String,
++    val rsaKey: RSAKey,
++  ) {
++    fun publicJwk(): RSAKey = rsaKey.toPublicJWK()
++  }
++
++  fun generateRsaKey(kid: String, keySizeBits: Int = 2048): TestRsaKey {
++    val generator = KeyPairGenerator.getInstance("RSA")
++    generator.initialize(keySizeBits)
++    val pair = generator.generateKeyPair()
++    val rsaKey =
++      RSAKey.Builder(pair.public as RSAPublicKey)
++        .privateKey(pair.private as RSAPrivateKey)
++        .keyID(kid)
++        .keyUse(KeyUse.SIGNATURE)
++        .algorithm(JWSAlgorithm.RS256)
++        .build()
++    return TestRsaKey(kid = kid, rsaKey = rsaKey)
++  }
++
++  fun jwksJson(vararg keys: RSAKey): String = JWKSet(keys.toList()).toString()
++
++  fun signRs256Jwt(
++    signingKey: TestRsaKey,
++    claims: JWTClaimsSet,
++    headerKid: String? = signingKey.kid,
++    extraHeaderMutator: (JWSHeader.Builder.() -> Unit)? = null,
++  ): String {
++    val headerBuilder =
++      JWSHeader.Builder(JWSAlgorithm.RS256)
++        .type(JOSEObjectType.JWT)
++    if (headerKid != null) {
++      headerBuilder.keyID(headerKid)
++    }
++    extraHeaderMutator?.invoke(headerBuilder)
++    val signedJwt = SignedJWT(headerBuilder.build(), claims)
++    signedJwt.sign(RSASSASigner(signingKey.rsaKey.toPrivateKey()))
++    return signedJwt.serialize()
++  }
++
++  fun signRs256JwtWithWeakKeyForTest(
++    signingKey: TestRsaKey,
++    claims: JWTClaimsSet,
++  ): String {
++    val header =
++      JWSHeader.Builder(JWSAlgorithm.RS256)
++        .type(JOSEObjectType.JWT)
++        .keyID(signingKey.kid)
++        .build()
++    val headerB64 = header.toBase64URL().toString()
++    val payloadB64 = com.nimbusds.jose.util.Base64URL.encode(claims.toString()).toString()
++    val signingInput = "$headerB64.$payloadB64".toByteArray(Charsets.US_ASCII)
++    val signature = java.security.Signature.getInstance("SHA256withRSA")
++    signature.initSign(signingKey.rsaKey.toPrivateKey())
++    signature.update(signingInput)
++    val sigB64 = com.nimbusds.jose.util.Base64URL.encode(signature.sign()).toString()
++    return "$headerB64.$payloadB64.$sigB64"
++  }
++
++  fun signHs256Jwt(
++    secretBytes: ByteArray,
++    kid: String,
++    claims: JWTClaimsSet,
++  ): String {
++    val header =
++      JWSHeader.Builder(JWSAlgorithm.HS256)
++        .type(JOSEObjectType.JWT)
++        .keyID(kid)
++        .build()
++    val signedJwt = SignedJWT(header, claims)
++    signedJwt.sign(MACSigner(secretBytes))
++    return signedJwt.serialize()
++  }
++
++  fun buildUnsignedPlainJwt(claims: JWTClaimsSet): String =
++    PlainJWT(PlainHeader.Builder().type(JOSEObjectType.JWT).build(), claims).serialize()
++
++  fun googleClaims(
++    nowSeconds: Long,
++    issuer: String = "https://accounts.google.com",
++    subject: String = "sub-user-001",
++    audience: String? = "web-client-123.apps.googleusercontent.com",
++    issuedAtSeconds: Long? = nowSeconds - 30L,
++    expiresAtSeconds: Long? = nowSeconds + 3600L,
++    notBeforeSeconds: Long? = null,
++    nonce: String? = "nonce-abc",
++    email: String? = "Alice.FinPilot@gmail.com",
++    emailVerified: Any? = true,
++    name: String? = "Alice Nguyen",
++    azp: String? = null,
++  ): JWTClaimsSet {
++    val builder = JWTClaimsSet.Builder()
++    builder.issuer(issuer)
++    builder.subject(subject)
++    if (audience != null) {
++      builder.audience(audience)
++    }
++    if (issuedAtSeconds != null) {
++      builder.issueTime(Date(issuedAtSeconds * 1000L))
++    }
++    if (expiresAtSeconds != null) {
++      builder.expirationTime(Date(expiresAtSeconds * 1000L))
++    }
++    if (notBeforeSeconds != null) {
++      builder.notBeforeTime(Date(notBeforeSeconds * 1000L))
++    }
++    if (nonce != null) {
++      builder.claim("nonce", nonce)
++    }
++    if (email != null) {
++      builder.claim("email", email)
++    }
++    if (emailVerified != null) {
++      builder.claim("email_verified", emailVerified)
++    }
++    if (name != null) {
++      builder.claim("name", name)
++    }
++    if (azp != null) {
++      builder.claim("azp", azp)
++    }
++    return builder.build()
++  }
++
++  fun mockOkHttpClient(
++    callCounter: AtomicInteger = AtomicInteger(0),
++    handler: (okhttp3.Request) -> Response,
++  ): OkHttpClient =
++    OkHttpClient.Builder()
++      .addInterceptor(
++        Interceptor { chain ->
++          callCounter.incrementAndGet()
++          handler(chain.request())
++        },
++      )
++      .build()
++
++  fun jsonResponse(
++    request: okhttp3.Request,
++    code: Int,
++    body: String,
++    headers: Map<String, String> = emptyMap(),
++  ): Response {
++    val builder =
++      Response.Builder()
++        .request(request)
++        .protocol(Protocol.HTTP_1_1)
++        .code(code)
++        .message("HTTP $code")
++        .body(body.toResponseBody("application/json; charset=utf-8".toMediaType()))
++    headers.forEach { (k, v) -> builder.header(k, v) }
++    return builder.build()
++  }
++}

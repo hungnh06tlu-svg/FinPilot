@@ -1,0 +1,33 @@
+# P01-004R2 SHA-256 MANIFEST (baseline: 161885e9af029f6294e3ecebc64f47a2c3beac44)
+# Standard sha256sum -c compatible format (<sha256>  <relative_path>)
+
+# --- 1. Build, Dependency, Main Source & Security Tests (11 files) ---
+ee497f380d59bc935cff676a2bf8aa4fa88a424b89393968d433851f5a66401b  gradle/libs.versions.toml
+9bc0bba843a258cee7879b8a10c0524f58665ec960af504c7930908fbcdd75bf  infrastructure/build.gradle.kts
+77a3df2d0c9c6f4774f6f0034a6248ba76b444afa1431c6a58e48ad8f5b702ad  infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/GoogleAuthConfig.kt
+d739378495c4699f6cf0a507752c0db7f9bfe851ba78bebdcc3d6acf689390ea  infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/GoogleAuthGateway.kt
+8dd7512319a988d71a4be582ed9bdbf528f4ac6bdb2f547e27ce96cb85da6fb2  infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/GoogleIdTokenValidator.kt
+750b6e09bb6badbfce0a9762a624b218033afce2627611d63af9a7592088e949  infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/GoogleJwksProvider.kt
+026e47a847a9c936fbdea8b7883781aa3a592eafac5465daa0b3e45a2cef841f  infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/OkHttpDriveAboutApiClient.kt
+38dabeacf39c9d3c4cd1011c6bf6f59b8ca765b23d622a9dbfbd2aa3a987a867  infrastructure/src/test/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/GoogleAuthGatewayAndMatchGuardTest.kt
+bf4f1a85a6abcdd0c3e0a36934adc111320bff94336ca4c0a6e7ca2ec94d7fd9  infrastructure/src/test/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/GoogleIdTokenValidatorTest.kt
+d199e16269cee9e40673af39da464e93085305c71349e249a73e9cd6222ed13e  infrastructure/src/test/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/OkHttpDriveAboutApiClientTest.kt
+5cbb2f6ab36d0aea61908c9b1baaee045a3ece5701834b0318a000304149c134  infrastructure/src/test/kotlin/com/hungnh06tlu/finpilot/infrastructure/auth/TestGoogleRsaKeyFixtures.kt
+
+# --- 2. Governance State Documents Updated (6 files) ---
+be22756ecb6df67fbdf1e33d8d15809f4e8ecebbe830187e4f4a2fc73260d08e  PROJECT_STATE/CHANGELOG.md
+cc804844d013ac3b50fc9ee8a8cfda3324808917373c1ac747f7ddca46d1e812  PROJECT_STATE/CURRENT_TASK.md
+80fd18f1895229fb1683d094e2b9ec627d61fb3aa6e6a062e61b638eeb0d098f  PROJECT_STATE/DETAILED_PLAN.md
+faad56ac319b58dfe79d13e4f3a71a707b3986dba40a93055ea636fc55a0e09f  PROJECT_STATE/EVIDENCE_INDEX.md
+ee0024aa2023c6c2f784574d79b2a2acfd4b9d43e2af94e0a702e82acc5e6e87  PROJECT_STATE/MASTER_STATE.md
+f1e0c9d065c83f57ee78bfc55a79f01d5ac1852210b2c4d5492b59612bf6c4a5  PROJECT_STATE/TASK_REGISTRY.md
+
+# --- 3. Generated P01-004R2 Deliverables & Patch (4 files) ---
+7e29b1982bfad8dbdc875e8708b06803ed9c36601d8722f8cfd8b02a5d642aa4  PROJECT_STATE/P01-004R2-CHANGED-FILES.md
+f0682e83b2d5b6d9a57b38e7e9b3a31223ce0d42cd39b3809ef54207889ab22b  PROJECT_STATE/P01-004R2-EXECUTION-REPORT.md
+28adff902bb13fbed1946497c29a73b1425ab1dcf59c683bec9f52fb7436cf9b  PROJECT_STATE/P01-004R2-SECURITY-TEST-REPORT.md
+38594c63d1f814778e6c9e57d2453765a79b1a916125ae7937bf110be40d186e  PROJECT_STATE/P01-004R2.patch
+
+# --- 4. Preserved P01-004R1 Audit Artifacts (Unchanged from baseline) ---
+# 5f6b044cb055fd6ba3db11252ad8c2b6252a37fe8acb7cfc182ccd214139de41  PROJECT_STATE/P01-004R1-SUPPLEMENTARY-AUDIT-REPORT.md  (21833 bytes)
+# 646b1a006da808ea5e81caa40c8f2f776370c351d38fa27e3be554ecd2659c05  PROJECT_STATE/P01-004R1-EVIDENCE-INDEX.md  (12976 bytes)

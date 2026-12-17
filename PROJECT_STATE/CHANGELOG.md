@@ -6,6 +6,24 @@
 
 ---
 
+## [2026-12-16] — P01-004R2: Google ID Token Security Remediation (`REMEDIATION IMPLEMENTED — PENDING VERIFICATION`; `PATCH GENERATED — SYNC PENDING` beyond `161885e9`)
+
+### Changed & Added
+- Verified live `GitHub/main` HEAD `161885e9af029f6294e3ecebc64f47a2c3beac44` (`2026-12-16T06:48:07Z`, parent `381eb0c1aacf38c96abf57ad7a2bc2bd52638901`; `155/155` workspace blobs matched `100%` prior to edits; `P01-004R1` audit artifacts preserved unchanged).
+- Added `com.nimbusds:nimbus-jose-jwt:10.11.1` (Apache 2.0, zero runtime transitives) strictly to `:infrastructure`.
+- Implemented `OkHttpGoogleJwksProvider` pinned to `https://www.googleapis.com/oauth2/v3/certs` with disabled HTTP/SSL redirects, bounded timeouts, single-flight concurrency coalescing, `Cache-Control` / `Expires` / `ETag` / `304` handling, unknown-`kid` rotation + rate limits, duplicate-`kid` & weak/unsuitable key rejection, and fail-closed outage handling.
+- Updated `GoogleIdTokenValidator` (`RS256` + `kid` pinning, `alg=none`/`HS256`/unsupported algorithm rejection, inline `jwk`/`jku`/`x5u`/`crit` header rejection, RS256 verification before reading claims, and strict `iss`, `aud` (+ `azp`), `exp`, `iat`, `nbf`, `sub`, `nonce`, `email`, `email_verified` validation).
+- Enforced HTTPS + `www.googleapis.com` + path/port validation across `GoogleAuthConfig`, `OkHttpDriveAboutApiClient` (no redirects), and `OkHttpGoogleJwksProvider`.
+- Updated `GoogleAuthGateway.signOut()` (`FIND-AUTH-001`) to always wipe local volatile state while returning `AppResult.Failure(CREDENTIAL_CLEAR_FAILED)` if Credential Manager session clearing fails.
+- Replaced fake-signature tests with genuine RSA-2048 RS256 cryptographic and negative security tests (`TestGoogleRsaKeyFixtures`, `GoogleIdTokenValidatorTest`, `OkHttpDriveAboutApiClientTest`, `GoogleAuthGatewayAndMatchGuardTest`); verified `compile_applet` (`Build succeeded`), `:app:assembleDebug` (`BUILD SUCCESSFUL`), **`48/48` tests PASS** (`:domain` `9/9`, `:application` `13/13`, `:infrastructure` `20/20`, `:app` `6/6`), and 4-layer dependency boundaries.
+- Recorded `P01-004` (`381eb0c`) & `P01-004R1` (`161885e9`) presence on `GitHub/main` (`FIND-SYNC-001` partially reconciled; full closeout awaits `P01-004R2` GitHub sync) and generated `P01-004R2-EXECUTION-REPORT.md`, `P01-004R2-CHANGED-FILES.md`, `P01-004R2-SECURITY-TEST-REPORT.md`, `P01-004R2.patch`, and `P01-004R2-SHA256-MANIFEST.txt`.
+
+### Unchanged & Open
+- Preserved `P01-004R1-SUPPLEMENTARY-AUDIT-REPORT.md`, `P01-004R1-EVIDENCE-INDEX.md`, historical `P00`–`P01-004` deliverables, `:domain`, `:application`, `:app`, `metadata.json`, `.env.example`, `debug.keystore*`, `signingConfigs`, `FINANCIAL_RULES.md`, and frozen ADRs untouched.
+- `FIND-ARCH-001` (composition-root wiring) and `FIND-EXT-001` (external Google Cloud OAuth Client ID setup) remain open owner/external items; `P01-005`–`P01-007` remain `NOT STARTED / LOCKED`.
+
+---
+
 ## [2026-12-16] — P01-004: Google Identity Services & Separate Drive OAuth (`PARTIAL — IMPLEMENTATION COMPLETE / EXTERNAL CONFIGURATION PENDING`; `PATCH GENERATED — SYNC PENDING` beyond `3fcec5b`)
 
 ### Changed & Added

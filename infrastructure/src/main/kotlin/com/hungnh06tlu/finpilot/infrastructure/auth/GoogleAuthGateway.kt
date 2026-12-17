@@ -11,8 +11,11 @@ import com.hungnh06tlu.finpilot.application.port.AuthSessionSnapshot
 import com.hungnh06tlu.finpilot.application.port.AuthenticatedAccount
 import com.hungnh06tlu.finpilot.application.port.DriveScopeStatus
 import java.security.SecureRandom
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 
 /**
  * Infrastructure implementation of [AuthGateway] and [DriveAccessTokenProvider] combining:
@@ -410,16 +413,33 @@ class GoogleAuthGateway(
   }
 
   override suspend fun signOut(): AppResult<Unit> {
-    val clearResult = credentialManagerAdapter.clearSession()
+    val clearResult =
+      try {
+        credentialManagerAdapter.clearSession()
+      } catch (ex: CancellationException) {
+        withContext(NonCancellable) {
+          stateMutex.withLock {
+            state = VolatileSessionState()
+          }
+        }
+        throw ex
+      } catch (ex: Exception) {
+        Result.failure(ex)
+      }
     stateMutex.withLock {
       state = VolatileSessionState()
     }
-    logger.logEvent("signout_completed")
     return if (clearResult.isSuccess) {
+      logger.logEvent("signout_completed")
       AppResult.Success(Unit)
     } else {
-      // Session state is wiped even if provider cleanup throws; surface non-fatal warning cleanly or succeed.
-      AppResult.Success(Unit)
+      logger.logEvent("signout_credential_clear_failed")
+      AppResult.Failure(
+        AppError.UnexpectedError(
+          code = "CREDENTIAL_CLEAR_FAILED",
+          message = "Local FinPilot session was cleared, but Credential Manager session cleanup failed.",
+        ),
+      )
     }
   }
 

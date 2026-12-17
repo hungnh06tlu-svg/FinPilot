@@ -210,5 +210,26 @@
 - **External Configuration & Composition-Root Findings:**
   - No OAuth Web Client ID or Google Cloud Console Android OAuth registration exists in the project; none was fabricated or hardcoded (`PARTIAL — IMPLEMENTATION COMPLETE / EXTERNAL CONFIGURATION PENDING`).
   - `:app` remains decoupled from `:infrastructure` (`ADR-013`–`ADR-015`); composition-root DI wiring requires explicit owner/ADR decision before `P04-001`.
-- **Deliverables Generated (inside `/PROJECT_STATE/`):** `P01-004-EXECUTION-REPORT.md`, `P01-004-CHANGED-FILES.md`, `P01-004-SHA256-MANIFEST.txt`, `P01-004.patch` (`PATCH GENERATED — SYNC PENDING` beyond `3fcec5b1d316f539cdb5c30050a98087a9de2028`).
+- **Deliverables Generated (inside `/PROJECT_STATE/`):** `P01-004-EXECUTION-REPORT.md`, `P01-004-CHANGED-FILES.md`, `P01-004-SHA256-MANIFEST.txt`, `P01-004.patch` *(historical pre-sync record; subsequently synced to `GitHub/main` at commit `381eb0c1aacf38c96abf57ad7a2bc2bd52638901`)*.
 
+### `EVID-P01-004R1` — Supplementary Security & Sync Audit (2026-12-16)
+- **Task:** `P01-004R1` (Strict Governance / Read-Only / No Source Modification)
+- **Audited `GitHub/main` HEAD:** `381eb0c1aacf38c96abf57ad7a2bc2bd52638901` (`2026-12-16T05:26:46Z`, parent `3fcec5b1d316f539cdb5c30050a98087a9de2028`; `26` changed paths, `153/153` workspace blobs matched, `25/25` manifest SHA-256 entries verified, `P01-004.patch` matched `git diff` byte-for-byte).
+- **Verdict:** **`FAIL — SECURITY FINDINGS`** (`FIND-SEC-001` CRITICAL missing RS256/JWKS signature verification; `FIND-SEC-002` HIGH missing cryptographic tests; `FIND-SEC-003` MEDIUM alg/iat/nbf/HTTPS checks; `FIND-SYNC-001` MEDIUM stale pending-sync docs; `FIND-AUTH-001` LOW `signOut()` error swallowing; `FIND-ARCH-001`/`FIND-EXT-001` INFO).
+- **Deliverables (`SYNCED ON GITHUB/MAIN` at `161885e9af029f6294e3ecebc64f47a2c3beac44`):** `PROJECT_STATE/P01-004R1-SUPPLEMENTARY-AUDIT-REPORT.md`, `PROJECT_STATE/P01-004R1-EVIDENCE-INDEX.md`.
+
+### `EVID-P01-004R2` — Google ID Token Security Remediation (2026-12-16)
+- **Task:** `P01-004R2` (Owner-Authorized Security Remediation / Strict Scope / Evidence-Driven)
+- **Verified `GitHub/main` Baseline:** `161885e9af029f6294e3ecebc64f47a2c3beac44` (`2026-12-16T06:48:07Z`, parent `381eb0c1aacf38c96abf57ad7a2bc2bd52638901`; `155/155` workspace blobs matched `100%` prior to `P01-004R2` edits; both `P01-004R1` artifacts preserved untouched).
+- **Implementation Delivered:**
+  - Added `com.nimbusds:nimbus-jose-jwt:10.11.1` (Apache 2.0, zero runtime transitive deps) strictly to `:infrastructure`.
+  - Implemented `OkHttpGoogleJwksProvider` (`https://www.googleapis.com/oauth2/v3/certs`, no-redirect, bounded timeouts, single-flight coalescing, `Cache-Control`/`Expires`/`ETag`/`304` handling, unknown-`kid` rotation + rate bounds, duplicate-`kid` & weak/unsuitable key rejection, fail-closed on errors/expired cache).
+  - Updated `GoogleIdTokenValidator` (`RS256` + `kid` pinning, rejection of `none`/`HS256`/unsupported algs/`jwk`/`jku`/`x5u`/`crit`, cryptographic signature verification BEFORE reading claims, `iss`/`aud`/`azp`/`exp`/`iat`/`nbf`/`sub`/`nonce`/`email`/`email_verified` validation).
+  - Enforced strict HTTPS + `www.googleapis.com` + path/port pinning on `GoogleAuthConfig`, `OkHttpDriveAboutApiClient` (with no-redirect protection), and `OkHttpGoogleJwksProvider`.
+  - Remediated `FIND-AUTH-001` in `GoogleAuthGateway.signOut()` (always wipes volatile state; returns `AppResult.Failure` with `CREDENTIAL_CLEAR_FAILED` if Credential Manager cleanup fails).
+- **Build, Test & Boundary Verification:**
+  - `compile_applet`: `Build succeeded - the applet is compiled`.
+  - `JAVA_TOOL_OPTIONS="-Duser.home=/home/appuser" ./gradlew :domain:test :application:test :infrastructure:testDebugUnitTest :app:testDebugUnitTest :app:assembleDebug --no-daemon --rerun-tasks --console=plain`: `83 actionable tasks: 83 executed`, `BUILD SUCCESSFUL`, **`48/48` tests PASS (`0` failures, `0` errors, `0` skipped)**: `:domain:test` (`9/9`), `:application:test` (`13/13`), `:infrastructure:testDebugUnitTest` (`20/20` with real RSA-2048 cryptographic tests), `:app:testDebugUnitTest` (`6/6` including `ArchitectureBoundaryTest` `4/4`).
+  - Gradle dependency graphs verified: `:domain` (`kotlin-stdlib` only), `:application` (`:domain` + `kotlin-stdlib` only), `:app` (`:application` only), `:infrastructure` (`:application`, `:domain`, `nimbus-jose-jwt:10.11.1`).
+- **Deliverables Generated (inside `/PROJECT_STATE/`):** `P01-004R2-EXECUTION-REPORT.md`, `P01-004R2-CHANGED-FILES.md`, `P01-004R2-SECURITY-TEST-REPORT.md`, `P01-004R2.patch`, `P01-004R2-SHA256-MANIFEST.txt` (`PATCH GENERATED — SYNC PENDING` beyond `161885e9af029f6294e3ecebc64f47a2c3beac44`).
+- **Disposition:** `FIND-SEC-001`..`FIND-SEC-003`, `FIND-AUTH-001` implemented & verified in tests; `FIND-SYNC-001` partially reconciled in docs (full closure awaits `P01-004R2` GitHub sync); `FIND-ARCH-001` & `FIND-EXT-001` remain pending owner/external configuration; `P01-005`–`P01-007` remain `NOT STARTED / LOCKED`.
