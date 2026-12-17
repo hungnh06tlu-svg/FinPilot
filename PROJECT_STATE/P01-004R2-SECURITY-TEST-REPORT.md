@@ -78,3 +78,10 @@
 The following items are explicitly **NOT** verified in this offline container environment:
 1. **Live Google Cloud OAuth & Play Services End-to-End Runtime (`FIND-EXT-001`):** Real `CredentialManager` Google One-Tap / Sign-In picker, real Google Play Services `AuthorizationClient` consent UI, and live HTTPS calls to `https://www.googleapis.com/oauth2/v3/certs` & `https://www.googleapis.com/drive/v3/about` require external Google Cloud Console OAuth registration (Android client + SHA-1 and Web application `serverClientId`) and a real device/emulator with Google Play Services.
 2. **External GitHub Synchronization (`FIND-SYNC-001`):** Because the container lacks `.git`/push credentials (`FIND-002`), `P01-004R2` has not yet been pushed to `https://github.com/hungnh06tlu-svg/FinPilot` (`PATCH GENERATED — SYNC PENDING`).
+
+
+## Post-Sync Status Addendum (2026-12-17)
+
+- GitHub/main commit `4a372cce1b25f90f70e8f7a94b3bdac39e81392d` (parent `161885e9af029f6294e3ecebc64f47a2c3beac44`) is confirmed; GitHub compare showed 22 changed paths including P01-004R2 source, tests and evidence artifacts.
+- The former `External GitHub Synchronization` item is historical as of original offline test execution and is now resolved for repository synchronization (`FIND-SYNC-001`).
+- The `48/48` test result remains evidence reported by AI Studio; this reconciliation did not rerun Gradle. Live Google OAuth / Play Services / Drive E2E remains unverified (`FIND-EXT-001`).

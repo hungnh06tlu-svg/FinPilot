@@ -91,3 +91,8 @@ The following protected artifacts remain **100% unmodified** relative to verifie
 - **Root & App Configs:** Zero edits to `settings.gradle.kts`, `build.gradle.kts`, `app/build.gradle.kts`, `gradle.properties`, `metadata.json`, `.env.example`, `AndroidManifest.xml` (app or infrastructure), `debug.keystore`, `debug.keystore.base64`, or signing configurations.
 - **Frozen Governance & Historical Artifacts:** Zero edits to `FINANCIAL_RULES.md`, `AI_GOVERNANCE.md`, `ARCHITECTURE.md`, `ARCHITECTURE_DECISION_LOG.md`, `DATA_STORAGE_CONTRACT.md`, `DRIVE_SYNC_RULES.md`, or historical `P00*` / `P01-001*` / `P01-002*` / `P01-003*` / `P01-004*` reports, patches, and manifests.
 - **Scope Boundary:** Zero Firebase/Firestore/Room/DataStore/Gemini/`AppDataFolder` CRUD/`WriteQueue` code added; `P01-005`–`P01-007` remain `NOT STARTED / LOCKED`.
+
+
+## Post-Sync Reconciliation Addendum (2026-12-17)
+
+GitHub/main is confirmed at `4a372cce1b25f90f70e8f7a94b3bdac39e81392d`, parent `161885e9af029f6294e3ecebc64f47a2c3beac44`. GitHub compare confirms 1 commit ahead, 0 behind, with 22 changed paths. The P01-004R2 patch, manifest, reports, implementation and tests are present in that commit. The earlier `PATCH GENERATED — SYNC PENDING` export status described the pre-sync state and is superseded. This addendum does not independently reapply the patch or recompute manifest hashes.

@@ -106,3 +106,11 @@
 | `FIND-EXT-001` | INFO | **Open (External Dependency)** | Google Cloud Console OAuth registration (Android client + SHA-1, Web `serverClientId`) and live Play Services device E2E test. |
 
 **Lock Confirmation:** `P01-005` (*AppDataFolder Client, Manifest & Per-Space Files + Versioning*), `P01-006`, and `P01-007` remain strictly **`NOT STARTED / LOCKED`**.
+
+
+## Post-Sync Reconciliation Addendum (2026-12-17)
+
+- GitHub/main synchronization is confirmed at commit `4a372cce1b25f90f70e8f7a94b3bdac39e81392d` (`2026-12-17T00:48:04Z`), parent `161885e9af029f6294e3ecebc64f47a2c3beac44`. GitHub compare reported 1 commit ahead, 0 behind, and 22 changed paths, including P01-004R2 source, tests, dependency/build files, governance documents, patch, manifest and reports.
+- Current status: `IMPLEMENTED & SYNCED ON GITHUB/MAIN`. The earlier `PATCH GENERATED — SYNC PENDING` statement above records the state when this report was generated and is superseded by this addendum.
+- This closeout verified GitHub branch/commit ancestry and changed-path presence. It did not independently rerun Gradle, apply the patch in a local Git worktree, or recompute every SHA-256 manifest entry. The `48/48` result remains attributed to the AI Studio execution report.
+- `FIND-ARCH-001` (composition-root/ADR owner decision) and `FIND-EXT-001` (Google Cloud OAuth setup and live Play Services/Drive E2E) remain open. P01-004 remains pending owner/integration verification; P01-005 remains locked.
