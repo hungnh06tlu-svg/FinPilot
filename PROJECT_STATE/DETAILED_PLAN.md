@@ -1,10 +1,10 @@
 # DETAILED PLAN — FinPilot
 
 **Document ID:** P00-PLAN  
-**Phase:** P00 — Foundation  
-**Task:** P00-008R2 (Governance Closure & State Reconciliation)  
-**Status:** APPROVED BASELINE (`P00-008` `COMPLETE & APPROVED`)  
-**Last Updated:** 2026-12-14  
+**Phase:** P01 — Project and Storage Foundation  
+**Task:** P01-005 — Google Drive AppDataFolder Client, Manifest & Per-Space Persistence  
+**Status:** `P01-005 IMPLEMENTED — MOCKED/UNIT VERIFIED` (`P01-004 IMPLEMENTED — PENDING LIVE OAUTH/DEVICE VERIFICATION`; `P01-006`–`P01-007` `NOT STARTED / LOCKED`)  
+**Last Updated:** 2026-12-17  
 
 ---
 
@@ -38,13 +38,12 @@ Prerequisite: `P00-008` `COMPLETE & APPROVED` *(Satisfied via `P00-008R2`, `SYNC
    - Define initial Domain base types (`SpaceId`, `AccountId`, `CategoryId`, `TransactionId`, `CurrencyCode` default `VND`), Application API / UI Contract interfaces, Input/Output DTOs, and Result/Error sealed models.
 3. **P01-003 — Repository Interfaces & Space Isolation Guard (Core) [`COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN` at `f0acb3e` / `3fcec5b`]:**
    - Define `SpaceRepository`, `ManifestRepository`, `BackupRepository`, `LocalCachePort` (optional non-authoritative local cache port; no concrete Room/DataStore technology selected), `AuthGateway`, and pure `SpaceIsolationGuard` / `PortSpaceGuard` enforcing explicit `SpaceId` scoping.
-4. **P01-004 — Google Identity Services & Drive OAuth Separation (Infra) [`P01-004R2 IMPLEMENTED & SYNCED ON GITHUB/MAIN` at `4a372cce`; owner/integration verification pending]:**
+4. **P01-004 — Google Identity Services & Drive OAuth Separation (Infra + Composition Root) [`IMPLEMENTED — PENDING LIVE OAUTH/DEVICE VERIFICATION`; `P01-004 FINALIZATION` `PATCH GENERATED — SYNC PENDING` beyond `8501c16e`]:**
    - Implement Google Sign-In via Credential Manager (`googleid`) with `nimbus-jose-jwt` RS256/JWKS (`https://www.googleapis.com/oauth2/v3/certs`) cryptographic ID token verification (`P01-004R2`) and separate Drive OAuth request (`https://www.googleapis.com/auth/drive.appdata`) via `AuthorizationClient`.
-   - Implement mandatory signed-in account vs Drive-authorized account verification guard (`about.get` HTTPS-pinned verified email comparison; blocks Drive I/O & cache writes on mismatch/unverified; truthful `signOut()` error handling; composition root & external Google Cloud OAuth setup pending).
-5. **P01-005 — AppDataFolder Client, Manifest & Per-Space Files (Infra) [`NOT STARTED / LOCKED`]:**
-   - Implement Drive `AppDataFolder` transport for `manifest.json` and `space_<spaceId>.json`.
-   - Implement `schemaVersion` header validation and migration hook scaffolding.
-6. **P01-006 — Serialized Write Queue, Conflict Detection & Idempotent Retry (Infra/App):**
+   - Implement mandatory signed-in account vs Drive-authorized account verification guard (`about.get` HTTPS-pinned verified email comparison; blocks Drive I/O & cache writes on mismatch/unverified; truthful `signOut()` error handling) and wire `AuthGateway` -> `SessionAuthApplicationService` -> `SessionSyncContract` via `ADR-019` `:app` composition root (`FinPilotCompositionRoot` + `ActivityAuthHost`, `55/55` tests PASS; external Google Cloud OAuth & real-device Play Services verification open).
+5. **P01-005 — AppDataFolder Client, Manifest & Per-Space Files (Infra) [`IMPLEMENTED — MOCKED/UNIT VERIFIED`; `PATCH GENERATED — SYNC PENDING` beyond `8501c16e`]:**
+   - Implemented Drive API v3 `AppDataFolder` client (`OkHttpDriveAppDataClient`), fail-closed `DriveAuthorizedSessionGate`, `AppDataJsonCodec` (`finpilot.manifest.v1` / `finpilot.space.v1`, `schemaVersion = 1`), `DriveErrorMapper`, `DriveManifestRepository`, and `DriveSpaceRepository` (`66/66` automated tests PASS against mocked HTTP/auth providers; live Google Drive API/device verification pending `FIND-EXT-001`).
+6. **P01-006 — Serialized Write Queue, Conflict Detection & Idempotent Retry (Infra/App) [`NOT STARTED / LOCKED`]:**
    - Implement per-resource FIFO serialized write queue.
    - Implement optimistic conflict detection (`version`/`headRevisionId`/`md5Checksum`/`modifiedTime`), `clientOperationId` deduplication, and transient-only backoff retry.
    - Implement backup/restore repository contract design and optional Android non-authoritative local cache interface (`Room` or `DataStore` technical evaluation only, not pre-approved).

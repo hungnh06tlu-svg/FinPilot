@@ -1,0 +1,60 @@
+# P01-004-FINAL SHA-256 MANIFEST (baseline: 8501c16e25125b19438bf70581ed8f78ab8d2114)
+# Standard sha256sum -c compatible format (<sha256>  <relative_path>)
+
+# --- 1. Architecture Decision & Application Contract/Service/Tests (5 files) ---
+d3f75821fc6569277846aaf7dfde1e9bedc6a3b5d8d283a9d315c541a41dbe1e  PROJECT_STATE/ARCHITECTURE_DECISION_LOG.md
+106fb89cebb09ae5ccfe0b429dce1acb3f5f970a62f03d8ac088b441fee6eae0  application/src/main/kotlin/com/hungnh06tlu/finpilot/application/contract/FinPilotApplicationApi.kt
+210664ed6aba093188bc711875cace8d05175bebca52d277f25e6a027da3a3ab  application/src/main/kotlin/com/hungnh06tlu/finpilot/application/service/SessionAuthApplicationService.kt
+4ceb5944ceacb5b024fb36fd6ce5968ee0b0eedfe58b9b3986f2080b7f91eb8a  application/src/test/kotlin/com/hungnh06tlu/finpilot/application/port/RepositoryPortsAndIsolationTest.kt
+8c39365e393e2fae957101bee4cd0c5b928dea1447d31d1c894638935b43df21  application/src/test/kotlin/com/hungnh06tlu/finpilot/application/service/SessionAuthApplicationServiceTest.kt
+
+# --- 2. :app Build, Resources, Composition Root, Presentation & Tests (9 files) ---
+32dd5171f730c52686f727809f560b2bd4917ca83ab8431e53315e7d5aa24059  app/build.gradle.kts
+2630a0ecc18241335a6cdc77caf269876e2c4836274bee4337ff489a33b0b97b  app/src/main/res/values/strings.xml
+46d8cc1af2928a82fbfdda71f3b8c4c17c8453a0c220f8b76ebb33c798b8f555  app/src/main/java/com/hungnh06tlu/finpilot/MainActivity.kt
+f5a11ee92e75685926ea4624b3e0ed9e5050ab5bd93ead30881fdd40a177c48b  app/src/main/java/com/hungnh06tlu/finpilot/composition/ActivityAuthHost.kt
+44dc694d4b50f1ce09dc4adc949661a9fa4713030b9e4a2feb915807079d6f97  app/src/main/java/com/hungnh06tlu/finpilot/composition/FinPilotCompositionRoot.kt
+647e3660042f702bed819b934bd018bd946dee511dbc18f819c3e75208c79883  app/src/main/java/com/hungnh06tlu/finpilot/presentation/SessionReadinessScreen.kt
+b23feed00d65644631cab082e1a7dded377f389978e0b0e4f7de0221b619b7d3  app/src/test/java/com/hungnh06tlu/finpilot/ArchitectureBoundaryTest.kt
+1b290c93c86373eff32da0b36803cd2da3a70f0f51a0ce4d18c48b87899d1d92  app/src/test/java/com/hungnh06tlu/finpilot/FinPilotCompositionRootTest.kt
+d630a973054a08fe400793fb13fd90e6d2aa81cee090ac36d0f1ec49317c2fff  app/src/test/java/com/hungnh06tlu/finpilot/SessionReadinessUiIntegrationTest.kt
+
+# --- 3. Governance State Documents Updated (6 files) ---
+f1d6f088d6cceaa3e6ee6bb7dcb70d3d39e3c1724fe22c1297a94bdac9cb13f8  PROJECT_STATE/CHANGELOG.md
+ec55fc24617085c5e8812b48d62066c9794811e02d318034e0e3c052fabba571  PROJECT_STATE/CURRENT_TASK.md
+d7376d60e54cfaa5859e7bb4bb71cc1a732a583427874de669b1ff2cc79cb32d  PROJECT_STATE/DETAILED_PLAN.md
+4ca0cd3b2ae0e1ed90ee95f566572330ffe685f20cc9d9971fb2c43089359bd6  PROJECT_STATE/EVIDENCE_INDEX.md
+ce66b4f086857a55cb1cc079a6b6d2213cd9eb08a5afc6fcd13dfa6cbf369f58  PROJECT_STATE/MASTER_STATE.md
+344bac6fa2b50f1b3b16745a8ca4da35b5a5acacf9edfd1a7109e1ab481f01c1  PROJECT_STATE/TASK_REGISTRY.md
+
+# --- 4. Generated P01-004 FINALIZATION Deliverables & Patch (4 files) ---
+54f2af52f080da7847c9fbad57f3349ff6c5d04d42036fdf8bb0ba8a0edd5a86  PROJECT_STATE/P01-004-FINAL-CHANGED-FILES.md
+2d8e44dc7eee085321e890aa6580846dd9289be99494ab398ba1d7524de0d4e5  PROJECT_STATE/P01-004-FINAL-EXECUTION-REPORT.md
+da25a54d8cbf34bffebb47e1e8982167e0bbb88c018e80f35580f5cb649cf8a0  PROJECT_STATE/P01-004-FINAL-TEST-REPORT.md
+3d0ea3a7e86af7ad0d50f3b6ac23d7f29e1fb0080c85c31e19be2a3faee597f6  PROJECT_STATE/P01-004-FINAL.patch
+
+# --- Byte Sizes (Informational) ---
+#    22009 bytes  PROJECT_STATE/ARCHITECTURE_DECISION_LOG.md
+#     4056 bytes  application/src/main/kotlin/com/hungnh06tlu/finpilot/application/contract/FinPilotApplicationApi.kt
+#     3098 bytes  application/src/main/kotlin/com/hungnh06tlu/finpilot/application/service/SessionAuthApplicationService.kt
+#    21233 bytes  application/src/test/kotlin/com/hungnh06tlu/finpilot/application/port/RepositoryPortsAndIsolationTest.kt
+#     6910 bytes  application/src/test/kotlin/com/hungnh06tlu/finpilot/application/service/SessionAuthApplicationServiceTest.kt
+#     3869 bytes  app/build.gradle.kts
+#     1842 bytes  app/src/main/res/values/strings.xml
+#     1494 bytes  app/src/main/java/com/hungnh06tlu/finpilot/MainActivity.kt
+#     2741 bytes  app/src/main/java/com/hungnh06tlu/finpilot/composition/ActivityAuthHost.kt
+#     3841 bytes  app/src/main/java/com/hungnh06tlu/finpilot/composition/FinPilotCompositionRoot.kt
+#    13020 bytes  app/src/main/java/com/hungnh06tlu/finpilot/presentation/SessionReadinessScreen.kt
+#     6734 bytes  app/src/test/java/com/hungnh06tlu/finpilot/ArchitectureBoundaryTest.kt
+#     9938 bytes  app/src/test/java/com/hungnh06tlu/finpilot/FinPilotCompositionRootTest.kt
+#     7135 bytes  app/src/test/java/com/hungnh06tlu/finpilot/SessionReadinessUiIntegrationTest.kt
+#    25394 bytes  PROJECT_STATE/CHANGELOG.md
+#     4027 bytes  PROJECT_STATE/CURRENT_TASK.md
+#    11439 bytes  PROJECT_STATE/DETAILED_PLAN.md
+#    41556 bytes  PROJECT_STATE/EVIDENCE_INDEX.md
+#    11429 bytes  PROJECT_STATE/MASTER_STATE.md
+#     7456 bytes  PROJECT_STATE/TASK_REGISTRY.md
+#    11710 bytes  PROJECT_STATE/P01-004-FINAL-CHANGED-FILES.md
+#    10642 bytes  PROJECT_STATE/P01-004-FINAL-EXECUTION-REPORT.md
+#    11687 bytes  PROJECT_STATE/P01-004-FINAL-TEST-REPORT.md
+#   140292 bytes  PROJECT_STATE/P01-004-FINAL.patch

@@ -86,24 +86,64 @@ class ArchitectureBoundaryTest {
   }
 
   @Test
-  fun presentationModuleDoesNotImportDomainOrInfrastructureDirectly() {
+  fun presentationOutsideCompositionRootRemainsIsolatedAndCompositionRootFollowsAdr019() {
     val root = projectRoot()
-    val presentationSources = kotlinSources(File(root, "app"))
-    assertTrue("Expected at least one Kotlin source in :app", presentationSources.isNotEmpty())
+    val appSources = kotlinSources(File(root, "app"))
+    assertTrue("Expected at least one Kotlin source in :app", appSources.isNotEmpty())
 
-    val forbiddenPrefixes =
+    val compositionSources =
+      appSources.filter {
+        it.invariantSeparatorsPath.contains("/src/main/java/com/hungnh06tlu/finpilot/composition/")
+      }
+    val nonCompositionSources =
+      appSources.filterNot {
+        it.invariantSeparatorsPath.contains("/src/main/java/com/hungnh06tlu/finpilot/composition/")
+      }
+
+    assertTrue("Expected at least one composition-root source in :app", compositionSources.isNotEmpty())
+    assertTrue("Expected non-composition presentation sources in :app", nonCompositionSources.isNotEmpty())
+
+    val nonCompositionForbidden =
       listOf(
         "import com.hungnh06tlu.finpilot.domain.",
         "import com.hungnh06tlu.finpilot.infrastructure.",
+        "import com.hungnh06tlu.finpilot.application.port.",
         "import com.google.firebase.",
         "import com.google.api.services.drive.",
+        "import com.google.android.gms.",
+        "import androidx.credentials.",
+        "import com.google.android.libraries.identity.googleid.",
+        "import okhttp3.",
       )
 
-    for (file in presentationSources) {
+    for (file in nonCompositionSources) {
       val lines = file.readLines()
-      for (prefix in forbiddenPrefixes) {
+      for (prefix in nonCompositionForbidden) {
         assertTrue(
-          "Forbidden import ($prefix) in ${file.path}",
+          "Forbidden import ($prefix) in presentation/non-composition file ${file.path}",
+          lines.none { it.trim().startsWith(prefix) },
+        )
+      }
+    }
+
+    val compositionForbidden =
+      listOf(
+        "import com.hungnh06tlu.finpilot.domain.",
+        "import com.google.firebase.",
+        "import com.google.api.services.drive.",
+        "import retrofit2.",
+        "import androidx.compose.",
+      )
+
+    for (file in compositionSources) {
+      val lines = file.readLines()
+      assertTrue(
+        "Composition root file must declare composition package: ${file.path}",
+        lines.any { it.trim() == "package com.hungnh06tlu.finpilot.composition" },
+      )
+      for (prefix in compositionForbidden) {
+        assertTrue(
+          "Forbidden import ($prefix) in composition root ${file.path}",
           lines.none { it.trim().startsWith(prefix) },
         )
       }

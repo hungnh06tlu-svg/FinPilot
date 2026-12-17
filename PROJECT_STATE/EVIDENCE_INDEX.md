@@ -2,7 +2,7 @@
 
 **Document ID:** P00-EVIDENCE  
 **Phase:** P01 — Project and Storage Foundation  
-**Last Updated:** 2026-12-16  
+**Last Updated:** 2026-12-17  
 
 ---
 
@@ -242,3 +242,36 @@
 - **Reported tests retained as reported evidence:** AI Studio execution artifacts report `48/48` PASS, `compile_applet` PASS, `:app:assembleDebug` PASS and dependency boundaries PASS; not independently rerun here.
 - **Remaining gates:** `FIND-ARCH-001` (composition-root owner/ADR decision) and `FIND-EXT-001` (Google Cloud OAuth registration and live Play Services/Drive E2E) remain open. `P01-005`–`P01-007` remain `NOT STARTED / LOCKED`.
 - Earlier `PATCH GENERATED — SYNC PENDING` statements describe the pre-sync state and are superseded for current repository status.
+
+### `EVID-P01-004-FINAL` — `P01-004 FINALIZATION` (`ADR-019`, Composition Root & Integration Verification) (2026-12-17)
+- **Task:** `P01-004 FINALIZATION` (Owner-Authorized Architecture Decision, Composition Root & Integration Verification)
+- **Verified `GitHub/main` Baseline:** `8501c16e25125b19438bf70581ed8f78ab8d2114` (`2026-12-17T00:57:30Z`, parent `254e9fbac8a8dfdc4eeaf17f942c183a4cdadbd9`; `163/163` tracked blobs restored & verified byte-for-byte before edits; zero OAuth secrets or `serverClientId` pre-existing).
+- **Architecture Decision & Composition Implementation:**
+  - Added **`ADR-019`** to `PROJECT_STATE/ARCHITECTURE_DECISION_LOG.md` permitting `:app` -> `:infrastructure` exclusively in `com.hungnh06tlu.finpilot.composition` while preserving `ADR-001`–`ADR-018` intact.
+  - Extended `:application` `SessionSyncContract` (`FinPilotApplicationApi.kt`) and implemented `SessionAuthApplicationService` bridging `AuthGateway` to Presentation-safe `ConnectionStatusDto` models (`+3` unit tests in `SessionAuthApplicationServiceTest`).
+  - Added `implementation(project(":infrastructure"))` + test-only `nimbus-jose-jwt` in `app/build.gradle.kts`, implemented `ActivityAuthHost` (`ComponentActivity` + `StartIntentSenderForResult`) and stateless `FinPilotCompositionRoot` (`FinPilotAppGraph` exposing `SessionSyncContract` only; zero global service locator), added `SessionReadinessScreen` consuming `SessionSyncContract` exclusively, and wired `MainActivity` (`google_oauth_web_client_id` left empty `""`).
+  - Strengthened `ArchitectureBoundaryTest` and `RepositoryPortsAndIsolationTest` to enforce `ADR-019` across `:app`, `:application`, `:domain`, and `:infrastructure`, and added `FinPilotCompositionRootTest` (`3/3`) & `SessionReadinessUiIntegrationTest` (`1/1`).
+- **Build, Test & Boundary Verification:**
+  - `compile_applet`: `Build succeeded - the applet is compiled`.
+  - `JAVA_TOOL_OPTIONS="-Duser.home=/home/appuser" ./gradlew :domain:test :application:test :infrastructure:testDebugUnitTest :app:testDebugUnitTest :app:assembleDebug --no-daemon --rerun-tasks --console=plain`: `86 actionable tasks: 86 executed`, `BUILD SUCCESSFUL`, **`55/55` tests PASS (`0` failures, `0` errors, `0` skipped)**: `:domain:test` (`9/9`), `:application:test` (`16/16`), `:infrastructure:testDebugUnitTest` (`20/20`), `:app:testDebugUnitTest` (`10/10`, including `ArchitectureBoundaryTest` `4/4`). (Note: `:application` is a `kotlin-jvm` module exposing `:application:test`, not `:application:testDebugUnitTest`.)
+  - Gradle `compileClasspath` / `debugCompileClasspath`: `:domain` (`kotlin-stdlib:2.4.21` only), `:application` (`:domain` + `kotlin-stdlib:2.4.21` only), `:app` (`:application` + `:infrastructure`, with `.infrastructure.` imports strictly confined to `composition/`).
+- **Non-Modification Verification:** Zero edits to `:domain/**`, `:infrastructure/**`, `metadata.json`, `.env.example`, `signingConfigs`, `FINANCIAL_RULES.md`, `ADR-001`–`ADR-018`, or historical `P00`–`P01-004R2` deliverables.
+- **Deliverables Generated (inside `/PROJECT_STATE/`):** `P01-004-FINAL-EXECUTION-REPORT.md`, `P01-004-FINAL-TEST-REPORT.md`, `P01-004-FINAL-CHANGED-FILES.md`, `P01-004-FINAL.patch`, `P01-004-FINAL-SHA256-MANIFEST.txt` (`PATCH GENERATED — SYNC PENDING` beyond `8501c16e25125b19438bf70581ed8f78ab8d2114`).
+- **Disposition:** `P01-004` = **`IMPLEMENTED — PENDING LIVE OAUTH/DEVICE VERIFICATION`** (`FIND-ARCH-001` resolved locally; `FIND-EXT-001` external Google Cloud OAuth & device E2E pending; `P01-005`–`P01-007` remain `NOT STARTED / LOCKED`).
+
+### `EVID-P01-005` — Google Drive AppDataFolder Client, Manifest & Per-Space Persistence (2026-12-17)
+- **Task:** `P01-005` (Owner-Authorized independently of final live-device verification for `P01-004`; Target Module `:infrastructure` only)
+- **Verified `GitHub/main` Baseline:** `8501c16e25125b19438bf70581ed8f78ab8d2114` (`2026-12-17T00:57:30Z`, parent `254e9fbac8a8dfdc4eeaf17f942c183a4cdadbd9`; workspace also retained prior uncommitted `P01-004 FINALIZATION` deltas beyond `8501c16e`, untouched by `P01-005`).
+- **Implementation Delivered (`6` production files in `infrastructure/.../drive/`, `0` dependency changes):**
+  - `DriveAuthorizedSessionGate.kt`: Fail-closed 7-check session/scope/match/token gate before every Drive operation.
+  - `DriveAppDataClient.kt` (`OkHttpDriveAppDataClient`): Google Drive API v3 `appDataFolder` REST client (`https://www.googleapis.com/drive/v3/files` & `/upload/drive/v3/files`), HTTPS/host/port/path pinning, redirects disabled (`3xx` -> `ProtocolError`), paginated `listFiles`, `getFileMetadata`, `downloadFileContent`, `createJsonFile` (`parents == ["appDataFolder"]`), `updateJsonFile` (`If-Match`), `deleteFile`, bounded timeouts/payload limits, zero token logging.
+  - `AppDataJsonCodec.kt`: Deterministic sorted-key JSON codec (`finpilot.manifest.v1`, `finpilot.space.v1`, `schemaVersion = 1`), API-24 UTC formatting, SHA-256 verification, cross-space & owner validation, future `schemaVersion > 1` rejection (`ConflictReason.SCHEMA_VERSION_TOO_NEW`), unknown/legacy manifest key preservation.
+  - `DriveErrorMapper.kt`: Maps HTTP `400`/`401`/`403` (`rateLimitExceeded`/`userRateLimitExceeded` -> `RATE_LIMITED`, `storageQuotaExceeded` -> `QUOTA_EXCEEDED`, other `403` -> `DRIVE_SCOPE_MISSING`)/`404`/`409`/`412`/`429`/`5xx`/timeouts/`IOException`/protocol errors to `AppError`.
+  - `DriveManifestRepository.kt` & `DriveSpaceRepository.kt`: Implement `:application` `ManifestRepository` and `SpaceRepository` ports over `DriveAppDataClient`, `DriveAuthorizedSessionGate`, `AppDataJsonCodec`, `PortSpaceGuard`, and `SpaceIsolationGuard`.
+- **Build, Test & Boundary Verification:**
+  - `compile_applet`: `Build succeeded - the applet is compiled`.
+  - `JAVA_TOOL_OPTIONS="-Duser.home=/home/appuser" ./gradlew :domain:test :application:test :infrastructure:testDebugUnitTest :app:testDebugUnitTest :app:assembleDebug --no-daemon --rerun-tasks --console=plain`: `86 actionable tasks: 86 executed`, `BUILD SUCCESSFUL`, **`66/66` tests PASS (`0` failures, `0` errors, `0` skipped)**: `:domain:test` (`9/9`), `:application:test` (`16/16` — `kotlin-jvm` `:application:test`), `:infrastructure:testDebugUnitTest` (`31/31`, including `InfrastructureLayerBoundaryTest` `2/2`, `DriveAuthAndAppDataRestrictionTest` `2/2`, `DriveManifestRepositoryTest` `3/3`, `DriveSpaceRepositoryTest` `2/2`, `OkHttpDriveAppDataClientTest` `3/3`), `:app:testDebugUnitTest` (`10/10`).
+  - `:app:compileDebugAndroidTestKotlin`: `BUILD SUCCESSFUL` (compilation verified; instrumented/live device tests NOT run).
+- **Non-Modification & Verification Scope:** Zero edits in `P01-005` to `:domain/**`, `:application/**`, `:app/**`, `gradle/libs.versions.toml`, `infrastructure/build.gradle.kts`, `metadata.json`, `.env.example`, `signingConfigs`, `FINANCIAL_RULES.md`, or `ADR-001`–`ADR-019`; zero `P01-006` artifacts (`writeQueue`, `RetryPolicy`, `Backoff`, `WorkManager`, `Room`, `DataStore`, `BackupRepository` impl). Live Google Drive API / real device E2E tests were NOT run (`FIND-EXT-001` remains open).
+- **Deliverables Generated (inside `/PROJECT_STATE/`):** `P01-005-CHANGED-FILES.md`, `P01-005-TEST-REPORT.md`, `P01-005-EXECUTION-REPORT.md`, `P01-005.patch` (full workspace diff against `8501c16e25125b19438bf70581ed8f78ab8d2114`), `P01-005-SHA256-MANIFEST.txt` (`PATCH GENERATED — SYNC PENDING` beyond `8501c16e25125b19438bf70581ed8f78ab8d2114`).
+- **Disposition:** `P01-005` = **`IMPLEMENTED — MOCKED/UNIT VERIFIED`**; `P01-004` remains **`IMPLEMENTED — PENDING LIVE OAUTH/DEVICE VERIFICATION`**; `P01-006`–`P01-007` remain **`NOT STARTED / LOCKED`**.

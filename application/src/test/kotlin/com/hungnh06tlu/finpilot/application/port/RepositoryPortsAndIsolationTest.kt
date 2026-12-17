@@ -288,14 +288,28 @@ class RepositoryPortsAndIsolationTest {
     assertTrue(appSources.isNotEmpty())
     for (file in appSources) {
       val lines = file.readLines()
-      for (forbidden in listOf(
-        "import com.hungnh06tlu.finpilot.application.port.",
-        "import com.hungnh06tlu.finpilot.domain.",
-        "import com.hungnh06tlu.finpilot.infrastructure.",
-      )) {
+      val isCompositionRoot =
+        file.invariantSeparatorsPath.contains("/app/src/main/java/com/hungnh06tlu/finpilot/composition/")
+      val forbidden =
+        if (isCompositionRoot) {
+          // Per ADR-019, composition root wires Infrastructure implementations to Application ports,
+          // while remaining barred from Domain UI bypasses, Drive REST APIs, and Firebase.
+          listOf(
+            "import com.hungnh06tlu.finpilot.domain.",
+            "import com.google.firebase.",
+            "import com.google.api.services.drive.",
+          )
+        } else {
+          listOf(
+            "import com.hungnh06tlu.finpilot.application.port.",
+            "import com.hungnh06tlu.finpilot.domain.",
+            "import com.hungnh06tlu.finpilot.infrastructure.",
+          )
+        }
+      for (prefix in forbidden) {
         assertTrue(
-          "Forbidden import $forbidden in ${file.path}",
-          lines.none { it.trim().startsWith(forbidden) },
+          "Forbidden import $prefix in ${file.path}",
+          lines.none { it.trim().startsWith(prefix) },
         )
       }
     }

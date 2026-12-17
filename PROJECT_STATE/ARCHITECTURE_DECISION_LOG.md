@@ -31,6 +31,7 @@
 | **ADR-016** | **UI can be replaced without changing Financial Rules or Data Schema** | **Accepted (Mandatory — Preserved)** |
 | **ADR-017** | **Domain cannot depend on UI frameworks or storage providers** | **Accepted (Mandatory — Preserved)** |
 | **ADR-018** | **Canonical FinPilot Identity, Android Kotlin + Jetpack Compose Platform & Android Non-Authoritative Cache** | **Accepted (Owner-Approved — Verified on `GitHub/main` `8381cfe`)** |
+| **ADR-019** | **Narrow Composition Root Dependency (`:app` -> `:infrastructure`)** | **Accepted (Owner-Approved — `P01-004` Finalization; `PATCH GENERATED — SYNC PENDING`)** |
 
 ---
 
@@ -173,3 +174,18 @@
 - **Rationale:** Aligns governance, schema identifiers, platform architecture, and Android implementation planning with explicit owner decisions without weakening UI independence, Space Isolation, or Financial Truth.
 - **Consequences:** All `P00` foundation documents standardize on `FinPilot` and `finpilot.*.v1`; `P01-001` template alignment and cache evaluation remain gated behind `P00-008` approval (`COMPLETE & APPROVED` via `P00-008R2`); subsequent `P01+` tasks continue using verified patch/manifest exports because the AI Studio container has no `.git` or push credentials (`FIND-002`).
 - **Status:** Accepted (Owner-Approved via `P00-DOC-002`; synced and verified on `GitHub/main` at commit `8381cfe0469ca6e8743e425e49ed04d58a77e293`; `P00-008` closed & approved under `P00-008R2`).
+
+---
+
+## Composition Root & Dependency Wiring Decision (ADR-019)
+
+### ADR-019: Narrow Composition Root Dependency (`:app` -> `:infrastructure`)
+- **Context:** Following `P01-004` and `P01-004R2`, `:infrastructure` contains `GoogleAuthGateway` and Android/Play Services adapters (`AndroidCredentialManagerAdapter`, `PlayServicesDriveAuthorizationAdapter`, `OkHttpGoogleJwksProvider`, `GoogleIdTokenValidator`, `OkHttpDriveAboutApiClient`, `AccountMatchGuard`) implementing `:application` port `AuthGateway`. Meanwhile, `app/build.gradle.kts` depended exclusively on `:application` (`ADR-013`–`ADR-015`), preventing `:app` from instantiating and binding Infrastructure implementations to Application ports at runtime (`FIND-ARCH-001`).
+- **Decision:**
+  1. `:app` **MAY** depend on `:infrastructure` **exclusively at the application composition root** (`com.hungnh06tlu.finpilot.composition`) using explicit dependency construction/injection to instantiate Infrastructure implementations and connect them to Application ports (`AuthGateway`).
+  2. Presentation/UI code (Compose screens, ViewModels, and `MainActivity` UI outside `com.hungnh06tlu.finpilot.composition`) **MUST** continue calling Application APIs (`SessionSyncContract` / `FinPilotApplicationApi`) exclusively and **MUST NEVER** import `:domain`, `:infrastructure`, `:application.port`, Drive API clients, or OAuth tokens.
+  3. Global mutable service locators and hidden dependency containers are prohibited; composition uses explicit construction scoped to the Android lifecycle host (`ComponentActivity`).
+  4. `:domain` remains pure JVM Kotlin with zero Android/UI/Google/storage dependencies (`ADR-017`); `:application` **MUST NOT** depend on `:infrastructure` (`ADR-014`); `:infrastructure` implements existing Application ports (`ADR-015`).
+- **Rationale:** Enables concrete runtime wiring between Application ports and Infrastructure adapters in Android while preserving UI independence, security isolation, and automated layer-boundary verification (`ArchitectureBoundaryTest` and `RepositoryPortsAndIsolationTest`).
+- **Consequences:** `app/build.gradle.kts` adds `implementation(project(":infrastructure"))` strictly scoped to `com.hungnh06tlu.finpilot.composition`; automated boundary tests explicitly enforce that all non-composition `:app` sources remain isolated from `:domain`, `:infrastructure`, and `:application.port`; all `P01-004R2` RS256/JWKS and `AccountMatchGuard` protections remain untouched. External Google Cloud OAuth Client ID registration and real-device Play Services verification remain open (`P01-005`–`P01-007` remain `NOT STARTED / LOCKED`).
+- **Status:** Accepted (Owner-Approved — `P01-004` Finalization; `PATCH GENERATED — SYNC PENDING` beyond `8501c16e25125b19438bf70581ed8f78ab8d2114`).

@@ -1,9 +1,9 @@
 # CURRENT TASK — FinPilot
 
-**Active Task ID:** `P01-004R2` *(remediating `P01-004`)*  
-**Title:** `P01-004R2 — Google ID Token Security Remediation`  
+**Active Task ID:** `P01-005`  
+**Title:** `Google Drive AppDataFolder Client, Manifest & Per-Space Persistence`  
 **Phase:** `P01 — Project and Storage Foundation`  
-**Status:** `P01-004R2 IMPLEMENTED & SYNCED ON GITHUB/MAIN` at `4a372cce1b25f90f70e8f7a94b3bdac39e81392d` *(48/48 automated tests PASS as reported by AI Studio; not independently rerun in this reconciliation; live Google OAuth E2E and composition-root owner decision remain open; `P01-005`–`P01-007` `NOT STARTED / LOCKED`)*  
+**Status:** **`IMPLEMENTED — MOCKED/UNIT VERIFIED`** *(`PATCH GENERATED — SYNC PENDING` beyond verified `GitHub/main` baseline `8501c16e25125b19438bf70581ed8f78ab8d2114`; `66/66` automated tests PASS across `:domain:test`, `:application:test`, `:infrastructure:testDebugUnitTest`, `:app:testDebugUnitTest`; `compile_applet` PASS; `:app:assembleDebug` PASS; live Google Drive API / device verification pending `FIND-EXT-001`; `P01-004` remains `IMPLEMENTED — PENDING LIVE OAUTH/DEVICE VERIFICATION`; `P01-006`–`P01-007` `NOT STARTED / LOCKED`)*  
 **Last Updated:** 2026-12-17  
 
 ---
@@ -11,26 +11,26 @@
 ## 1. Handoff Context
 
 - Phase `P00` and `P01-001`..`P01-003-FINAL-SYNC` (`3fcec5b1d316f539cdb5c30050a98087a9de2028`) are **`COMPLETE — SYNCED & VERIFIED ON GITHUB/MAIN`**.
-- `P01-004` (`381eb0c1aacf38c96abf57ad7a2bc2bd52638901`) was audited under `P01-004R1` (`161885e9af029f6294e3ecebc64f47a2c3beac44`) with `FAIL — SECURITY FINDINGS` due to missing ID token RS256 cryptographic signature verification (`FIND-SEC-001`), missing cryptographic rejection tests (`FIND-SEC-002`), incomplete algorithm/claims/HTTPS checks (`FIND-SEC-003`), `signOut()` error swallowing (`FIND-AUTH-001`), and stale `P01-004` pending-sync docs (`FIND-SYNC-001`).
-- **`P01-004R2` Remediation Implemented (against verified `GitHub/main` baseline `161885e9af029f6294e3ecebc64f47a2c3beac44`):**
-  - Added `com.nimbusds:nimbus-jose-jwt:10.11.1` (Apache 2.0, zero runtime transitives) strictly to `:infrastructure`.
-  - Implemented `OkHttpGoogleJwksProvider` pinned to `https://www.googleapis.com/oauth2/v3/certs` with disabled HTTP/SSL redirects, bounded timeouts, single-flight concurrency coalescing, HTTP `Cache-Control`/`Expires`/`ETag`/`Last-Modified`/`304` support, unknown-`kid` key rotation refresh + rate bounds, duplicate/ambiguous `kid` rejection, unsuitable RSA key rejection (`>= 2048`-bit, `use=sig`, `alg=RS256`, `verify`), and strict fail-closed behavior.
-  - Updated `GoogleIdTokenValidator` to pin `alg == RS256`, require non-blank `kid`, reject inline `jwk`/`jku`/`x5u` and `crit` headers, verify `RS256` signature via `RSASSAVerifier` BEFORE reading/trusting any claims, and enforce `iss`, `aud` (+ `azp`), `exp`, `iat`, optional `nbf`, `sub`, `nonce`, and `email`/`email_verified`.
-  - Enforced strict HTTPS + `www.googleapis.com` + path/port validation on `GoogleAuthConfig.driveAboutEndpointUrl`, `GoogleAuthConfig.jwksEndpointUrl`, and `OkHttpDriveAboutApiClient` (with redirects disabled).
-  - Updated `GoogleAuthGateway.signOut()` (`FIND-AUTH-001`) to wipe volatile state unconditionally while returning `AppResult.Failure` (`CREDENTIAL_CLEAR_FAILED`) when Credential Manager session clearing fails.
-  - Replaced fake-signature tests with genuine RSA-2048 RS256 cryptographic and negative security tests: **`48/48` tests PASS** (`:domain:test` `9/9`, `:application:test` `13/13`, `:infrastructure:testDebugUnitTest` `20/20`, `:app:testDebugUnitTest` `6/6`), `compile_applet` PASS, `:app:assembleDebug` PASS.
-- `P01-005`, `P01-006`, and `P01-007` MUST REMAIN **`NOT STARTED / LOCKED`**.
+- `P01-004` (`381eb0c1`), `P01-004R1` (`161885e9`), `P01-004R2` (`4a372cce`), and `P01-004R2-FINAL-RECONCILIATION` (`8501c16e25125b19438bf70581ed8f78ab8d2114`) are synced on `GitHub/main`; `P01-004 FINALIZATION` (`ADR-019` + composition root) remains uncommitted locally (`PATCH GENERATED — SYNC PENDING` beyond `8501c16e`) and **`P01-004` remains `IMPLEMENTED — PENDING LIVE OAUTH/DEVICE VERIFICATION`**.
+- **`P01-005` Implemented (against verified `GitHub/main` baseline `8501c16e25125b19438bf70581ed8f78ab8d2114`, strictly inside `:infrastructure`):**
+  - `DriveAuthorizedSessionGate`: Fail-closed pre-operation auth gate enforcing all 7 security preconditions before every Drive `AppDataFolder` call (`signedInAccount != null`, `DRIVE_APPDATA_SCOPE` granted, non-blank signed-in email, Drive identity present, `AccountMatchStatus.MATCHED && isReadyForDriveIo`, volatile access token).
+  - `DriveAppDataClient` + `OkHttpDriveAppDataClient`: Google Drive API v3 `appDataFolder` transport (`https://www.googleapis.com/drive/v3/files` & `/upload/drive/v3/files`), HTTPS/host/port/path validation, redirects disabled (`3xx` -> `ProtocolError`), paginated `listFiles`, `getFileMetadata`, `downloadFileContent`, `createJsonFile` (`parents == ["appDataFolder"]` strictly enforced), `updateJsonFile` (`If-Match` / metadata revision support), `deleteFile`, bounded timeouts & payload sizes, and zero token logging.
+  - `AppDataJsonCodec` & `DriveErrorMapper`: Deterministic sorted-key JSON codec (`finpilot.manifest.v1` / `finpilot.space.v1`, `CURRENT_SCHEMA_VERSION = 1`, `SUPPORTED_MAX_SCHEMA_VERSION = 1`, API-24 UTC formatting, SHA-256 checksum verification, cross-space & owner verification, future `schemaVersion` rejection via `ConflictReason.SCHEMA_VERSION_TOO_NEW` without silent migration/overwrite, unknown/legacy manifest field preservation) and structured HTTP/network/protocol error mapper (`401`/`403` scope vs rate vs quota/`404`/`409`/`412`/`429`/`5xx`/timeouts).
+  - `DriveManifestRepository` & `DriveSpaceRepository`: Concrete adapters implementing `:application` `ManifestRepository` and `SpaceRepository` ports over `DriveAppDataClient`, `DriveAuthorizedSessionGate`, `AppDataJsonCodec`, `PortSpaceGuard`, and `SpaceIsolationGuard`.
+  - Unit & security test suites (`FakeDriveTestFixtures`, `OkHttpDriveAppDataClientTest`, `DriveAuthAndAppDataRestrictionTest`, `DriveManifestRepositoryTest`, `DriveSpaceRepositoryTest`, plus expanded `InfrastructureLayerBoundaryTest`) verified **`66/66` automated tests PASS** (`:domain:test` `9/9`, `:application:test` `16/16`, `:infrastructure:testDebugUnitTest` `31/31`, `:app:testDebugUnitTest` `10/10`), `compile_applet` PASS, `:app:assembleDebug` PASS, `:app:compileDebugAndroidTestKotlin` PASS.
+- Zero `P01-005` edits to `:domain`, `:application`, `:app`, Gradle dependencies, `metadata.json`, `FINANCIAL_RULES.md`, or frozen ADRs; zero `P01-006` features (write queue, backoff retry, `clientMutationId`, backup/restore, Room/DataStore).
+- `P01-006` and `P01-007` MUST REMAIN **`NOT STARTED / LOCKED`**.
 
 ---
 
-## 2. Unresolved Findings
+## 2. Unresolved Findings & Open Gates
 
-1. **`FIND-ARCH-001` (Owner Decision Pending):** `:app` remains decoupled from `:infrastructure` (`ADR-013`–`ADR-015`); composition-root wiring awaits an explicit owner/ADR decision.
-2. **`FIND-EXT-001` (External Google Cloud OAuth Setup Pending):** Live Play Services `CredentialManager`, `AuthorizationClient`, and Drive `about.get` E2E verification await Google Cloud OAuth Client ID / SHA-1 setup and interactive device runtime.
-3. **`CONF-004` (Local Cache Evaluation):** Concrete local cache evaluation (`Room` vs `DataStore` vs none) remains `DEFERRED` to `P01-006`.
+1. **`FIND-ARCH-001` (`RESOLVED` Locally — Sync Pending):** `ADR-019` recorded and `FinPilotCompositionRoot` wired (`PATCH GENERATED — SYNC PENDING` beyond `8501c16e`).
+2. **`FIND-EXT-001` (`OPEN` — External Google Cloud & Real-Device Gate):** Google Cloud OAuth Android/Web Client IDs, signing SHA-1 registration, interactive Play Services `CredentialManager` / `AuthorizationClient` / `about.get` (`P01-004`), and live Google Drive `AppDataFolder` API E2E verification (`P01-005`) cannot run inside the headless AI Studio container and remain open for owner execution.
+3. **`CONF-004` (`DEFERRED`):** Concrete local cache evaluation (`Room` vs `DataStore` vs none) remains `DEFERRED` to `P01-006`.
 
-`FIND-SYNC-001` is resolved for P01-004R2: GitHub/main contains commit `4a372cce1b25f90f70e8f7a94b3bdac39e81392d` (parent `161885e9...`), with the 22 changed paths confirmed by GitHub compare.
+---
 
 ## 3. Next Gate (No Automatic Task Start)
-- Complete owner review of P01-004R2 and resolve the outstanding composition-root decision (`FIND-ARCH-001`) and external Google OAuth/device E2E verification (`FIND-EXT-001`).
-- `P01-005` — AppDataFolder Client, Manifest & Per-Space Files + Versioning — remains **`NOT STARTED / LOCKED`** and requires separate explicit owner authorization.
+- Synchronize `PROJECT_STATE/P01-005.patch` onto `GitHub/main` (`8501c16e25125b19438bf70581ed8f78ab8d2114`), complete external Google Cloud OAuth configuration & live-device Play Services + Drive `AppDataFolder` E2E verification, and await explicit owner authorization.
+- `P01-006` (Serialized Write Queue, Conflict Detection, Retry & Backup Design) and `P01-007` remain **`NOT STARTED / LOCKED`** and MUST NOT start without separate explicit owner authorization.

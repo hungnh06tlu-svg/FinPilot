@@ -1,0 +1,90 @@
+# P01-005 SHA-256 MANIFEST (baseline: 8501c16e25125b19438bf70581ed8f78ab8d2114)
+# Standard sha256sum -c compatible format (<sha256>  <relative_path>)
+
+# --- 1. P01-005 Infrastructure Source & Tests (12 files) ---
+e556aef47f402e7613b077e5820dc9686797493f37ea52765faf754d42fec472  infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/drive/AppDataJsonCodec.kt
+e583c2ae548cd07831b7fa00fa14c6bc11c01f1d7a6bdd7da03489e07520efbe  infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/drive/DriveAppDataClient.kt
+923a6ac917b5e3d9ef33d168a39faf73920557902a6665903cb6bc7a5a5ff27c  infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/drive/DriveAuthorizedSessionGate.kt
+55fe63bc525fdfc77239d25107006989b6337d85140162875ad00332986552ed  infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/drive/DriveErrorMapper.kt
+6f0e42155cedb0528ce922f2d40a91a2866a92ce71caf53d71bee09dbeba51ab  infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/drive/DriveManifestRepository.kt
+b175e476207a9ad0c3f0be25a697ebcab540c0bbe4303f99b4012b3de360e1e0  infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/drive/DriveSpaceRepository.kt
+cefbdd2d6f365643b5c0ca1f135b59ac014df3980c258dac8911e9bcb5725177  infrastructure/src/test/kotlin/com/hungnh06tlu/finpilot/infrastructure/InfrastructureLayerBoundaryTest.kt
+0a39967b52f1ad4022fe8680b5115725d05c3f90f637f87df2c8304c6bbb6c04  infrastructure/src/test/kotlin/com/hungnh06tlu/finpilot/infrastructure/drive/DriveAuthAndAppDataRestrictionTest.kt
+a74c74cba5a757424ad2e6b52974546dbfa1cd3743b824e34181b5f011059619  infrastructure/src/test/kotlin/com/hungnh06tlu/finpilot/infrastructure/drive/DriveManifestRepositoryTest.kt
+8887ed8a648d7e35e0961b2052196d6ffcc8e7147c9ff638dc402fd1d7eec17e  infrastructure/src/test/kotlin/com/hungnh06tlu/finpilot/infrastructure/drive/DriveSpaceRepositoryTest.kt
+05338459ad708bd68be2af97bd75c1cc582d7379974b86589534f6a08f985e0f  infrastructure/src/test/kotlin/com/hungnh06tlu/finpilot/infrastructure/drive/FakeDriveTestFixtures.kt
+82a6c058cb6a89e5cf76b4f7228483536107b1bd129e217af0e971fbefd86aaf  infrastructure/src/test/kotlin/com/hungnh06tlu/finpilot/infrastructure/drive/OkHttpDriveAppDataClientTest.kt
+
+# --- 2. Governance State Documents Updated (6 files) ---
+187ce742379818fe4c55f7608e54d9609d40c084f7bc46bf5c26ec008e13546a  PROJECT_STATE/CHANGELOG.md
+ff85404c01d02fc51239b667ffc235b6317a2d8c47d09ec495dcb7bd7d1fadbf  PROJECT_STATE/CURRENT_TASK.md
+8996290f4594da07844cfce0e6f9368236c227266405243c2b2452c7682fe0da  PROJECT_STATE/DETAILED_PLAN.md
+e6d80c37023b86df791739b2971e14d77348af44b1a2ffbd229397a63966c615  PROJECT_STATE/EVIDENCE_INDEX.md
+b07852c5d4dc37b23b9407f4d8758f0911659c76026e3dea6d644ae70b244f4f  PROJECT_STATE/MASTER_STATE.md
+65bcd5058d8ff5e00b1b2f924cd7989b301ac7fc449cd15b08ecf7491c2167d4  PROJECT_STATE/TASK_REGISTRY.md
+
+# --- 3. Prior Untouched P01-004 FINALIZATION Deltas Included vs 8501c16e (17 files) ---
+d3f75821fc6569277846aaf7dfde1e9bedc6a3b5d8d283a9d315c541a41dbe1e  PROJECT_STATE/ARCHITECTURE_DECISION_LOG.md
+54f2af52f080da7847c9fbad57f3349ff6c5d04d42036fdf8bb0ba8a0edd5a86  PROJECT_STATE/P01-004-FINAL-CHANGED-FILES.md
+2d8e44dc7eee085321e890aa6580846dd9289be99494ab398ba1d7524de0d4e5  PROJECT_STATE/P01-004-FINAL-EXECUTION-REPORT.md
+da25a54d8cbf34bffebb47e1e8982167e0bbb88c018e80f35580f5cb649cf8a0  PROJECT_STATE/P01-004-FINAL-TEST-REPORT.md
+32dd5171f730c52686f727809f560b2bd4917ca83ab8431e53315e7d5aa24059  app/build.gradle.kts
+46d8cc1af2928a82fbfdda71f3b8c4c17c8453a0c220f8b76ebb33c798b8f555  app/src/main/java/com/hungnh06tlu/finpilot/MainActivity.kt
+f5a11ee92e75685926ea4624b3e0ed9e5050ab5bd93ead30881fdd40a177c48b  app/src/main/java/com/hungnh06tlu/finpilot/composition/ActivityAuthHost.kt
+44dc694d4b50f1ce09dc4adc949661a9fa4713030b9e4a2feb915807079d6f97  app/src/main/java/com/hungnh06tlu/finpilot/composition/FinPilotCompositionRoot.kt
+647e3660042f702bed819b934bd018bd946dee511dbc18f819c3e75208c79883  app/src/main/java/com/hungnh06tlu/finpilot/presentation/SessionReadinessScreen.kt
+2630a0ecc18241335a6cdc77caf269876e2c4836274bee4337ff489a33b0b97b  app/src/main/res/values/strings.xml
+b23feed00d65644631cab082e1a7dded377f389978e0b0e4f7de0221b619b7d3  app/src/test/java/com/hungnh06tlu/finpilot/ArchitectureBoundaryTest.kt
+1b290c93c86373eff32da0b36803cd2da3a70f0f51a0ce4d18c48b87899d1d92  app/src/test/java/com/hungnh06tlu/finpilot/FinPilotCompositionRootTest.kt
+d630a973054a08fe400793fb13fd90e6d2aa81cee090ac36d0f1ec49317c2fff  app/src/test/java/com/hungnh06tlu/finpilot/SessionReadinessUiIntegrationTest.kt
+106fb89cebb09ae5ccfe0b429dce1acb3f5f970a62f03d8ac088b441fee6eae0  application/src/main/kotlin/com/hungnh06tlu/finpilot/application/contract/FinPilotApplicationApi.kt
+210664ed6aba093188bc711875cace8d05175bebca52d277f25e6a027da3a3ab  application/src/main/kotlin/com/hungnh06tlu/finpilot/application/service/SessionAuthApplicationService.kt
+4ceb5944ceacb5b024fb36fd6ce5968ee0b0eedfe58b9b3986f2080b7f91eb8a  application/src/test/kotlin/com/hungnh06tlu/finpilot/application/port/RepositoryPortsAndIsolationTest.kt
+8c39365e393e2fae957101bee4cd0c5b928dea1447d31d1c894638935b43df21  application/src/test/kotlin/com/hungnh06tlu/finpilot/application/service/SessionAuthApplicationServiceTest.kt
+
+# --- 4. Generated P01-005 Reports & Patch (4 files) ---
+3f536bd2be8066ac54fc85621fbcd69253988f474b6e26b218692ba4048bbeeb  PROJECT_STATE/P01-005-CHANGED-FILES.md
+777994019f82774bda68fdc79860feaefde9010f07a706190a8ad1550a670d73  PROJECT_STATE/P01-005-EXECUTION-REPORT.md
+887e11f4ece5709b1f2406c0149717043c2e802a1497749527779b2173f22a3f  PROJECT_STATE/P01-005-TEST-REPORT.md
+f80144a992c4648b06002c8f1d4b08a7097305970a5e322150ea25851d3b0bab  PROJECT_STATE/P01-005.patch
+
+# --- Byte Sizes (Informational) ---
+#    22009 bytes  PROJECT_STATE/ARCHITECTURE_DECISION_LOG.md
+#    27737 bytes  PROJECT_STATE/CHANGELOG.md
+#     5292 bytes  PROJECT_STATE/CURRENT_TASK.md
+#    11932 bytes  PROJECT_STATE/DETAILED_PLAN.md
+#    45652 bytes  PROJECT_STATE/EVIDENCE_INDEX.md
+#    12307 bytes  PROJECT_STATE/MASTER_STATE.md
+#    11710 bytes  PROJECT_STATE/P01-004-FINAL-CHANGED-FILES.md
+#    10642 bytes  PROJECT_STATE/P01-004-FINAL-EXECUTION-REPORT.md
+#    11687 bytes  PROJECT_STATE/P01-004-FINAL-TEST-REPORT.md
+#    12266 bytes  PROJECT_STATE/P01-005-CHANGED-FILES.md
+#     7301 bytes  PROJECT_STATE/P01-005-EXECUTION-REPORT.md
+#     8785 bytes  PROJECT_STATE/P01-005-TEST-REPORT.md
+#     7940 bytes  PROJECT_STATE/TASK_REGISTRY.md
+#     3869 bytes  app/build.gradle.kts
+#     1494 bytes  app/src/main/java/com/hungnh06tlu/finpilot/MainActivity.kt
+#     2741 bytes  app/src/main/java/com/hungnh06tlu/finpilot/composition/ActivityAuthHost.kt
+#     3841 bytes  app/src/main/java/com/hungnh06tlu/finpilot/composition/FinPilotCompositionRoot.kt
+#    13020 bytes  app/src/main/java/com/hungnh06tlu/finpilot/presentation/SessionReadinessScreen.kt
+#     1842 bytes  app/src/main/res/values/strings.xml
+#     6734 bytes  app/src/test/java/com/hungnh06tlu/finpilot/ArchitectureBoundaryTest.kt
+#     9938 bytes  app/src/test/java/com/hungnh06tlu/finpilot/FinPilotCompositionRootTest.kt
+#     7135 bytes  app/src/test/java/com/hungnh06tlu/finpilot/SessionReadinessUiIntegrationTest.kt
+#     4056 bytes  application/src/main/kotlin/com/hungnh06tlu/finpilot/application/contract/FinPilotApplicationApi.kt
+#     3098 bytes  application/src/main/kotlin/com/hungnh06tlu/finpilot/application/service/SessionAuthApplicationService.kt
+#    21233 bytes  application/src/test/kotlin/com/hungnh06tlu/finpilot/application/port/RepositoryPortsAndIsolationTest.kt
+#     6910 bytes  application/src/test/kotlin/com/hungnh06tlu/finpilot/application/service/SessionAuthApplicationServiceTest.kt
+#    35623 bytes  infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/drive/AppDataJsonCodec.kt
+#    27716 bytes  infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/drive/DriveAppDataClient.kt
+#     4669 bytes  infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/drive/DriveAuthorizedSessionGate.kt
+#     3645 bytes  infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/drive/DriveErrorMapper.kt
+#    21000 bytes  infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/drive/DriveManifestRepository.kt
+#    16479 bytes  infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/drive/DriveSpaceRepository.kt
+#     1560 bytes  infrastructure/src/test/kotlin/com/hungnh06tlu/finpilot/infrastructure/InfrastructureLayerBoundaryTest.kt
+#     9696 bytes  infrastructure/src/test/kotlin/com/hungnh06tlu/finpilot/infrastructure/drive/DriveAuthAndAppDataRestrictionTest.kt
+#    12918 bytes  infrastructure/src/test/kotlin/com/hungnh06tlu/finpilot/infrastructure/drive/DriveManifestRepositoryTest.kt
+#    10336 bytes  infrastructure/src/test/kotlin/com/hungnh06tlu/finpilot/infrastructure/drive/DriveSpaceRepositoryTest.kt
+#     8733 bytes  infrastructure/src/test/kotlin/com/hungnh06tlu/finpilot/infrastructure/drive/FakeDriveTestFixtures.kt
+#    12169 bytes  infrastructure/src/test/kotlin/com/hungnh06tlu/finpilot/infrastructure/drive/OkHttpDriveAppDataClientTest.kt
+#   355067 bytes  PROJECT_STATE/P01-005.patch

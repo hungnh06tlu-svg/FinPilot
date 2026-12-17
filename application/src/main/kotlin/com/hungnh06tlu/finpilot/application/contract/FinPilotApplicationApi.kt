@@ -9,6 +9,12 @@ interface SessionSyncContract : ApplicationContract {
   suspend fun getConnectionStatus(): AppResult<ConnectionStatusDto>
 
   suspend fun verifyAccountSession(): AppResult<ConnectionStatusDto>
+
+  suspend fun requestGoogleSignIn(): AppResult<ConnectionStatusDto>
+
+  suspend fun requestDriveAppDataAuthorization(): AppResult<ConnectionStatusDto>
+
+  suspend fun signOutSession(): AppResult<ConnectionStatusDto>
 }
 
 /**

@@ -65,10 +65,12 @@ android {
   }
 }
 
-// Presentation layer (:app) depends exclusively on :application (ADR-013, ADR-014, ADR-015).
-// Firebase, Firestore, Gemini AI, and unapproved local DBs are excluded per ADR-006 & ADR-012.
+// Presentation layer (:app presentation UI) consumes :application contracts exclusively (ADR-013, ADR-014, ADR-015).
+// Per ADR-019, :app depends on :infrastructure ONLY at com.hungnh06tlu.finpilot.composition (enforced by boundary tests).
+// Firebase, Firestore, Gemini AI, and unapproved local DBs remain excluded per ADR-006 & ADR-012.
 dependencies {
   implementation(project(":application"))
+  implementation(project(":infrastructure"))
 
   implementation(platform(libs.androidx.compose.bom))
   implementation(libs.androidx.activity.compose)
@@ -90,6 +92,7 @@ dependencies {
   testImplementation(libs.androidx.junit)
   testImplementation(libs.junit)
   testImplementation(libs.kotlinx.coroutines.test)
+  testImplementation(libs.nimbus.jose.jwt)
   testImplementation(libs.robolectric)
 
   androidTestImplementation(platform(libs.androidx.compose.bom))

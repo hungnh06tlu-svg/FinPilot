@@ -1,3 +1,35 @@
+## [2026-12-17] — P01-005: Google Drive AppDataFolder Client, Manifest & Per-Space Persistence (`IMPLEMENTED — MOCKED/UNIT VERIFIED`; `PATCH GENERATED — SYNC PENDING` beyond `8501c16e`)
+
+### Changed & Added
+- Reconfirmed live `GitHub/main` HEAD `8501c16e25125b19438bf70581ed8f78ab8d2114` (`2026-12-17T00:57:30Z`, parent `254e9fbac8a8dfdc4eeaf17f942c183a4cdadbd9`).
+- Implemented `:infrastructure` Drive `AppDataFolder` persistence stack (`6` new main files under `infrastructure/src/main/kotlin/com/hungnh06tlu/finpilot/infrastructure/drive/`): `DriveAuthorizedSessionGate`, `DriveAppDataClient` / `OkHttpDriveAppDataClient`, `AppDataJsonCodec` (`finpilot.manifest.v1` / `finpilot.space.v1`, `schemaVersion = 1`, API-24 UTC formatting, SHA-256 verification), `DriveErrorMapper`, `DriveManifestRepository` (`ManifestRepository`), and `DriveSpaceRepository` (`SpaceRepository`).
+- Added mocked HTTP, cryptographic auth-gate, manifest, space, and port boundary tests (`FakeDriveTestFixtures`, `OkHttpDriveAppDataClientTest`, `DriveAuthAndAppDataRestrictionTest`, `DriveManifestRepositoryTest`, `DriveSpaceRepositoryTest`, and expanded `InfrastructureLayerBoundaryTest`).
+- Verified `compile_applet` (`Build succeeded`), `:app:assembleDebug` (`BUILD SUCCESSFUL`), `:app:compileDebugAndroidTestKotlin` (`BUILD SUCCESSFUL`), and **`66/66` tests PASS** (`:domain:test` `9/9`, `:application:test` `16/16`, `:infrastructure:testDebugUnitTest` `31/31`, `:app:testDebugUnitTest` `10/10`).
+- Generated `P01-005-EXECUTION-REPORT.md`, `P01-005-TEST-REPORT.md`, `P01-005-CHANGED-FILES.md`, `P01-005.patch`, and `P01-005-SHA256-MANIFEST.txt`.
+
+### Unchanged & Open
+- Zero `P01-005` edits to `:domain/**`, `:application/**`, `:app/**`, `gradle/libs.versions.toml`, `infrastructure/build.gradle.kts`, `metadata.json`, `.env.example`, `signingConfigs`, `FINANCIAL_RULES.md`, `ADR-001`–`ADR-019`, or historical `P00`–`P01-004-FINAL` deliverables.
+- Zero `P01-006` features (write queue, backoff retry, `clientMutationId`, backup/restore, Room, DataStore, Firebase).
+- `P01-004` remains `IMPLEMENTED — PENDING LIVE OAUTH/DEVICE VERIFICATION` (`FIND-EXT-001` external Google Cloud OAuth & live device verification open); live Google Drive API E2E tests for `P01-005` also await `FIND-EXT-001`; `P01-006`–`P01-007` remain `NOT STARTED / LOCKED`.
+
+---
+
+## [2026-12-17] — P01-004 FINALIZATION: `ADR-019`, Composition Root & Integration Verification (`IMPLEMENTED — PENDING LIVE OAUTH/DEVICE VERIFICATION`; `PATCH GENERATED — SYNC PENDING` beyond `8501c16e`)
+
+### Changed & Added
+- Verified live `GitHub/main` HEAD `8501c16e25125b19438bf70581ed8f78ab8d2114` (`2026-12-17T00:57:30Z`, parent `254e9fbac8a8dfdc4eeaf17f942c183a4cdadbd9`, `163/163` tracked blobs matched).
+- Recorded **`ADR-019`** in `PROJECT_STATE/ARCHITECTURE_DECISION_LOG.md` permitting `:app` -> `:infrastructure` **exclusively** in `com.hungnh06tlu.finpilot.composition` via explicit construction (`ADR-001`–`ADR-018` preserved untouched).
+- Extended `:application` `SessionSyncContract` (`FinPilotApplicationApi.kt`) and added `SessionAuthApplicationService` (+ `SessionAuthApplicationServiceTest` `3/3`) mapping `AuthGateway` snapshots to Presentation-safe `ConnectionStatusDto` models without exposing tokens or Drive clients.
+- Wired `:app` composition root (`app/build.gradle.kts`, `ActivityAuthHost`, stateless `FinPilotCompositionRoot`, `SessionReadinessScreen`, `MainActivity`, `strings.xml` empty non-secret `google_oauth_web_client_id`), updated `ArchitectureBoundaryTest` and `RepositoryPortsAndIsolationTest` for `ADR-019`, and added `FinPilotCompositionRootTest` (`3/3`) & `SessionReadinessUiIntegrationTest` (`1/1`).
+- Verified `compile_applet` (`Build succeeded`), `:app:assembleDebug` (`BUILD SUCCESSFUL`), **`55/55` tests PASS** (`:domain:test` `9/9`, `:application:test` `16/16`, `:infrastructure:testDebugUnitTest` `20/20`, `:app:testDebugUnitTest` `10/10`), and 4-layer dependency isolation.
+- Generated `P01-004-FINAL-EXECUTION-REPORT.md`, `P01-004-FINAL-TEST-REPORT.md`, `P01-004-FINAL-CHANGED-FILES.md`, `P01-004-FINAL.patch`, and `P01-004-FINAL-SHA256-MANIFEST.txt`.
+
+### Unchanged & Open
+- Zero edits to `:domain/**`, `:infrastructure/**`, `metadata.json`, `.env.example`, `signingConfigs`, `FINANCIAL_RULES.md`, `ADR-001`–`ADR-018`, or historical `P00`–`P01-004R2` deliverables.
+- `P01-004` remains `IMPLEMENTED — PENDING LIVE OAUTH/DEVICE VERIFICATION` (external Google Cloud OAuth & interactive Play Services real-device E2E open); `P01-005`–`P01-007` remain `NOT STARTED / LOCKED`.
+
+---
+
 ## [2026-12-17] — P01-004R2-FINAL-RECONCILIATION: Post-Sync Governance Closeout (`IMPLEMENTED & SYNCED ON GITHUB/MAIN`)
 
 ### Verified Repository State
