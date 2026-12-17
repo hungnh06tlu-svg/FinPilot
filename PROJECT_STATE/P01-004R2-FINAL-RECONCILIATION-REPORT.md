@@ -23,7 +23,7 @@ The 22 paths comprise 5 Infrastructure source files, 4 Infrastructure test files
 
 ## 3. Governance closeout
 
-This report accompanies updates to `MASTER_STATE.md` and `CURRENT_TASK.md`. Further supporting state documents and P01-004R2 execution artifacts will receive the same post-sync reconciliation record. Historical pre-sync statements remain historical and are superseded for current status.
+This report accompanies reconciliation of six governance documents: `MASTER_STATE.md`, `CURRENT_TASK.md`, `TASK_REGISTRY.md`, `EVIDENCE_INDEX.md`, `DETAILED_PLAN.md`, and `CHANGELOG.md`. Post-sync addenda were also appended to `P01-004R2-EXECUTION-REPORT.md`, `P01-004R2-CHANGED-FILES.md`, and `P01-004R2-SECURITY-TEST-REPORT.md`. Historical pre-sync statements remain as historical records and are superseded for current status.
 
 ## 4. Test and patch evidence boundaries
 
