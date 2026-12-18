@@ -31,7 +31,7 @@
 | **ADR-016** | **UI can be replaced without changing Financial Rules or Data Schema** | **Accepted (Mandatory — Preserved)** |
 | **ADR-017** | **Domain cannot depend on UI frameworks or storage providers** | **Accepted (Mandatory — Preserved)** |
 | **ADR-018** | **Canonical FinPilot Identity, Android Kotlin + Jetpack Compose Platform & Android Non-Authoritative Cache** | **Accepted (Owner-Approved — Verified on `GitHub/main` `8381cfe`)** |
-| **ADR-019** | **Narrow Composition Root Dependency (`:app` -> `:infrastructure`)** | **Accepted (Owner-Approved — `P01-004` Finalization; `PATCH GENERATED — SYNC PENDING`)** |
+| **ADR-019** | **Narrow Composition Root Dependency (`:app` -> `:infrastructure`)** | **Accepted (Owner-Approved — `P01-004` Finalization; `SYNCED & VERIFIED ON GITHUB/MAIN` at `772f331`)** |
 
 ---
 
@@ -188,4 +188,4 @@
   4. `:domain` remains pure JVM Kotlin with zero Android/UI/Google/storage dependencies (`ADR-017`); `:application` **MUST NOT** depend on `:infrastructure` (`ADR-014`); `:infrastructure` implements existing Application ports (`ADR-015`).
 - **Rationale:** Enables concrete runtime wiring between Application ports and Infrastructure adapters in Android while preserving UI independence, security isolation, and automated layer-boundary verification (`ArchitectureBoundaryTest` and `RepositoryPortsAndIsolationTest`).
 - **Consequences:** `app/build.gradle.kts` adds `implementation(project(":infrastructure"))` strictly scoped to `com.hungnh06tlu.finpilot.composition`; automated boundary tests explicitly enforce that all non-composition `:app` sources remain isolated from `:domain`, `:infrastructure`, and `:application.port`; all `P01-004R2` RS256/JWKS and `AccountMatchGuard` protections remain untouched. External Google Cloud OAuth Client ID registration and real-device Play Services verification remain open (`P01-005`–`P01-007` remain `NOT STARTED / LOCKED`).
-- **Status:** Accepted (Owner-Approved — `P01-004` Finalization; `PATCH GENERATED — SYNC PENDING` beyond `8501c16e25125b19438bf70581ed8f78ab8d2114`).
+- **Status:** Accepted (Owner-Approved — `P01-004` Finalization; `SYNCED & VERIFIED ON GITHUB/MAIN` at commit `772f331904a918718fc49867554d327a103c4095`, parent `8501c16e25125b19438bf70581ed8f78ab8d2114`; earlier `PATCH GENERATED — SYNC PENDING` text represents historical pre-sync status reconciled in `P01-005R1`; external Google Cloud OAuth & live device verification remain pending under `FIND-EXT-001`).

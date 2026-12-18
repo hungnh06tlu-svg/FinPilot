@@ -1,3 +1,17 @@
+## [2026-12-17] — P01-005R1: Post-Sync Governance Reconciliation (`P01-004 FINALIZATION` & `P01-005` `SYNCED` at `772f331`; `P01-005R1` `PATCH GENERATED — SYNC PENDING`)
+
+### Verified Against `GitHub/main` (`772f331904a918718fc49867554d327a103c4095`)
+- Verified live `GitHub/main` HEAD `772f331904a918718fc49867554d327a103c4095` (`2026-12-17T09:25:42Z`, parent `8501c16e25125b19438bf70581ed8f78ab8d2114`, `42` changed paths, `191/191` blobs matched workspace `100%`, and `39/39` `P01-005-SHA256-MANIFEST.txt` digests verified against GitHub).
+- Reconciled strictly the `7` authorized `/PROJECT_STATE/` governance documents (`MASTER_STATE.md`, `CURRENT_TASK.md`, `TASK_REGISTRY.md`, `EVIDENCE_INDEX.md`, `DETAILED_PLAN.md`, `CHANGELOG.md`, `ARCHITECTURE_DECISION_LOG.md`) to mark `P01-004 FINALIZATION` (`ADR-019` + composition root) and `P01-005` (`AppDataFolder` persistence stack & deliverables) as **`SYNCED & VERIFIED ON GITHUB/MAIN`** at `772f3319` while preserving historical pre-sync records.
+- Maintained `P01-004` = `IMPLEMENTED — PENDING LIVE OAUTH/DEVICE VERIFICATION` and `P01-005` = `IMPLEMENTED — PENDING LIVE INTEGRATION VERIFICATION` (neither declared `COMPLETE`); retained `55/55` and `66/66` mocked/unit test results as reported in `P01-004-FINAL-TEST-REPORT.md` and `P01-005-TEST-REPORT.md` (NOT rerun during this documentation-only task); preserved `ADR-008` write-queue/retry/idempotency assignment to `P01-006` and fail-closed duplicate-file behavior in `P01-005`.
+- Generated `P01-005R1-RECONCILIATION-REPORT.md`, `P01-005R1-CHANGED-FILES.md`, `P01-005R1.patch`, and `P01-005R1-SHA256-MANIFEST.txt` (`PATCH GENERATED — SYNC PENDING` beyond `772f331904a918718fc49867554d327a103c4095`).
+
+### Unchanged & Locked
+- Zero edits to Kotlin source files, unit/integration tests, Gradle scripts/dependencies, `AndroidManifest.xml`, `metadata.json`, `strings.xml`, `FINANCIAL_RULES.md`, `ADR-001`–`ADR-018`, or prior `P01-004*`/`P01-005*` deliverables.
+- `P01-006` and `P01-007` remain **`NOT STARTED / LOCKED`**.
+
+---
+
 ## [2026-12-17] — P01-005: Google Drive AppDataFolder Client, Manifest & Per-Space Persistence (`IMPLEMENTED — MOCKED/UNIT VERIFIED`; `PATCH GENERATED — SYNC PENDING` beyond `8501c16e`)
 
 ### Changed & Added
